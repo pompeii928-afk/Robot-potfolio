@@ -95,15 +95,8 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
   return (
     <section id="youtube-section" className="relative py-12 sm:py-20 border-t border-[#e2e0da] dark:border-white/10 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Stokt Section Header */}
+        {/* Section Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="font-mono text-xs text-zinc-800 dark:text-zinc-200 font-bold tracking-wider uppercase">
-              ( 05 / MOTION INDEX &amp; RUN FOOTAGE )
-            </span>
-            <span className="h-px flex-1 bg-zinc-300 dark:bg-white/10 max-w-[80px]" />
-          </div>
-
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-red-500/15 via-rose-500/10 to-pink-500/15 border border-red-500/25 text-red-500 shadow-2xs shrink-0 select-none">
@@ -125,10 +118,10 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                 <button
                   onClick={onAddVideo}
                   id="add-youtube-btn"
-                  className="px-4 py-2 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
+                  className="px-4 py-2 rounded-full text-xs font-sans font-semibold flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>+ Add Video</span>
+                  <span>{t('youtube.addBtn', '영상 추가')}</span>
                 </button>
               )}
 
@@ -214,8 +207,6 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
               return (
                 <div
                   key={video.id}
-                  data-cursor="play"
-                  data-cursor-label="PLAY ▶"
                   className="group relative rounded-2xl border border-[#e2e0da] dark:border-white/10 bg-white dark:bg-[#121318] hover:border-[#0a0a0a]/30 dark:hover:border-white/30 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-lg"
                 >
                   {/* Admin Actions */}

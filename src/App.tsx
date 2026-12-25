@@ -18,14 +18,11 @@ import { AdminBar } from './components/AdminBar';
 import { AdminLoginView } from './components/AdminLoginView';
 import { Hero3DLogo } from './components/Hero3DLogo';
 import { SceneStageShowcase } from './components/SceneStageShowcase';
-import { LogoDrawingLoader } from './components/LogoDrawingLoader';
-import { cyberAudio } from './utils/cyberAudio';
-import { ChevronUp, ChevronDown, Layers } from 'lucide-react';
+import { ChevronUp, ChevronDown } from 'lucide-react';
 import { AuthProvider, useAuth } from './firebase/AuthContext';
 import { ToastProvider, useToast } from './components/Toast';
-import { ThemeProvider, LanguageProvider, useTheme, useLanguage } from './context/ThemeContext';
+import { ThemeProvider, LanguageProvider, useLanguage } from './context/ThemeContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { CustomCursor } from './components/CustomCursor';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   subscribeAboutConfig,
@@ -79,21 +76,12 @@ import { EditYouTubeModal } from './components/modals/EditYouTubeModal';
 import { EditReviewModal } from './components/modals/EditReviewModal';
 import { EditWebsiteModal } from './components/EditWebsiteModal';
 import { AdminUsersView } from './components/AdminUsersView';
-import { VisitorCheckinModal } from './components/VisitorCheckinModal';
 
 function PortfolioApp() {
   const { isAdmin, loading: authLoading } = useAuth();
   const { showToast } = useToast();
-  const { theme } = useTheme();
   const { lang, t } = useLanguage();
   const [activeSection, setActiveSection] = useState<string>('all');
-  const [showIntroLoader, setShowIntroLoader] = useState<boolean>(true);
-  const [visitorName, setVisitorName] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('kfc_visitor_name') || '';
-    }
-    return '';
-  });
 
   // Helper to determine if current URL targets admin
   const checkIsAdminPath = () => {
@@ -206,23 +194,6 @@ function PortfolioApp() {
   }>({ isOpen: false, item: null });
 
   const [isUsersViewOpen, setIsUsersViewOpen] = useState(false);
-  const [isCheckinModalOpen, setIsCheckinModalOpen] = useState(false);
-
-  // Prompt Visitor Check-in first when entering the site if not already checked in
-  useEffect(() => {
-    if (checkIsAdminPath()) return;
-    const existingName =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('kfc_visitor_name')
-        : null;
-
-    if (!existingName) {
-      const timer = setTimeout(() => {
-        setIsCheckinModalOpen(true);
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, []);
 
   // Real-time Firestore Subscriptions
   useEffect(() => {
@@ -275,23 +246,22 @@ function PortfolioApp() {
     };
   }, []);
 
-  // Alche Studio 3D Rotating Scene Manager with Exact Category Titles
   const SCENES = [
     { id: 'hero', key: '00', title: 'K.F.C. CODE CHASER', categoryId: 'all' },
-    { id: 'about', key: '01', title: '소개 & 비전', categoryId: 'about' },
-    { id: 'experience', key: '02', title: '로봇 시스템', categoryId: 'experience' },
-    { id: 'journey', key: '03', title: '대회 여정', categoryId: 'journey' },
-    { id: 'awards', key: '04', title: '수상 내역', categoryId: 'awards' },
-    { id: 'skills', key: '05', title: '핵심 역량', categoryId: 'skills' },
-    { id: 'youtube', key: '06', title: '유튜브 채널', categoryId: 'youtube' },
-    { id: 'reviews', key: '07', title: '대회 후기', categoryId: 'reviews' },
-    { id: 'external-site', key: '08', title: '다른 웹사이트', categoryId: 'external-site' },
+    { id: 'about', key: '01', title: t('nav.about', '소개'), categoryId: 'about' },
+    { id: 'experience', key: '02', title: t('nav.experience', '로봇 시스템'), categoryId: 'experience' },
+    { id: 'journey', key: '03', title: t('nav.journey', '대회 여정'), categoryId: 'journey' },
+    { id: 'awards', key: '04', title: t('nav.awards', '수상 내역'), categoryId: 'awards' },
+    { id: 'skills', key: '05', title: t('nav.skills', '핵심 역량'), categoryId: 'skills' },
+    { id: 'youtube', key: '06', title: t('nav.youtube', '유튜브'), categoryId: 'youtube' },
+    { id: 'reviews', key: '07', title: t('nav.reviews', '대회 후기'), categoryId: 'reviews' },
+    { id: 'external-site', key: '08', title: t('nav.otherSite', '외부 사이트'), categoryId: 'external-site' },
   ];
 
   const [activeSceneIndex, setActiveSceneIndex] = useState<number>(0);
-  const [scrollDirection, setScrollDirection] = useState<number>(1);
+  const [, setScrollDirection] = useState<number>(1);
   const [sceneRotation, setSceneRotation] = useState<number>(0);
-  const [scrollMode, setScrollMode] = useState<'3d-scene' | 'continuous'>('3d-scene');
+  const scrollMode: '3d-scene' = '3d-scene';
   const scrollCooldownRef = useRef<boolean>(false);
 
   // 3D Rotating Scene Wheel, Keyboard & Touch Listeners
@@ -317,23 +287,19 @@ function PortfolioApp() {
       }, 550);
 
       if (e.deltaY > 0) {
-        // Scroll DOWN -> 3D logo rotates and screen turns to next scene
         setScrollDirection(1);
         setActiveSceneIndex((prev) => {
           if (prev < SCENES.length - 1) {
             setSceneRotation((r) => r + 1.2);
-            cyberAudio.playScanLaser();
             return prev + 1;
           }
           return prev;
         });
       } else {
-        // Scroll UP -> 3D logo rotates back and screen turns to previous scene
         setScrollDirection(-1);
         setActiveSceneIndex((prev) => {
           if (prev > 0) {
             setSceneRotation((r) => r - 1.2);
-            cyberAudio.playKeyTick();
             return prev - 1;
           }
           return prev;
@@ -348,7 +314,6 @@ function PortfolioApp() {
         setActiveSceneIndex((prev) => {
           if (prev < SCENES.length - 1) {
             setSceneRotation((r) => r + 1.2);
-            cyberAudio.playScanLaser();
             return prev + 1;
           }
           return prev;
@@ -359,7 +324,6 @@ function PortfolioApp() {
         setActiveSceneIndex((prev) => {
           if (prev > 0) {
             setSceneRotation((r) => r - 1.2);
-            cyberAudio.playKeyTick();
             return prev - 1;
           }
           return prev;
@@ -382,23 +346,19 @@ function PortfolioApp() {
         }, 550);
 
         if (diffY > 0) {
-          // Swipe Up -> Turn to Next Scene
           setScrollDirection(1);
           setActiveSceneIndex((prev) => {
             if (prev < SCENES.length - 1) {
               setSceneRotation((r) => r + 1.2);
-              cyberAudio.playScanLaser();
               return prev + 1;
             }
             return prev;
           });
         } else {
-          // Swipe Down -> Turn to Previous Scene
           setScrollDirection(-1);
           setActiveSceneIndex((prev) => {
             if (prev > 0) {
               setSceneRotation((r) => r - 1.2);
-              cyberAudio.playKeyTick();
               return prev - 1;
             }
             return prev;
@@ -418,25 +378,21 @@ function PortfolioApp() {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [activeSection, scrollMode, SCENES.length]);
+  }, [activeSection, SCENES.length]);
 
   const handleNavigate = (sectionId: string) => {
     if (sectionId === 'all') {
       setActiveSection('all');
-      setScrollMode('3d-scene');
       setActiveSceneIndex(0);
       setSceneRotation(0);
-      cyberAudio.playScanLaser();
       return;
     }
 
-    // Direct navigation to specific category's detailed view (세부사항)
     const matchedSceneIdx = SCENES.findIndex((s) => s.categoryId === sectionId);
     if (matchedSceneIdx !== -1) {
       setActiveSceneIndex(matchedSceneIdx);
     }
     setActiveSection(sectionId);
-    cyberAudio.playKeyTick();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -788,17 +744,7 @@ function PortfolioApp() {
           : 'min-h-screen'
       }`}
     >
-      {/* Interactive Logo Drawing Motion Loader */}
-      <AnimatePresence>
-        {showIntroLoader && (
-          <LogoDrawingLoader onComplete={() => setShowIntroLoader(false)} />
-        )}
-      </AnimatePresence>
-
-      {/* Alche Studio Custom Solid White Cursor */}
-      <CustomCursor />
-
-      {/* Persistent 3D WebGL Logo (Rotating dynamically with scroll & scene transitions) */}
+      {/* Persistent 3D WebGL Logo */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <Hero3DLogo
           sceneIndex={activeSection === 'all' && scrollMode === '3d-scene' ? activeSceneIndex : 0}
@@ -828,8 +774,6 @@ function PortfolioApp() {
           }
           onNavigate={handleNavigate}
           isAdmin={isAdmin}
-          visitorName={visitorName}
-          onOpenCheckin={() => setIsCheckinModalOpen(true)}
           onOpenAdmin={() => navigateTo('/admin')}
           onOpenUsersView={() => setIsUsersViewOpen(true)}
           counts={{
@@ -862,7 +806,6 @@ function PortfolioApp() {
                   setScrollDirection(1);
                   setActiveSceneIndex((prev) => prev + 1);
                   setSceneRotation((r) => r + 1.2);
-                  cyberAudio.playScanLaser();
                 }
               }}
               onPrevScene={() => {
@@ -870,14 +813,12 @@ function PortfolioApp() {
                   setScrollDirection(-1);
                   setActiveSceneIndex((prev) => prev - 1);
                   setSceneRotation((r) => r - 1.2);
-                  cyberAudio.playKeyTick();
                 }
               }}
               onSelectScene={(idx) => {
                 setScrollDirection(idx >= activeSceneIndex ? 1 : -1);
                 setActiveSceneIndex(idx);
                 setSceneRotation((r) => r + (idx - activeSceneIndex) * 1.2);
-                cyberAudio.playScanLaser();
               }}
               aboutData={aboutData}
               projects={projects}
@@ -992,39 +933,34 @@ function PortfolioApp() {
         )}
       </main>
 
-      {/* Alche Studio Floating 3D Scene Controller HUD */}
+      {/* Minimal Floating Scene Controller */}
       {activeSection === 'all' && (
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 sm:gap-4 bg-white/95 backdrop-blur-2xl border border-zinc-200/90 shadow-[0_10px_35px_rgba(0,0,0,0.12)] px-4 sm:px-6 py-2 rounded-full font-mono text-xs select-none">
-          {/* Previous Scene Button */}
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 sm:gap-3 bg-white/95 backdrop-blur-xl border border-zinc-200 shadow-[0_8px_30px_rgba(0,0,0,0.1)] px-3 sm:px-5 py-1.5 sm:py-2 rounded-full font-mono text-xs select-none">
           <button
             onClick={() => {
               if (activeSceneIndex > 0) {
                 setScrollDirection(-1);
                 setActiveSceneIndex((prev) => prev - 1);
                 setSceneRotation((r) => r - 1.2);
-                cyberAudio.playKeyTick();
               }
             }}
-            disabled={activeSceneIndex === 0 || scrollMode !== '3d-scene'}
-            className="p-1.5 rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
-            title="Previous Scene (Scroll Up)"
-            aria-label="Previous Scene"
+            disabled={activeSceneIndex === 0}
+            className="p-1.5 rounded-full text-zinc-800 hover:text-black hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+            aria-label="Previous"
           >
             <ChevronUp className="w-4 h-4" />
           </button>
 
-          {/* Current Scene Index & Title */}
           <div className="flex items-center gap-1.5 px-1 min-w-0">
-            <span className="font-bold text-black">{SCENES[activeSceneIndex].key}</span>
-            <span className="text-zinc-600">/</span>
+            <span className="font-bold text-zinc-950">{SCENES[activeSceneIndex].key}</span>
+            <span className="text-zinc-500">/</span>
             <span className="text-zinc-700 font-semibold">{`0${SCENES.length}`}</span>
-            <span className="hidden md:inline font-semibold text-zinc-900 ml-1 truncate max-w-[200px]">
-              [ {SCENES[activeSceneIndex].title} ]
+            <span className="hidden md:inline font-sans font-semibold text-zinc-900 ml-1 truncate max-w-[160px]">
+              {SCENES[activeSceneIndex].title}
             </span>
           </div>
 
-          {/* Interactive Stage Dots */}
-          <div className="hidden sm:flex items-center gap-1.5 px-2 border-x border-zinc-200">
+          <div className="hidden sm:flex items-center gap-1.5 px-2 border-l border-zinc-200">
             {SCENES.map((scene, idx) => (
               <button
                 key={scene.id}
@@ -1032,47 +968,31 @@ function PortfolioApp() {
                   setScrollDirection(idx >= activeSceneIndex ? 1 : -1);
                   setActiveSceneIndex(idx);
                   setSceneRotation((r) => r + 1.2);
-                  cyberAudio.playKeyTick();
                 }}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
                   activeSceneIndex === idx
-                    ? 'w-6 bg-black'
+                    ? 'w-5 bg-zinc-950'
                     : 'w-2 bg-zinc-400 hover:bg-zinc-600'
                 }`}
                 title={scene.title}
+                aria-label={scene.title}
               />
             ))}
           </div>
 
-          {/* Next Scene Button */}
           <button
             onClick={() => {
               if (activeSceneIndex < SCENES.length - 1) {
                 setScrollDirection(1);
                 setActiveSceneIndex((prev) => prev + 1);
                 setSceneRotation((r) => r + 1.2);
-                cyberAudio.playScanLaser();
               }
             }}
-            disabled={activeSceneIndex === SCENES.length - 1 || scrollMode !== '3d-scene'}
-            className="p-1.5 rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
-            title="Next Scene (Scroll Down)"
-            aria-label="Next Scene"
+            disabled={activeSceneIndex === SCENES.length - 1}
+            className="p-1.5 rounded-full text-zinc-800 hover:text-black hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+            aria-label="Next"
           >
             <ChevronDown className="w-4 h-4" />
-          </button>
-
-          {/* 3D Scene Flow / Continuous Scroll Toggle */}
-          <button
-            onClick={() => {
-              setScrollMode((prev) => (prev === '3d-scene' ? 'continuous' : '3d-scene'));
-              cyberAudio.playKeyTick();
-            }}
-            className="ml-1 pl-2 sm:pl-3 border-l border-zinc-200 text-zinc-800 hover:text-black text-[11px] flex items-center gap-1 cursor-pointer font-bold"
-            title={scrollMode === '3d-scene' ? 'Switch to Continuous Scroll' : 'Switch to 3D Rotating Scenes'}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">{scrollMode === '3d-scene' ? '3D SCENE' : 'CONTINUOUS'}</span>
           </button>
         </div>
       )}
@@ -1170,14 +1090,6 @@ function PortfolioApp() {
           </div>
         </div>
       )}
-
-      {/* Visitor Check-in Modal (Instant Name/Message Entry) */}
-      <VisitorCheckinModal
-        isOpen={isCheckinModalOpen}
-        onClose={() => setIsCheckinModalOpen(false)}
-        onCheckinSuccess={(name) => setVisitorName(name)}
-        onCheckoutSuccess={() => setVisitorName('')}
-      />
     </div>
   );
 }

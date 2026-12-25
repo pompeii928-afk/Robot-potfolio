@@ -235,10 +235,6 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
     }
   };
 
-  const handleOpenSite = () => {
-    window.open(activeUrl, '_blank', 'noopener,noreferrer');
-  };
-
   return (
     <section
       id="external-site"
@@ -246,31 +242,18 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
         isExpanded ? 'px-2 sm:px-4' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'
       } py-6 sm:py-10`}
     >
-      {/* Stokt Section Kicker */}
-      <div className="flex items-center gap-2 mb-4">
-        <span className="font-mono text-xs text-zinc-800 dark:text-zinc-200 font-bold tracking-wider uppercase">
-          ( 06 / STORE &amp; SATELLITE SITES )
-        </span>
-        <span className="h-px flex-1 bg-zinc-300 dark:bg-white/10 max-w-[80px]" />
-      </div>
-
       {/* Header Info & Toolbar */}
       <div className="mb-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#121318] border border-zinc-200 dark:border-white/10 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Left: Site Identity tailored to active site */}
+        {/* Left: Site Identity */}
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shrink-0 overflow-hidden shadow-xs">
             {activeTheme.headerIcon}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-black font-sans text-zinc-950 dark:text-[#f4f2ee] leading-snug tracking-tight truncate">
-                {t('nav.otherSite', '다른 웹사이트')}
-              </h2>
-              <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold shadow-2xs ${activeTheme.badgeClass}`}>
-                {activeTheme.kickerTag}
-              </span>
-            </div>
-            <p className="text-xs font-mono text-zinc-800 dark:text-[#a3a29e] font-medium truncate mt-0.5">
+            <h2 className="text-base sm:text-lg font-black font-sans text-zinc-950 dark:text-[#f4f2ee] leading-snug tracking-tight truncate">
+              {t('nav.otherSite', '다른 웹사이트')}
+            </h2>
+            <p className="text-xs font-sans text-zinc-700 dark:text-[#a3a29e] font-medium truncate mt-0.5">
               {activeTitle} · {activeDescription}
             </p>
           </div>
@@ -283,11 +266,10 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             <button
               onClick={onAddSite}
               id="admin-add-website-btn"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium bg-[#0a0a0a] text-white hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] transition-colors cursor-pointer shadow-xs"
-              title="새 웹사이트 추가 (관리자)"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-sans font-semibold bg-[#0a0a0a] text-white hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] transition-colors cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Add Website</span>
+              <span>{t('admin.addWebsite', '웹사이트 추가')}</span>
             </button>
           )}
 
@@ -296,97 +278,53 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             <button
               onClick={() => onEditSite(activeSite)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-[#efefed] border border-[#e3e2de] text-[#37352f] transition-colors cursor-pointer shadow-2xs"
-              title="현재 사이트 수정 (관리자)"
+              title={t('journey.edit', '수정')}
             >
               <Edit2 className="w-3.5 h-3.5 text-zinc-600" />
-              <span className="hidden sm:inline">수정</span>
+              <span className="hidden sm:inline">{t('journey.edit', '수정')}</span>
             </button>
           )}
 
           {/* Admin: Delete Current Website Button */}
           {isAdmin && onDeleteSite && activeSite && siteList.length > 1 && (
             <button
-              onClick={() => {
-                if (window.confirm(`'${activeSite.title}' 사이트를 삭제하시겠습니까?`)) {
-                  onDeleteSite(activeSite.id);
-                }
-              }}
+              onClick={() => onDeleteSite(activeSite.id)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-rose-50 border border-[#e3e2de] text-rose-600 transition-colors cursor-pointer shadow-2xs"
-              title="현재 사이트 삭제 (관리자)"
+              title={t('projects.delete', '삭제')}
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">삭제</span>
+              <span className="hidden sm:inline">{t('projects.delete', '삭제')}</span>
             </button>
           )}
 
-          {/* Copy URL Pill */}
-          <button
-            onClick={handleCopyUrl}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-white hover:bg-[#efefed] border border-[#e3e2de] text-[#37352f] transition-colors cursor-pointer shadow-2xs"
-            title="사이트 주소 복사"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-700 font-semibold">복사됨</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5 text-zinc-700" />
-                <span className="truncate max-w-[130px] sm:max-w-none text-zinc-700">
-                  {activeUrl.replace('https://', '')}
-                </span>
-              </>
-            )}
-          </button>
-
           {/* Refresh Button */}
-          <button
-            onClick={handleReload}
-            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-[#efefed] border border-[#e3e2de] text-[#37352f] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-            title="페이지 새로고침"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 text-zinc-700 ${isLoading ? 'animate-spin text-blue-600' : ''}`}
-            />
-            <span className="hidden sm:inline">새로고침</span>
-          </button>
+          {!customPreviewImage && (
+            <button
+              onClick={handleReload}
+              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-[#efefed] border border-[#e3e2de] text-[#37352f] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              title={t('external.refresh', '새로고침')}
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-zinc-700 ${isLoading ? 'animate-spin text-blue-600' : ''}`}
+              />
+              <span className="hidden sm:inline">{t('external.refresh', '새로고침')}</span>
+            </button>
+          )}
 
-          {/* Expand Toggle */}
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-[#efefed] border border-[#e3e2de] text-[#37352f] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-            title={isExpanded ? '표준 너비로 복원' : '화면 넓게 보기'}
-          >
-            {isExpanded ? (
-              <>
-                <Minimize2 className="w-3.5 h-3.5 text-zinc-700" />
-                <span className="hidden sm:inline">표준 화면</span>
-              </>
-            ) : (
-              <>
-                <Maximize2 className="w-3.5 h-3.5 text-zinc-700" />
-                <span className="hidden sm:inline">넓게 보기</span>
-              </>
-            )}
-          </button>
-
-          {/* Direct Open in New Tab Button (High Visibility) */}
+          {/* Direct Open in New Tab Button */}
           <a
             href={activeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#1a1a18] hover:bg-black text-white dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all cursor-pointer shadow-2xs shrink-0"
-            title="새 브라우저 탭에서 전체 사이트 열기"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
-            <span>새 탭에서 열기</span>
-            <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>{t('external.openNewTab', '새 탭에서 열기')}</span>
           </a>
         </div>
       </div>
 
-      {/* Multiple Websites Tabs with individual site styling */}
+      {/* Multiple Websites Tabs */}
       {siteList.length > 1 && (
         <div className="mb-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {siteList.map((site) => {
@@ -395,22 +333,13 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             return (
               <button
                 key={site.id}
-                onClick={() => {
-                  setSelectedSiteId(site.id);
-                }}
+                onClick={() => setSelectedSiteId(site.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${
                   isSelected ? theme.activeTabClass : theme.inactiveTabClass
                 }`}
               >
                 {theme.tabIcon}
                 <span className="font-semibold">{site.title}</span>
-                <span
-                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ${
-                    isSelected ? 'bg-white/20 text-current' : theme.badgeClass
-                  }`}
-                >
-                  {theme.categoryLabel}
-                </span>
               </button>
             );
           })}
@@ -419,63 +348,27 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
 
       {/* Embedded Iframe / Preview Container */}
       <div
-        className={`group relative w-full rounded-2xl border ${activeTheme.themeBorder} bg-white dark:bg-[#121318] shadow-sm overflow-hidden min-h-[520px] transition-all`}
+        className={`relative w-full rounded-2xl border ${activeTheme.themeBorder} bg-white dark:bg-[#121318] shadow-sm overflow-hidden min-h-[520px] transition-all`}
       >
-        {/* Browser Top Window Bar Tailored to Site Theme */}
-        <div className="px-4 py-2.5 bg-[#f5f4ef] dark:bg-[#070b14] border-b border-[#e3e2de] dark:border-white/10 flex items-center justify-between gap-3 select-none text-xs font-mono">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56] inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e] inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f] inline-block" />
-          </div>
-
-          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-white dark:bg-black/40 border border-zinc-200 dark:border-white/10 text-[11px] text-zinc-700 dark:text-zinc-300 truncate min-w-0">
-            {activeTheme.type === 'store' ? (
-              <img
-                src="/robo_store_logo.svg"
-                alt="Store"
-                className="w-3.5 h-3.5 object-contain rounded-xs shrink-0"
-              />
-            ) : (
-              <Lock className="w-3 h-3 text-emerald-600 shrink-0" />
-            )}
-            <span className="truncate max-w-[160px] sm:max-w-xs">{activeUrl}</span>
-            <span className={`hidden sm:inline-block text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${activeTheme.badgeClass}`}>
-              {activeTheme.previewTag}
-            </span>
-          </div>
-
-          <button
-            onClick={handleOpenSite}
-            className="flex items-center gap-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            <span className="hidden sm:inline">새 탭 열기</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
         {/* Main Display Body */}
         {customPreviewImage ? (
-          <div
-            onClick={handleOpenSite}
-            className={`w-full flex flex-col items-center justify-center p-8 sm:p-14 select-none bg-white dark:bg-[#0c1220] transition-all relative cursor-pointer ${
-              isExpanded ? 'h-[85vh] min-h-[660px]' : 'h-[75vh] min-h-[580px]'
+          <a
+            href={activeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`group w-full flex flex-col items-center justify-center p-8 sm:p-14 select-none bg-white dark:bg-[#0c1220] transition-all relative ${
+              isExpanded ? 'h-[85vh] min-h-[660px]' : 'h-[70vh] min-h-[540px]'
             }`}
           >
-            {/* Subtle background pattern */}
-            <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
-
             <div className="relative z-10 flex flex-col items-center text-center space-y-6 max-w-md">
-              {/* Image uploaded by user */}
               <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-lg group-hover:scale-105 group-hover:shadow-2xl transition-all duration-300">
                 <img
                   src={customPreviewImage}
                   alt={activeTitle}
-                  className="w-48 h-48 sm:w-64 sm:h-64 object-contain transition-transform duration-300"
+                  className="w-48 h-48 sm:w-64 sm:h-64 object-contain"
                 />
               </div>
 
-              {/* Title & Description */}
               <div className="space-y-1.5">
                 <h3 className="text-xl sm:text-2xl font-bold font-sans text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">
                   {activeTitle}
@@ -485,41 +378,23 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
                 </p>
               </div>
 
-              {/* Call-to-action button */}
-              <div className="pt-2">
-                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black font-sans font-bold text-xs sm:text-sm shadow-md group-hover:scale-105 transition-all">
-                  <span>화면을 누르면 사이트로 이동합니다</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom-right shortcut badge */}
-            <div className="absolute bottom-4 right-4 z-10">
-              <span className="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-black/80 text-white dark:bg-white/90 dark:text-black flex items-center gap-1.5 shadow-md">
-                <span>새 창에서 열기</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black font-sans font-bold text-xs sm:text-sm shadow-md group-hover:scale-105 transition-all">
+                <span>{t('external.previewHint', '새 탭에서 사이트 열기')}</span>
+                <ArrowUpRight className="w-4 h-4" />
               </span>
             </div>
-          </div>
+          </a>
         ) : (
           <div className="relative w-full">
-            {/* Loading Spinner / Skeleton */}
             {isLoading && (
               <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/95 dark:bg-[#121318]/95 backdrop-blur-xs transition-opacity duration-300">
-                <div className="w-10 h-10 border-3 border-[#e3e2de] border-t-amber-500 rounded-full animate-spin mb-3" />
-                <div className="text-center space-y-1.5 px-4">
-                  <p className="text-sm font-semibold text-[#37352f] dark:text-[#f4f2ee]">
-                    {activeTitle} 사이트를 불러오는 중입니다...
-                  </p>
-                  <p className="text-xs text-zinc-700 dark:text-[#a3a29e] font-mono truncate max-w-md">
-                    {activeUrl}
-                  </p>
-                </div>
+                <div className="w-9 h-9 border-3 border-[#e3e2de] border-t-amber-500 rounded-full animate-spin mb-3" />
+                <p className="text-sm font-semibold text-[#37352f] dark:text-[#f4f2ee]">
+                  {t('external.loading', '사이트를 불러오는 중...')}
+                </p>
               </div>
             )}
 
-            {/* Live Iframe */}
             <iframe
               ref={iframeRef}
               key={activeUrl}
@@ -532,42 +407,8 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"
             />
-
-            {/* Subtle click guide badge over iframe frame */}
-            <div className="absolute bottom-3 right-3 z-10 opacity-80 group-hover:opacity-100 transition-opacity">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenSite();
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-black/80 hover:bg-black text-white dark:bg-white/90 dark:text-black dark:hover:bg-white backdrop-blur-xs flex items-center gap-1.5 shadow-md cursor-pointer"
-              >
-                <span>새 창에서 사이트 열기</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
           </div>
         )}
-      </div>
-
-      {/* Safe Bottom Notice & Direct Access Card */}
-      <div className="mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-700 px-1">
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>안전한 연결을 통해 공식 외부 사이트가 실시간으로 임베드되어 작동합니다.</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="font-mono">URL: {activeUrl}</span>
-          <a
-            href={activeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:underline font-semibold inline-flex items-center gap-1"
-          >
-            <span>전체 화면 새 탭 열기</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        </div>
       </div>
     </section>
   );

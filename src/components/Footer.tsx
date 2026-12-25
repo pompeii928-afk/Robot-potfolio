@@ -27,14 +27,11 @@ export const Footer: React.FC<FooterProps> = () => {
       className="relative mt-auto shrink-0 w-full border-t border-[#e2e0da] dark:border-white/10 pt-16 pb-12 bg-[#f4f2ee] dark:bg-[#0a0b0e] text-[#0a0a0a] dark:text-[#f4f2ee]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Stokt Large Editorial Footer Callout */}
-        <div className="pb-12 border-b border-zinc-300 dark:border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        {/* Footer Callout */}
+        <div className="pb-10 border-b border-zinc-300 dark:border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div>
-            <span className="font-mono text-xs uppercase tracking-wider text-zinc-800 dark:text-zinc-200 font-bold">
-              ( GET IN TOUCH · COLLABORATION &amp; INQUIRIES )
-            </span>
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-sans font-black tracking-[-0.035em] text-zinc-950 dark:text-[#f4f2ee] mt-3 leading-[1.05]">
-              Let's engineer something extraordinary.
+            <h2 className="text-3xl sm:text-5xl font-sans font-black tracking-[-0.035em] text-zinc-950 dark:text-[#f4f2ee] leading-[1.1]">
+              {t('footer.heading', '함께 새로운 로보틱스를 만들어갑니다.')}
             </h2>
           </div>
 
@@ -42,10 +39,10 @@ export const Footer: React.FC<FooterProps> = () => {
             {/* Direct Gmail compose button */}
             <button
               onClick={() => openGmailCompose(lang)}
-              className="px-5 py-2.5 rounded-full text-xs font-mono font-bold flex items-center gap-2 bg-[#0a0a0a] text-white hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] transition-all cursor-pointer shadow-xs"
+              className="px-5 py-2.5 rounded-full text-xs font-sans font-bold flex items-center gap-2 bg-[#0a0a0a] text-white hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] transition-all cursor-pointer shadow-xs"
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Contact via Gmail ↗</span>
+              <span>{t('footer.contactGmail', 'Gmail로 문의하기')}</span>
             </button>
 
             {/* Email Copy Button */}
@@ -56,7 +53,7 @@ export const Footer: React.FC<FooterProps> = () => {
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Copied!</span>
+                  <span>{t('footer.copied', '복사됨!')}</span>
                 </>
               ) : (
                 <>
@@ -72,9 +69,9 @@ export const Footer: React.FC<FooterProps> = () => {
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs text-zinc-800 dark:text-zinc-200 font-bold">
           <div className="flex items-center gap-3">
             <RobotLogo size={18} />
-            <span>K.F.C. CODE CHASER — JIHOON BAE</span>
+            <span>K.F.C. CODE CHASER</span>
             <span>·</span>
-            <span>DAEJEON, KR</span>
+            <span>{t('footer.location', 'DAEJEON, KR')}</span>
           </div>
 
           <div className="flex items-center gap-6">
@@ -87,7 +84,7 @@ export const Footer: React.FC<FooterProps> = () => {
               <Youtube className="w-3.5 h-3.5 text-red-600" />
               <span>YouTube @Wrocospace</span>
             </a>
-            <span>© 2026 ARCHIVES</span>
+            <span>© 2026 K.F.C. Code Chaser</span>
           </div>
         </div>
       </div>

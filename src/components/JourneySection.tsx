@@ -75,15 +75,8 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
   return (
     <section id="journey" className="relative py-12 sm:py-20 border-t border-[#e2e0da] dark:border-white/10 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Stokt Section Header */}
+        {/* Section Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="font-mono text-xs text-zinc-800 dark:text-zinc-200 font-bold tracking-wider uppercase">
-              ( 02 / TIMELINE &amp; LOGS )
-            </span>
-            <span className="h-px flex-1 bg-zinc-300 dark:bg-white/10 max-w-[80px]" />
-          </div>
-
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/15 via-sky-500/10 to-teal-500/15 border border-indigo-500/25 text-indigo-500 shadow-2xs shrink-0 select-none">
@@ -104,10 +97,10 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
               <button
                 onClick={onAddJourney}
                 id="add-journey-btn"
-                className="px-4 py-2 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
+                className="px-4 py-2 rounded-full text-xs font-sans font-semibold flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>+ Add Log</span>
+                <span>{t('journey.addBtn', '여정 추가')}</span>
               </button>
             )}
           </div>
@@ -156,7 +149,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                           setJourneyToDelete(rawItem);
                         }}
                         className="p-1 ml-1 text-zinc-700 hover:text-rose-600 rounded transition-colors cursor-pointer"
-                        title="Delete"
+                        title={t('journey.delete', '삭제')}
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>

@@ -164,8 +164,8 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
       <section id="reviews" className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="p-8 text-center bg-[#f7f6f3] rounded-xl border border-[#e3e2de]">
           <BookOpen className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-[#37352f]">등록된 대회 후기가 없습니다</h3>
-          <p className="text-xs text-zinc-700 mt-1">대회 참가 후기 및 회고를 확인하세요.</p>
+          <h3 className="text-base font-semibold text-[#37352f]">{t('reviews.emptyTitle', '등록된 대회 후기가 없습니다')}</h3>
+          <p className="text-xs text-zinc-700 mt-1">{t('reviews.emptyDesc', '대회 참가 후기 및 회고를 확인하세요.')}</p>
         </div>
       </section>
     );
@@ -175,59 +175,44 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
     <section id="reviews" className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-zinc-200 dark:border-white/10 gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-xs text-zinc-800 dark:text-zinc-200 font-bold tracking-wider uppercase">
-              ( FIELD REVIEWS &amp; RETROSPECTIVES )
-            </span>
-            <span className="h-px flex-1 bg-zinc-300 dark:bg-white/10 max-w-[60px]" />
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 shadow-2xs">
+            <BookOpen className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 shadow-2xs">
-              <BookOpen className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-2xl sm:text-3xl font-sans font-black text-zinc-950 dark:text-[#f4f2ee] tracking-tight">
-                  {t('nav.reviews', '대회 후기 & 실전 회고')}
-                </h2>
-                <span className="text-[11px] font-mono text-emerald-800 dark:text-emerald-400 font-bold">
-                  / WRO 2026 INDIA
-                </span>
-              </div>
-              <p className="text-xs text-zinc-800 dark:text-[#a3a29e] mt-0.5 font-mono font-medium">
-                실전 라운드별 점수, 미션 분석 및 엔지니어링 회고 아카이브
-              </p>
-            </div>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-sans font-black text-zinc-950 dark:text-[#f4f2ee] tracking-tight">
+              {t('nav.reviews', '대회 후기 & 실전 회고')}
+            </h2>
+            <p className="text-xs text-zinc-700 dark:text-[#a3a29e] mt-0.5 font-sans font-medium">
+              {t('reviews.subtitle', '실전 라운드별 점수, 미션 분석 및 엔지니어링 회고 아카이브')}
+            </p>
           </div>
         </div>
 
         {/* Toggle Controls */}
-        <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap font-mono">
+        <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap font-sans">
           <button
             onClick={expandAll}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-zinc-950 font-bold dark:text-[#f4f2ee] bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-300 dark:border-white/10 rounded-full transition-colors cursor-pointer shadow-2xs"
-            title="모든 토글 펼치기"
           >
             <Maximize2 className="w-3 h-3 text-zinc-700 dark:text-[#a3a29e]" />
-            <span>모두 펼치기</span>
+            <span>{t('reviews.expandAll', '모두 펼치기')}</span>
           </button>
           <button
             onClick={collapseAll}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-zinc-950 font-bold dark:text-[#f4f2ee] bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-300 dark:border-white/10 rounded-full transition-colors cursor-pointer shadow-2xs"
-            title="모든 토글 접기"
           >
             <Minimize2 className="w-3 h-3 text-zinc-700 dark:text-[#a3a29e]" />
-            <span>모두 접기</span>
+            <span>{t('reviews.collapseAll', '모두 접기')}</span>
           </button>
 
           {isAdmin && onAddReview && (
             <button
               onClick={onAddReview}
-              className="flex items-center gap-1 px-3.5 py-1.5 text-xs font-mono font-medium text-white bg-[#0a0a0a] hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] rounded-full transition-colors cursor-pointer shadow-xs"
+              className="flex items-center gap-1 px-3.5 py-1.5 text-xs font-sans font-semibold text-white bg-[#0a0a0a] hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] rounded-full transition-colors cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Add Review</span>
+              <span>{t('reviews.addBtn', '후기 추가')}</span>
             </button>
           )}
         </div>
@@ -342,7 +327,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                   </div>
                   <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f7f6f3] border border-[#e3e2de]">
                     <Users className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>팀원: {rev.members.join(', ')}</span>
+                    <span>{t('reviews.members', '팀원')}: {rev.members.join(', ')}</span>
                   </div>
 
                   {rev.scoringUrl && (

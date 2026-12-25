@@ -68,15 +68,8 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
   return (
     <section id="awards" className="relative py-12 sm:py-20 border-t border-[#e2e0da] dark:border-white/10 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Stokt Section Header */}
+        {/* Section Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="font-mono text-xs text-zinc-800 dark:text-zinc-200 font-bold tracking-wider uppercase">
-              ( 03 / RECOGNITION &amp; HONORS )
-            </span>
-            <span className="h-px flex-1 bg-zinc-300 dark:bg-white/10 max-w-[80px]" />
-          </div>
-
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/15 via-yellow-500/10 to-orange-500/15 border border-amber-500/25 text-amber-600 shadow-2xs shrink-0 select-none transition-all duration-300 hover:scale-105 hover:border-amber-500/40">
@@ -97,10 +90,10 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
               <button
                 onClick={onAddAward}
                 id="add-award-btn"
-                className="px-4 py-2 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
+                className="px-4 py-2 rounded-full text-xs font-sans font-semibold flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>+ Add Award</span>
+                <span>{t('awards.addBtn', '수상 내역 추가')}</span>
               </button>
             )}
           </div>
@@ -145,10 +138,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                          ( TOP HONORS )
-                        </span>
-                        <span className="text-xs font-mono text-zinc-700 dark:text-zinc-300 font-bold">· {mainAward.date}</span>
+                        <span className="text-xs font-mono text-zinc-700 dark:text-zinc-300 font-bold">{mainAward.date}</span>
                       </div>
                       <h3 className="text-xl sm:text-2xl font-sans font-bold text-zinc-950 dark:text-zinc-100 tracking-tight">
                         {mainAward.competition}
@@ -158,9 +148,9 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
 
                   <button
                     onClick={(e) => handleTriggerCelebration(e, mainAward)}
-                    className="px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer font-bold"
+                    className="px-3.5 py-1.5 rounded-full text-xs font-sans font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>🎉 Celebrate</span>
+                    <span>🎉 {t('awards.celebrate', '축하하기')}</span>
                   </button>
                 </div>
 
@@ -174,17 +164,17 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                     {mainAward.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-mono text-zinc-800 dark:text-zinc-200 font-semibold">
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-sans text-zinc-800 dark:text-zinc-200 font-semibold">
                     {mainAward.rank && (
                       <span>
-                        RANK / <strong className="text-zinc-950 dark:text-zinc-100 font-bold">{mainAward.rank}</strong>
+                        {t('awards.rankLabel', '순위')}: <strong className="text-zinc-950 dark:text-zinc-100 font-bold">{mainAward.rank}</strong>
                       </span>
                     )}
                     {mainAward.score && (
                       <>
                         <span>·</span>
                         <span>
-                          SCORE / <strong className="text-emerald-700 dark:text-emerald-400 font-bold">{mainAward.score}</strong>
+                          {t('awards.scoreLabel', '점수')}: <strong className="text-emerald-700 dark:text-emerald-400 font-bold">{mainAward.score}</strong>
                         </span>
                       </>
                     )}

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Edit3, ChevronRight } from 'lucide-react';
+import { Edit3, ChevronRight, Play } from 'lucide-react';
 import { AboutConfig } from '../types';
 import { useLanguage } from '../context/ThemeContext';
 import { getLocalizedAbout } from '../utils/translationHelper';
 import { BUNDLED_ASSETS, resolveAssetUrl } from '../utils/assetHelper';
+import { PromoVideoModal } from './PromoVideoModal';
 
 interface HeroSectionProps {
   aboutData: AboutConfig;
@@ -21,6 +22,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const { lang, t } = useLanguage();
   const [imageZoomed, setImageZoomed] = useState(false);
+  const [showPromoModal, setShowPromoModal] = useState(false);
 
   const localizedAbout = getLocalizedAbout(aboutData, lang);
   const displayQuote = localizedAbout.quote;
@@ -86,9 +88,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span className="text-zinc-700">{displayGoal}</span>
             </div>
 
-            {/* Primary CTA */}
-            {onExploreProjects && (
-              <div className="pt-1 flex items-center gap-3">
+            {/* Primary CTAs */}
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              {onExploreProjects && (
                 <button
                   onClick={onExploreProjects}
                   className="px-5 py-2.5 rounded-md text-xs font-sans font-semibold flex items-center gap-2 bg-black text-white hover:bg-zinc-800 transition-colors cursor-pointer"
@@ -96,8 +98,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <span>{t('stage.exploreBtn', '프로젝트 살펴보기')}</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
-              </div>
-            )}
+              )}
+              <button
+                onClick={() => setShowPromoModal(true)}
+                id="open-promo-video-btn"
+                className="px-5 py-2.5 rounded-md text-xs font-sans font-semibold flex items-center gap-2 bg-white text-black border border-black hover:bg-zinc-100 transition-colors cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-black" />
+                <span>홍보 영상</span>
+              </button>
+            </div>
           </div>
 
           {/* Right Column: Clean Photo Frame */}
@@ -121,6 +131,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
       </div>
+
+      <PromoVideoModal
+        isOpen={showPromoModal}
+        onClose={() => setShowPromoModal(false)}
+      />
     </section>
   );
 };

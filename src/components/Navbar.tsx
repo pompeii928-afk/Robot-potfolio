@@ -177,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          {/* Center (Desktop): Categories + 2 Simple Website Links */}
+          {/* Center (Desktop): Scrollable Categories Only */}
           <nav
             ref={desktopNavRef}
             className="hidden lg:flex items-center justify-center min-w-0 flex-1 gap-4 xl:gap-5 px-2 py-1 overflow-x-auto no-scrollbar scroll-smooth"
@@ -207,25 +207,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               );
             })}
-
-            {topWebsites.length > 0 && (
-              <>
-                <span className="w-px h-3.5 bg-zinc-300 shrink-0" aria-hidden="true" />
-                {topWebsites.map((site) => (
-                  <a
-                    key={site.id}
-                    href={site.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="py-1 px-0.5 text-xs font-sans font-medium text-zinc-600 hover:text-black transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
-                  >
-                    <span>{site.title}</span>
-                    <ExternalLink className="w-3 h-3 opacity-60" />
-                  </a>
-                ))}
-              </>
-            )}
           </nav>
+
+          {/* Desktop: Fixed Website Links Outside Scrollable Bar */}
+          {topWebsites.length > 0 && (
+            <div className="hidden lg:flex items-center gap-3 shrink-0 pl-3 pr-1 border-l border-zinc-200">
+              {topWebsites.map((site) => (
+                <a
+                  key={site.id}
+                  href={site.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-1 px-1 text-xs font-sans font-medium text-zinc-700 hover:text-black transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
+                  title={site.title}
+                >
+                  <span className="max-w-[140px] truncate">{site.title}</span>
+                  <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+                </a>
+              ))}
+            </div>
+          )}
 
           {/* Right Controls: Language, Admin (only when logged in), Contact, Mobile Menu */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -339,7 +340,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Mobile Horizontal Category Strip */}
+        {/* Mobile Horizontal Category Strip (Categories Only) */}
         <div
           ref={mobileNavRef}
           className="lg:hidden -mx-4 px-4 py-2 border-t border-zinc-200 flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth overscroll-x-contain touch-pan-x bg-white"
@@ -366,19 +367,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             );
           })}
-          {topWebsites.map((site) => (
-            <a
-              key={site.id}
-              href={site.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-1 px-0.5 text-xs font-sans shrink-0 text-zinc-600 hover:text-black font-medium whitespace-nowrap flex items-center gap-1"
-            >
-              <span>{site.title}</span>
-              <ExternalLink className="w-3 h-3 opacity-60" />
-            </a>
-          ))}
         </div>
+
+        {/* Mobile: Fixed Website Links Outside Scrollable Category Strip */}
+        {topWebsites.length > 0 && (
+          <div className="lg:hidden -mx-4 px-4 py-1.5 border-t border-zinc-200 bg-zinc-50 flex items-center justify-end gap-4">
+            {topWebsites.map((site) => (
+              <a
+                key={site.id}
+                href={site.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-0.5 text-xs font-sans font-medium text-zinc-700 hover:text-black whitespace-nowrap flex items-center gap-1 min-w-0"
+              >
+                <span className="truncate max-w-[140px]">{site.title}</span>
+                <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Mobile Drawer */}

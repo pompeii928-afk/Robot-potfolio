@@ -164,9 +164,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={handleLogoClick}
             className="flex items-center gap-2.5 text-left cursor-pointer hover:opacity-75 transition-opacity shrink-0 min-w-0 select-none"
           >
-            <div className="w-7 h-7 rounded-full overflow-hidden bg-zinc-100 flex items-center justify-center shrink-0 border border-zinc-300">
+            <div className="w-7 h-7 rounded-lg overflow-hidden bg-black flex items-center justify-center shrink-0 border border-zinc-900">
               <img
-                src="/favicon.svg?v=7"
+                src="/favicon.svg?v=9"
                 alt="K.F.C. Code Chaser"
                 className="w-full h-full object-cover select-none grayscale"
                 referrerPolicy="no-referrer"

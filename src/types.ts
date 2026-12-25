@@ -96,6 +96,7 @@ export interface ProjectStudioFile {
   name: string;
   size?: number;
   partCount?: number;
+  storage?: 'firestore' | 'server';
   fileUrl: string;
   thumbnailUrl?: string;
   ldrUrl?: string;

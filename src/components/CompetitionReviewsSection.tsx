@@ -282,7 +282,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-black/80 border border-white/20 p-1 flex items-center justify-center">
                     <img
-                      src="/favicon.svg?v=7"
+                      src="/favicon.svg?v=9"
                       alt="KFC logo"
                       className="w-full h-full object-contain"
                     />
@@ -304,9 +304,9 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
             <div className="p-5 sm:p-8 lg:p-10 space-y-6 text-[#37352f]">
               {/* Document Icon & Title Block */}
               <div className="space-y-3 pb-4 border-b border-[#f1f0ee]">
-                <div className="w-12 h-12 rounded-xl bg-black flex items-center justify-center shadow-xs border border-zinc-700">
+                <div className="w-12 h-12 rounded-xl bg-black flex items-center justify-center border border-zinc-700">
                   <img
-                    src="/favicon.svg?v=7"
+                    src="/favicon.svg?v=9"
                     alt="K.F.C. Code Chaser Original Logo"
                     className="w-full h-full object-cover rounded-xl"
                   />

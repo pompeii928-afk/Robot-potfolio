@@ -143,9 +143,9 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
         {/* Notion Channel Callout Card */}
         <div className="mb-6 p-4 sm:p-5 rounded-xl bg-zinc-50 border border-zinc-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl overflow-hidden bg-black border border-zinc-800 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-11 h-11 rounded-xl overflow-hidden bg-black border border-zinc-800 flex items-center justify-center shrink-0">
               <img
-                src="/favicon.svg?v=7"
+                src="/favicon.svg?v=9"
                 alt={channelInfo.channelName || 'YouTube Channel'}
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"

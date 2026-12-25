@@ -27,6 +27,64 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+export function base64ToUint8Array(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+export function textToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  return arrayBufferToBase64(bytes.buffer);
+}
+
+export function base64ToText(base64: string): string {
+  const bytes = base64ToUint8Array(base64);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+export async function createThumbnailDataUrl(
+  base64Png: string,
+  maxDimension = 800,
+  quality = 0.85,
+  mimeType: 'image/webp' | 'image/jpeg' | 'image/png' = 'image/webp'
+): Promise<string> {
+  const src = `data:image/png;base64,${base64Png}`;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxDimension / Math.max(img.width || 1, img.height || 1));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(src);
+          return;
+        }
+        if (mimeType === 'image/jpeg') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const result = canvas.toDataURL(mimeType, quality);
+        resolve(result && result.length > 20 ? result : src);
+      } catch {
+        resolve(src);
+      }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
 /**
  * Inspects a BrickLink Studio 2.0 (.io) archive or plain .ldr/.mpd file.
  * Extracts embedded thumbnail.png, model.ldr/model2.ldr text, and part count.

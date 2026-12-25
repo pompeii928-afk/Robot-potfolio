@@ -1,9 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { Upload, Box, Trash2, Eye, Loader2 } from 'lucide-react';
 import { ProjectStudioFile } from '../types';
-import { inspectStudioFile } from '../utils/studioHelper';
 import { formatFileSize } from '../utils/codeFileHelper';
 import { useLanguage } from '../context/ThemeContext';
+import {
+  deleteStudioFileFromStorage,
+  uploadStudioFileToFirestore,
+} from '../utils/studioStorage';
 
 interface StudioFileUploaderProps {
   files: ProjectStudioFile[];
@@ -19,41 +22,31 @@ export const StudioFileUploader: React.FC<StudioFileUploaderProps> = ({
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const handleFiles = async (selectedList: FileList | null) => {
     if (!selectedList || selectedList.length === 0) return;
     setIsUploading(true);
+    setProgress(0);
     setError(null);
 
     try {
-      const token = localStorage.getItem('admin_token');
       const uploaded: ProjectStudioFile[] = [];
+      const list = Array.from(selectedList);
 
-      for (const file of Array.from(selectedList)) {
+      for (let i = 0; i < list.length; i++) {
+        const file = list[i];
         const lower = file.name.toLowerCase();
         if (!lower.endsWith('.io') && !lower.endsWith('.ldr') && !lower.endsWith('.mpd')) {
           setError('.io, .ldr, .mpd 형식의 Studio 2.0 파일만 업로드할 수 있습니다.');
           continue;
         }
 
-        const inspected = await inspectStudioFile(file);
-
-        const res = await fetch('/api/studio/upload', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify(inspected),
+        const saved = await uploadStudioFileToFirestore(file, (pct) => {
+          const overall = Math.round(((i + pct / 100) / list.length) * 100);
+          setProgress(overall);
         });
-
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(data.error || 'Upload failed');
-        }
-
-        const saved = (await res.json()) as ProjectStudioFile;
         uploaded.push(saved);
       }
 
@@ -61,29 +54,18 @@ export const StudioFileUploader: React.FC<StudioFileUploaderProps> = ({
         onChange([...files, ...uploaded]);
       }
     } catch (err: any) {
+      console.error('[StudioFileUploader] Upload failed:', err);
       setError(err?.message || '파일 업로드 중 오류가 발생했습니다.');
     } finally {
       setIsUploading(false);
+      setProgress(0);
       if (inputRef.current) inputRef.current.value = '';
     }
   };
 
   const handleRemove = async (file: ProjectStudioFile) => {
     onChange(files.filter((f) => f.id !== file.id));
-    try {
-      const token = localStorage.getItem('admin_token');
-      const parts = [file.fileUrl, file.thumbnailUrl, file.ldrUrl].filter(Boolean) as string[];
-      await Promise.all(
-        parts.map((url) =>
-          fetch(url, {
-            method: 'DELETE',
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-          })
-        )
-      );
-    } catch {
-      // Ignore cleanup errors
-    }
+    await deleteStudioFileFromStorage(file);
   };
 
   return (
@@ -97,8 +79,12 @@ export const StudioFileUploader: React.FC<StudioFileUploaderProps> = ({
       </div>
 
       <div
-        onClick={() => inputRef.current?.click()}
-        className="border border-dashed border-zinc-300 hover:border-zinc-900 bg-zinc-50 hover:bg-zinc-100 rounded-lg p-4 text-center cursor-pointer transition-colors"
+        onClick={() => !isUploading && inputRef.current?.click()}
+        className={`border border-dashed rounded-lg p-4 text-center transition-colors ${
+          isUploading
+            ? 'border-zinc-400 bg-zinc-100 cursor-wait'
+            : 'border-zinc-300 hover:border-black bg-zinc-50 hover:bg-zinc-100 cursor-pointer'
+        }`}
       >
         <input
           ref={inputRef}
@@ -109,22 +95,34 @@ export const StudioFileUploader: React.FC<StudioFileUploaderProps> = ({
           onChange={(e) => handleFiles(e.target.files)}
         />
         {isUploading ? (
-          <div className="flex items-center justify-center gap-2 text-xs text-zinc-700">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>업로드 및 분석 중...</span>
+          <div className="space-y-2 py-1">
+            <div className="flex items-center justify-center gap-2 text-xs text-black font-medium">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>업로드 중... {progress}%</span>
+            </div>
+            <div className="w-full max-w-xs mx-auto h-1 bg-zinc-200 overflow-hidden">
+              <div
+                className="h-full bg-black transition-all duration-150"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
           </div>
         ) : (
           <div className="space-y-1">
             <Upload className="w-4 h-4 text-zinc-600 mx-auto" />
-            <p className="text-xs font-medium text-zinc-800">
+            <p className="text-xs font-medium text-zinc-900">
               {t('studio.uploadHint', '클릭하여 Studio 2.0 (.io) 파일 업로드')}
             </p>
-            <p className="text-[11px] text-zinc-500">.io / .ldr / .mpd</p>
+            <p className="text-[11px] text-zinc-500 font-mono">.io / .ldr / .mpd (최대 20MB)</p>
           </div>
         )}
       </div>
 
-      {error && <p className="text-xs text-zinc-900 bg-zinc-100 border border-zinc-300 rounded-md px-3 py-2">{error}</p>}
+      {error && (
+        <p className="text-xs text-black bg-zinc-100 border border-zinc-400 rounded-md px-3 py-2">
+          {error}
+        </p>
+      )}
 
       {files.length > 0 && (
         <div className="space-y-2">
@@ -146,7 +144,7 @@ export const StudioFileUploader: React.FC<StudioFileUploaderProps> = ({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="text-xs font-mono font-semibold text-zinc-950 truncate">
+                  <div className="text-xs font-mono font-semibold text-black truncate">
                     {file.name}
                   </div>
                   <div className="text-[11px] font-mono text-zinc-500">

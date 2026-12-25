@@ -1,11 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Download, Box, Image as ImageIcon, RotateCcw } from 'lucide-react';
+import { X, Download, Box, Image as ImageIcon, RotateCcw, Loader2 } from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ProjectStudioFile } from '../types';
 import { useLanguage } from '../context/ThemeContext';
 import { parseLdrParts } from '../utils/studioHelper';
 import { formatFileSize } from '../utils/codeFileHelper';
+import {
+  downloadStudioFile,
+  fetchStudioLdrText,
+  fetchStudioPreview,
+} from '../utils/studioStorage';
 
 interface StudioViewerModalProps {
   file: ProjectStudioFile | null;
@@ -14,10 +19,10 @@ interface StudioViewerModalProps {
 
 /** Map LDraw color codes to muted monochrome tones so the 3D preview matches the B&W theme */
 function getMonoShade(colorCode: number): number {
-  if (colorCode === 0 || colorCode === 256) return 0x18181b; // black
-  if (colorCode === 15 || colorCode === 151) return 0xf4f4f5; // white
-  if (colorCode === 71 || colorCode === 7) return 0xa1a1aa; // light grey
-  if (colorCode === 72 || colorCode === 8) return 0x52525b; // dark grey
+  if (colorCode === 0 || colorCode === 256) return 0x18181b;
+  if (colorCode === 15 || colorCode === 151) return 0xf4f4f5;
+  if (colorCode === 71 || colorCode === 7) return 0xa1a1aa;
+  if (colorCode === 72 || colorCode === 8) return 0x52525b;
   const bucket = Math.abs(colorCode * 37) % 5;
   const shades = [0xd4d4d8, 0xb4b4bb, 0x8d8d96, 0x676770, 0x3f3f46];
   return shades[bucket];
@@ -26,8 +31,11 @@ function getMonoShade(colorCode: number): number {
 export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onClose }) => {
   const { t } = useLanguage();
   const [viewMode, setViewMode] = useState<'preview' | '3d'>('preview');
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
   const [ldrText, setLdrText] = useState<string | null>(null);
   const [loading3d, setLoading3d] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [parsedCount, setParsedCount] = useState<number>(0);
 
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -39,21 +47,38 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     if (!file) return;
     if (file.thumbnailUrl) {
       setViewMode('preview');
+      setPreviewUrl(file.thumbnailUrl);
     } else if (file.ldrUrl) {
       setViewMode('3d');
+      setPreviewUrl(null);
     } else {
       setViewMode('preview');
+      setPreviewUrl(null);
     }
     setLdrText(null);
     setParsedCount(file.partCount || 0);
+
+    let active = true;
+    if (file.thumbnailUrl) {
+      setLoadingPreview(true);
+      fetchStudioPreview(file)
+        .then((fullUrl) => {
+          if (active && fullUrl) setPreviewUrl(fullUrl);
+        })
+        .finally(() => {
+          if (active) setLoadingPreview(false);
+        });
+    }
+    return () => {
+      active = false;
+    };
   }, [file]);
 
   useEffect(() => {
     if (!file || viewMode !== '3d' || !file.ldrUrl || ldrText !== null) return;
     let active = true;
     setLoading3d(true);
-    fetch(file.ldrUrl)
-      .then((res) => (res.ok ? res.text() : ''))
+    fetchStudioLdrText(file)
       .then((text) => {
         if (!active) return;
         setLdrText(text);
@@ -106,8 +131,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x09090b, transparent: true, opacity: 0.25 });
 
     const materialCache = new Map<number, THREE.MeshStandardMaterial>();
-    const maxParts = 2500;
-    const slice = parts.slice(0, maxParts);
+    const slice = parts.slice(0, 2500);
 
     for (const part of slice) {
       let mat = materialCache.get(part.colorCode);
@@ -121,7 +145,6 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       }
 
       const mesh = new THREE.Mesh(boxGeom, mat);
-      // LDraw uses Y-down; flip Y to Y-up for Three.js
       const m = part.matrix;
       const mat4 = new THREE.Matrix4().set(
         m[0], -m[1], m[2], part.x,
@@ -144,7 +167,6 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
 
     scene.add(group);
 
-    // Center model and frame camera
     const bbox = new THREE.Box3().setFromObject(group);
     const center = new THREE.Vector3();
     const size = new THREE.Vector3();
@@ -218,6 +240,18 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     }
   };
 
+  const handleDownload = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await downloadStudioFile(file);
+    } catch (err) {
+      console.error('[StudioViewer] Download failed:', err);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-xs"
@@ -230,7 +264,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
         {/* Header */}
         <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between gap-3 bg-white">
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-bold text-zinc-950 truncate font-mono">
+            <h3 className="text-sm sm:text-base font-bold text-black truncate font-mono">
               {file.name}
             </h3>
             <p className="text-xs text-zinc-600 font-mono mt-0.5">
@@ -240,18 +274,23 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={file.fileUrl}
-              download={file.name}
-              className="px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-black text-white text-xs font-medium flex items-center gap-1.5 transition-colors"
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              className="px-3 py-1.5 rounded-md bg-black hover:bg-zinc-800 disabled:opacity-60 text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
+              {downloading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
               <span className="hidden sm:inline">{t('studio.download', '다운로드')}</span>
-            </a>
+            </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
+              className="p-1.5 rounded-md text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -261,15 +300,15 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
 
         {/* Mode Switcher */}
         <div className="px-5 py-2.5 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            {file.thumbnailUrl && (
+          <div className="flex items-center gap-4">
+            {previewUrl && (
               <button
                 type="button"
                 onClick={() => setViewMode('preview')}
-                className={`px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`pb-1 text-xs font-medium flex items-center gap-1.5 cursor-pointer border-b-2 transition-colors ${
                   viewMode === 'preview'
-                    ? 'bg-zinc-950 text-white'
-                    : 'text-zinc-700 hover:text-black hover:bg-zinc-200'
+                    ? 'border-black text-black font-semibold'
+                    : 'border-transparent text-zinc-600 hover:text-black'
                 }`}
               >
                 <ImageIcon className="w-3.5 h-3.5" />
@@ -280,10 +319,10 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
               <button
                 type="button"
                 onClick={() => setViewMode('3d')}
-                className={`px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`pb-1 text-xs font-medium flex items-center gap-1.5 cursor-pointer border-b-2 transition-colors ${
                   viewMode === '3d'
-                    ? 'bg-zinc-950 text-white'
-                    : 'text-zinc-700 hover:text-black hover:bg-zinc-200'
+                    ? 'border-black text-black font-semibold'
+                    : 'border-transparent text-zinc-600 hover:text-black'
                 }`}
               >
                 <Box className="w-3.5 h-3.5" />
@@ -296,7 +335,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
             <button
               type="button"
               onClick={handleResetCamera}
-              className="px-2.5 py-1 rounded-md text-xs text-zinc-700 hover:text-black hover:bg-zinc-200 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded text-xs text-zinc-700 hover:text-black hover:bg-zinc-200 flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>{t('studio.resetCamera', '시점 초기화')}</span>
@@ -306,12 +345,19 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
 
         {/* Viewer Body */}
         <div className="flex-1 bg-zinc-100 relative min-h-[380px] sm:min-h-[460px] flex items-center justify-center overflow-hidden">
-          {viewMode === 'preview' && file.thumbnailUrl ? (
-            <img
-              src={file.thumbnailUrl}
-              alt={file.name}
-              className="max-w-full max-h-[65vh] object-contain p-4"
-            />
+          {viewMode === 'preview' && previewUrl ? (
+            <>
+              <img
+                src={previewUrl}
+                alt={file.name}
+                className="max-w-full max-h-[65vh] object-contain p-4"
+              />
+              {loadingPreview && (
+                <div className="absolute top-3 right-3 px-2 py-1 rounded bg-white/90 border border-zinc-200 text-[11px] font-mono text-zinc-600">
+                  {t('common.loading', '불러오는 중...')}
+                </div>
+              )}
+            </>
           ) : viewMode === '3d' && file.ldrUrl ? (
             <>
               <div ref={canvasHostRef} className="w-full h-[60vh] min-h-[380px]" />
@@ -333,14 +379,14 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
               <p className="text-xs text-zinc-500">
                 {t('studio.no3dData', '미리보기가 없는 파일입니다. 다운로드하여 Studio 2.0에서 열어주세요.')}
               </p>
-              <a
-                href={file.fileUrl}
-                download={file.name}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-950 text-white text-xs font-medium hover:bg-black"
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-black text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('studio.download', '다운로드')}</span>
-              </a>
+              </button>
             </div>
           )}
         </div>

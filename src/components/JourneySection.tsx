@@ -79,14 +79,14 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
         <div className="mb-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/15 via-sky-500/10 to-teal-500/15 border border-indigo-500/25 text-indigo-500 shadow-2xs shrink-0 select-none">
-                <Compass className="w-5 h-5 stroke-[2]" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-300 bg-zinc-50 text-black shrink-0 select-none">
+                <Compass className="w-5 h-5 stroke-[1.75]" />
               </span>
               <div>
-                <h2 className="text-2xl sm:text-4xl font-sans font-black text-zinc-950 dark:text-zinc-100 tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-sans font-black text-black tracking-tight">
                   {t('journey.title', '대회 및 연구 여정')}
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 font-medium mt-0.5 font-sans">
+                <p className="text-xs sm:text-sm text-zinc-600 font-normal mt-0.5 font-sans">
                   {t('journey.subtitle', '실패와 성공, 문제 해결을 통해 축적된 엔지니어링 기록입니다.')}
                 </p>
               </div>
@@ -179,9 +179,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                     </h3>
                   </div>
 
-                  {/* Award Tag (Clean Stokt Monospace Tag) */}
-                  <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-amber-700 dark:text-amber-400">
-                    <span>🏆</span>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-black border border-zinc-300 bg-zinc-100 px-2.5 py-1 rounded">
                     <span>{selectedItem.award || t('journey.inProgress', '대회 참가 / 진행')}</span>
                   </div>
 
@@ -287,54 +285,54 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                     </div>
                   </div>
 
-                  {/* Notion Strengths Callout (Green) */}
+                  {/* Strengths Callout */}
                   <div
                     id="journey-strengths-box"
-                    className="p-4 rounded-lg bg-emerald-50 border border-emerald-300 text-xs sm:text-sm text-emerald-950 relative group"
+                    className="p-4 rounded-lg bg-zinc-50 border border-zinc-300 border-l-4 border-l-black text-xs sm:text-sm text-zinc-900 relative group"
                   >
                     <div className="flex items-center justify-between font-bold mb-1">
                       <div className="flex items-center gap-1.5">
-                        <span>💡</span>
+                        <CheckCircle2 className="w-4 h-4 text-black shrink-0" />
                         <span>{t('journey.strengths', '잘한 점 & 강점')}</span>
                       </div>
                       {isAdmin && onEditJourney && rawSelectedItem && (
                         <button
                           type="button"
                           onClick={() => onEditJourney(rawSelectedItem)}
-                          className="text-[11px] font-mono opacity-80 hover:opacity-100 hover:underline flex items-center gap-1 cursor-pointer text-emerald-900 font-bold"
+                          className="text-[11px] font-mono text-zinc-600 hover:text-black hover:underline flex items-center gap-1 cursor-pointer font-bold"
                         >
                           <Edit3 className="w-2.5 h-2.5" />
                           <span>{t('journey.edit', '수정')}</span>
                         </button>
                       )}
                     </div>
-                    <p className="pl-5 leading-relaxed whitespace-pre-line text-emerald-950 font-medium">
+                    <p className="pl-5 leading-relaxed whitespace-pre-line text-zinc-800 font-medium">
                       {selectedItem.strengths}
                     </p>
                   </div>
 
-                  {/* Notion Improvements Callout (Orange) */}
+                  {/* Improvements Callout */}
                   <div
                     id="journey-improvements-box"
-                    className="p-4 rounded-lg bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-950 relative group"
+                    className="p-4 rounded-lg bg-zinc-50 border border-zinc-300 border-l-4 border-l-zinc-500 text-xs sm:text-sm text-zinc-900 relative group"
                   >
                     <div className="flex items-center justify-between font-bold mb-1">
                       <div className="flex items-center gap-1.5">
-                        <span>⚠️</span>
+                        <AlertTriangle className="w-4 h-4 text-zinc-700 shrink-0" />
                         <span>{t('journey.improvements', '보완할 점 & 개선 사항')}</span>
                       </div>
                       {isAdmin && onEditJourney && rawSelectedItem && (
                         <button
                           type="button"
                           onClick={() => onEditJourney(rawSelectedItem)}
-                          className="text-[11px] font-mono opacity-80 hover:opacity-100 hover:underline flex items-center gap-1 cursor-pointer text-amber-900 font-bold"
+                          className="text-[11px] font-mono text-zinc-600 hover:text-black hover:underline flex items-center gap-1 cursor-pointer font-bold"
                         >
                           <Edit3 className="w-2.5 h-2.5" />
                           <span>{t('journey.edit', '수정')}</span>
                         </button>
                       )}
                     </div>
-                    <p className="pl-5 leading-relaxed whitespace-pre-line text-amber-950 font-medium">
+                    <p className="pl-5 leading-relaxed whitespace-pre-line text-zinc-800 font-medium">
                       {selectedItem.improvements}
                     </p>
                   </div>

@@ -4,30 +4,28 @@ import {
   Menu,
   X,
   Mail,
-  Globe,
   LayoutGrid,
   Bot,
   BookOpen,
   TrendingUp,
   Trophy,
-  Cpu,
   FolderGit2,
   Youtube,
   ChevronDown,
   Check,
   LogOut,
-  ShieldCheck,
   Settings,
+  ExternalLink,
 } from 'lucide-react';
 import { useLanguage, SUPPORTED_LANGUAGES } from '../context/ThemeContext';
 import { useAuth } from '../firebase/AuthContext';
 import { openGmailCompose } from '../utils/contactHelper';
+import { ExternalSiteItem } from '../types';
 
 export interface CategoryCounts {
   reviews?: number;
   journeys?: number;
   awards?: number;
-  skills?: number;
   projects?: number;
   videos?: number;
   websites?: number;
@@ -37,6 +35,7 @@ interface NavbarProps {
   activeSection: string;
   onNavigate: (sectionId: string) => void;
   counts?: CategoryCounts;
+  websites?: ExternalSiteItem[];
   isAdmin?: boolean;
   onOpenAdmin?: () => void;
   onOpenUsersView?: () => void;
@@ -45,6 +44,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   onNavigate,
+  websites = [],
   isAdmin = false,
   onOpenAdmin,
   onOpenUsersView,
@@ -102,17 +102,19 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => clearTimeout(timeoutId);
   }, [activeSection]);
 
+  // Core navigation categories (Skills and Other Sites category removed)
   const categories = [
     { id: 'all', key: 'nav.overview', fallback: '전체 보기', icon: LayoutGrid },
     { id: 'about', key: 'nav.about', fallback: '소개', icon: Bot },
-    { id: 'experience', key: 'nav.experience', fallback: '로봇 시스템', icon: FolderGit2 },
+    { id: 'experience', key: 'nav.experience', fallback: '프로젝트', icon: FolderGit2 },
     { id: 'journey', key: 'nav.journey', fallback: '대회 여정', icon: TrendingUp },
     { id: 'awards', key: 'nav.awards', fallback: '수상 내역', icon: Trophy },
-    { id: 'skills', key: 'nav.skills', fallback: '핵심 역량', icon: Cpu },
     { id: 'youtube', key: 'nav.youtube', fallback: '유튜브', icon: Youtube },
     { id: 'reviews', key: 'nav.reviews', fallback: '대회 후기', icon: BookOpen },
-    { id: 'external-site', key: 'nav.otherSite', fallback: '외부 사이트', icon: Globe },
   ];
+
+  // Show up to 2 direct linked websites simply in the top bar (no category tab)
+  const topWebsites = websites.slice(0, 2);
 
   const handleSelectTab = (id: string) => {
     if (mobileMenuOpen) setMobileMenuOpen(false);
@@ -148,10 +150,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header
       id="navbar-header"
-      className={`sticky top-0 z-50 w-full transition-all duration-200 backdrop-blur-xl pointer-events-auto border-b ${
+      className={`sticky top-0 z-50 w-full transition-colors duration-150 pointer-events-auto border-b ${
         isScrolled || mobileMenuOpen
-          ? 'bg-white/95 border-zinc-200/90 shadow-xs'
-          : 'bg-white/85 border-zinc-200/50'
+          ? 'bg-white border-zinc-300'
+          : 'bg-white/95 backdrop-blur-md border-zinc-200'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -160,13 +162,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             id="nav-logo-btn"
             onClick={handleLogoClick}
-            className="flex items-center gap-2.5 group text-left cursor-pointer transition-opacity hover:opacity-80 shrink-0 min-w-0 select-none"
+            className="flex items-center gap-2.5 text-left cursor-pointer hover:opacity-75 transition-opacity shrink-0 min-w-0 select-none"
           >
-            <div className="w-8 h-8 rounded-full overflow-hidden bg-zinc-100 flex items-center justify-center shrink-0 border border-zinc-200">
+            <div className="w-7 h-7 rounded-full overflow-hidden bg-zinc-100 flex items-center justify-center shrink-0 border border-zinc-300">
               <img
                 src="/favicon.svg?v=7"
-                alt="K.F.C. Code Chaser Logo"
-                className="w-full h-full object-cover select-none"
+                alt="K.F.C. Code Chaser"
+                className="w-full h-full object-cover select-none grayscale"
                 referrerPolicy="no-referrer"
               />
             </div>
@@ -175,10 +177,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          {/* Center (Desktop): Translated Category Navigation */}
+          {/* Center (Desktop): Categories + 2 Simple Website Links */}
           <nav
             ref={desktopNavRef}
-            className="hidden lg:flex items-center justify-center min-w-0 flex-1 gap-3.5 xl:gap-5 px-2 py-1 overflow-x-auto no-scrollbar scroll-smooth"
+            className="hidden lg:flex items-center justify-center min-w-0 flex-1 gap-4 xl:gap-5 px-2 py-1 overflow-x-auto no-scrollbar scroll-smooth"
           >
             {categories.map((cat) => {
               const isActive = activeSection === cat.id;
@@ -188,23 +190,41 @@ export const Navbar: React.FC<NavbarProps> = ({
                   id={`top-cat-${cat.id}`}
                   data-category-id={cat.id}
                   onClick={() => handleSelectTab(cat.id)}
-                  className={`relative py-1.5 px-0.5 text-xs font-sans transition-colors duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                  className={`relative py-1.5 px-0.5 text-xs font-sans transition-colors duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'text-zinc-950 font-black'
-                      : 'text-zinc-700 hover:text-black font-semibold'
+                      ? 'text-black font-bold'
+                      : 'text-zinc-600 hover:text-black font-medium'
                   }`}
                 >
                   <span>{t(cat.key, cat.fallback)}</span>
                   {isActive && (
                     <motion.span
                       layoutId="navbar-active-focus-desktop"
-                      className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-zinc-950 rounded-full"
+                      className="absolute -bottom-0.5 left-0 right-0 h-[1.5px] bg-black"
                       transition={{ type: 'spring', stiffness: 500, damping: 32 }}
                     />
                   )}
                 </button>
               );
             })}
+
+            {topWebsites.length > 0 && (
+              <>
+                <span className="w-px h-3.5 bg-zinc-300 shrink-0" aria-hidden="true" />
+                {topWebsites.map((site) => (
+                  <a
+                    key={site.id}
+                    href={site.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-1 px-0.5 text-xs font-sans font-medium text-zinc-600 hover:text-black transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
+                  >
+                    <span>{site.title}</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </a>
+                ))}
+              </>
+            )}
           </nav>
 
           {/* Right Controls: Language, Admin (only when logged in), Contact, Mobile Menu */}
@@ -214,18 +234,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="lang-toggle-btn"
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-zinc-800 bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 flex items-center gap-1.5 transition-colors cursor-pointer select-none shrink-0"
+                className="px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium text-zinc-800 bg-white hover:bg-zinc-100 border border-zinc-300 flex items-center gap-1.5 transition-colors cursor-pointer select-none shrink-0"
                 aria-label="Select language"
               >
-                <span>{currentLangObj.flag}</span>
                 <span className="font-semibold text-[11px] sm:text-xs font-mono">
                   {currentLangObj.code.toUpperCase()}
                 </span>
-                <ChevronDown className="w-3 h-3 text-zinc-700" />
+                <ChevronDown className="w-3 h-3 text-zinc-600" />
               </button>
 
               {langDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-44 rounded-xl bg-white border border-zinc-200 shadow-xl py-1 z-50 text-zinc-900">
+                <div className="absolute right-0 mt-1.5 w-40 rounded-md bg-white border border-zinc-300 py-1 z-50 text-zinc-900">
                   {SUPPORTED_LANGUAGES.map((item) => {
                     const isSelected = item.code === lang;
                     return (
@@ -241,11 +260,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                             : 'text-zinc-700 hover:bg-zinc-50 hover:text-black'
                         }`}
                       >
-                        <span className="flex items-center gap-2">
-                          <span className="text-sm">{item.flag}</span>
-                          <span>{item.nativeName}</span>
-                        </span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-zinc-900" />}
+                        <span>{item.nativeName}</span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-black" />}
                       </button>
                     );
                   })}
@@ -253,25 +269,24 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            {/* Admin Profile Dropdown (Only visible when logged in as admin) */}
+            {/* Admin Profile Dropdown (Strict Monochrome) */}
             {isAdmin && (
               <div className="relative" ref={userMenuRef}>
                 <button
                   id="user-profile-btn"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 shrink-0"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer border bg-white text-zinc-950 border-zinc-900 hover:bg-zinc-100 shrink-0"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span className="font-semibold text-xs hidden sm:inline">
                     {t('admin.badge', '관리자')}
                   </span>
-                  <ChevronDown className="w-3 h-3 text-emerald-700" />
+                  <ChevronDown className="w-3 h-3 text-zinc-800" />
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-52 rounded-xl bg-white border border-zinc-200 shadow-xl py-1.5 z-50 text-zinc-900">
-                    <div className="px-3.5 py-2 border-b border-zinc-100">
-                      <div className="font-bold text-xs text-zinc-950 truncate">
+                  <div className="absolute right-0 mt-1.5 w-48 rounded-md bg-white border border-zinc-300 py-1 z-50 text-zinc-900">
+                    <div className="px-3 py-2 border-b border-zinc-200">
+                      <div className="font-bold text-xs text-black truncate">
                         {adminUser?.username || 'Admin'}
                       </div>
                     </div>
@@ -281,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setUserMenuOpen(false);
                           onOpenUsersView();
                         }}
-                        className="w-full px-3.5 py-2 text-xs text-left text-zinc-800 hover:bg-zinc-50 flex items-center gap-2 cursor-pointer font-medium"
+                        className="w-full px-3 py-2 text-xs text-left text-zinc-800 hover:bg-zinc-100 flex items-center gap-2 cursor-pointer font-medium"
                       >
                         <Settings className="w-3.5 h-3.5 text-zinc-600" />
                         <span>{t('admin.managePanel', '관리 패널')}</span>
@@ -292,7 +307,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setUserMenuOpen(false);
                         await logout();
                       }}
-                      className="w-full px-3.5 py-2 text-xs text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer border-t border-zinc-100"
+                      className="w-full px-3 py-2 text-xs text-left text-zinc-800 hover:bg-zinc-100 flex items-center gap-2 cursor-pointer border-t border-zinc-200"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>{t('admin.logout', '로그아웃')}</span>
@@ -306,7 +321,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="nav-contact-btn"
               onClick={() => openGmailCompose(lang)}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full text-white bg-zinc-900 hover:bg-black transition-colors cursor-pointer shrink-0"
+              className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md text-white bg-black hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{t('nav.contactBtn', '문의하기')}</span>
@@ -316,7 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="mobile-menu-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1.5 rounded-full text-zinc-800 bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 transition-colors cursor-pointer shrink-0"
+              className="lg:hidden p-1.5 rounded-md text-zinc-800 bg-white hover:bg-zinc-100 border border-zinc-300 transition-colors cursor-pointer shrink-0"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -327,7 +342,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Horizontal Category Strip */}
         <div
           ref={mobileNavRef}
-          className="lg:hidden -mx-4 px-4 py-2 border-t border-zinc-200/80 flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth overscroll-x-contain touch-pan-x bg-white/90"
+          className="lg:hidden -mx-4 px-4 py-2 border-t border-zinc-200 flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth overscroll-x-contain touch-pan-x bg-white"
         >
           {categories.map((cat) => {
             const isActive = activeSection === cat.id;
@@ -336,21 +351,33 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={cat.id}
                 data-category-id={cat.id}
                 onClick={() => handleSelectTab(cat.id)}
-                className={`relative py-1 px-1 text-xs font-sans shrink-0 transition-colors cursor-pointer whitespace-nowrap flex items-center ${
-                  isActive ? 'text-zinc-950 font-bold' : 'text-zinc-700 hover:text-black font-medium'
+                className={`relative py-1 px-0.5 text-xs font-sans shrink-0 transition-colors cursor-pointer whitespace-nowrap flex items-center ${
+                  isActive ? 'text-black font-bold' : 'text-zinc-600 hover:text-black font-medium'
                 }`}
               >
                 <span>{t(cat.key, cat.fallback)}</span>
                 {isActive && (
                   <motion.span
                     layoutId="navbar-active-focus-mobile"
-                    className="absolute -bottom-1 left-0 right-0 h-[2px] bg-zinc-950"
+                    className="absolute -bottom-1 left-0 right-0 h-[1.5px] bg-black"
                     transition={{ type: 'spring', stiffness: 500, damping: 32 }}
                   />
                 )}
               </button>
             );
           })}
+          {topWebsites.map((site) => (
+            <a
+              key={site.id}
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-1 px-0.5 text-xs font-sans shrink-0 text-zinc-600 hover:text-black font-medium whitespace-nowrap flex items-center gap-1"
+            >
+              <span>{site.title}</span>
+              <ExternalLink className="w-3 h-3 opacity-60" />
+            </a>
+          ))}
         </div>
       </div>
 
@@ -358,7 +385,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && (
         <div
           id="mobile-menu-drawer"
-          className="lg:hidden px-4 pt-3 pb-5 bg-white shadow-xl text-zinc-900 border-b border-zinc-200 max-h-[75vh] overflow-y-auto"
+          className="lg:hidden px-4 pt-3 pb-5 bg-white text-zinc-900 border-b border-zinc-300 max-h-[75vh] overflow-y-auto"
         >
           <div className="flex flex-col gap-1">
             {categories.map((item) => {
@@ -368,7 +395,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleSelectTab(item.id)}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-sans flex items-center gap-2.5 cursor-pointer transition-colors ${
+                  className={`w-full text-left px-3.5 py-2.5 rounded-md text-xs font-sans flex items-center gap-2.5 cursor-pointer transition-colors ${
                     isActive ? 'text-white bg-black font-bold' : 'text-zinc-800 hover:bg-zinc-100 font-medium'
                   }`}
                 >
@@ -378,8 +405,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               );
             })}
 
+            {topWebsites.length > 0 && (
+              <div className="pt-2 mt-2 border-t border-zinc-200 flex flex-col gap-1">
+                {topWebsites.map((site) => (
+                  <a
+                    key={site.id}
+                    href={site.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full text-left px-3.5 py-2 rounded-md text-xs font-sans text-zinc-700 hover:bg-zinc-100 flex items-center justify-between"
+                  >
+                    <span>{site.title}</span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+                  </a>
+                ))}
+              </div>
+            )}
+
             <div className="pt-3 mt-2 border-t border-zinc-200">
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-4 gap-1.5">
                 {SUPPORTED_LANGUAGES.map((item) => {
                   const isSelected = item.code === lang;
                   return (
@@ -389,14 +433,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setLanguage(item.code);
                         setMobileMenuOpen(false);
                       }}
-                      className={`px-2 py-1.5 rounded-lg text-xs font-mono flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
+                      className={`px-2 py-1.5 rounded-md text-xs font-mono border transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-black text-white border-black font-bold'
-                          : 'bg-zinc-100 text-zinc-800 border-transparent hover:bg-zinc-200'
+                          : 'bg-white text-zinc-800 border-zinc-300 hover:bg-zinc-100'
                       }`}
                     >
-                      <span>{item.flag}</span>
-                      <span>{item.code.toUpperCase()}</span>
+                      {item.code.toUpperCase()}
                     </button>
                   );
                 })}
@@ -409,7 +452,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileMenuOpen(false);
                 openGmailCompose(lang);
               }}
-              className="mt-3 w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              className="mt-3 w-full py-2.5 px-4 rounded-md bg-black hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{t('nav.contactBtn', '문의하기')}</span>

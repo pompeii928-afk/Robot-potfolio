@@ -176,14 +176,14 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-zinc-200 dark:border-white/10 gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 shadow-2xs">
-            <BookOpen className="w-4 h-4 text-emerald-600" />
+          <div className="w-9 h-9 rounded-lg bg-zinc-50 border border-zinc-300 flex items-center justify-center text-black">
+            <BookOpen className="w-4 h-4 text-black" />
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-sans font-black text-zinc-950 dark:text-[#f4f2ee] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-sans font-black text-black tracking-tight">
               {t('nav.reviews', '대회 후기 & 실전 회고')}
             </h2>
-            <p className="text-xs text-zinc-700 dark:text-[#a3a29e] mt-0.5 font-sans font-medium">
+            <p className="text-xs text-zinc-600 mt-0.5 font-sans">
               {t('reviews.subtitle', '실전 라운드별 점수, 미션 분석 및 엔지니어링 회고 아카이브')}
             </p>
           </div>
@@ -241,7 +241,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* Cover Top Badges */}
               <div className="absolute top-3.5 left-4 sm:left-6 flex flex-wrap items-center gap-2 z-10">
                 <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase bg-black/60 text-white backdrop-blur-md border border-white/20 flex items-center gap-1.5 shadow-sm">
-                  <Sparkles className="w-3 h-3 text-amber-400" />
+                  <Sparkles className="w-3 h-3 text-zinc-200" />
                   WRO OPEN CHAMPIONSHIP 2026
                 </span>
                 <span className="px-2 py-0.8 rounded-md text-[10px] font-mono text-zinc-200 bg-white/10 backdrop-blur-md border border-white/15">
@@ -268,7 +268,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           onDeleteReview(rev.id);
                         }
                       }}
-                      className="p-1.5 bg-rose-950/70 hover:bg-rose-900 text-rose-200 backdrop-blur-md rounded-md border border-rose-500/30 transition-colors cursor-pointer"
+                      className="p-1.5 bg-zinc-900 hover:bg-zinc-900 text-zinc-200 backdrop-blur-md rounded-md border border-zinc-300 transition-colors cursor-pointer"
                       title="후기 삭제"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-md text-xs font-tech font-bold bg-amber-500 text-black shadow-sm flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded text-xs font-mono font-bold bg-white text-black flex items-center gap-1">
                     <Trophy className="w-3.5 h-3.5" />
                     {rev.rankBadge || '11등 (249점)'}
                   </span>
@@ -317,16 +317,16 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
 
                 {/* Metadata badges row */}
                 <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-700">
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f7f6f3] border border-[#e3e2de]">
-                    <MapPin className="w-3.5 h-3.5 text-rose-500" />
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200">
+                    <MapPin className="w-3.5 h-3.5 text-zinc-700" />
                     <span>{rev.location || 'GMR Arena, Aerocity, Hyderabad, India'}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f7f6f3] border border-[#e3e2de]">
-                    <Calendar className="w-3.5 h-3.5 text-blue-500" />
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200">
+                    <Calendar className="w-3.5 h-3.5 text-zinc-700" />
                     <span>{rev.period || '2026년 9월 25일 ~ 27일'}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f7f6f3] border border-[#e3e2de]">
-                    <Users className="w-3.5 h-3.5 text-emerald-600" />
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200">
+                    <Users className="w-3.5 h-3.5 text-zinc-700" />
                     <span>{t('reviews.members', '팀원')}: {rev.members.join(', ')}</span>
                   </div>
 
@@ -335,12 +335,12 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       href={rev.scoringUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors font-medium"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-black border border-zinc-300 transition-colors font-medium"
                       title="WRO 공식 실시간 점수 사이트"
                     >
-                      <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                      <Trophy className="w-3.5 h-3.5 text-black" />
                       <span>점수 확인 사이트</span>
-                      <ExternalLink className="w-3 h-3 text-amber-600" />
+                      <ExternalLink className="w-3 h-3 text-zinc-700" />
                     </a>
                   )}
 
@@ -349,12 +349,12 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       href={rev.notionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#edf6ec] hover:bg-[#d2ebd0] text-emerald-800 border border-[#d2ebd0] transition-colors font-medium ml-auto"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-black hover:bg-zinc-800 text-white border border-black transition-colors font-medium ml-auto"
                       title="원본 노션 문서 새 창으로 열기"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                      <BookOpen className="w-3.5 h-3.5" />
                       <span>Notion 원본 열기</span>
-                      <ExternalLink className="w-3 h-3 text-emerald-600" />
+                      <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
                 </div>
@@ -437,47 +437,47 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                   </div>
                   <span className="text-[10px] text-zinc-600 font-mono">Notion Index</span>
                 </div>
-                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#5f5e5b]">
+                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-zinc-700">
                   <a
                     href="#notion-day1"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-[#efefed] hover:text-blue-700 transition-colors border-l-2 border-blue-400"
+                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-900"
                   >
-                    <span className="font-semibold text-blue-700">1.</span>
+                    <span className="font-semibold text-black">1.</span>
                     <span className="truncate">첫째 날 (연습 & 최종 전략 & 결과)</span>
                   </a>
                   <a
                     href="#notion-day2"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-[#efefed] hover:text-rose-700 transition-colors border-l-2 border-rose-400"
+                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-700"
                   >
-                    <span className="font-semibold text-rose-700">2.</span>
+                    <span className="font-semibold text-black">2.</span>
                     <span className="truncate">둘째 날 (1~4라운드 & 서프라이즈 미션)</span>
                   </a>
                   <a
                     href="#notion-day3"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-[#efefed] hover:text-teal-700 transition-colors border-l-2 border-teal-400"
+                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-600"
                   >
-                    <span className="font-semibold text-teal-700">3.</span>
+                    <span className="font-semibold text-black">3.</span>
                     <span className="truncate">셋째 날 (1~2라운드 & 챌린지 미션)</span>
                   </a>
                   <a
                     href="#notion-library"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-[#efefed] hover:text-pink-700 transition-colors border-l-2 border-pink-400"
+                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-500"
                   >
-                    <span className="font-semibold text-pink-700">4.</span>
+                    <span className="font-semibold text-black">4.</span>
                     <span className="truncate italic">라이브러리 코드 (WRO_FINAL_LIB)</span>
                   </a>
                   <a
                     href="#notion-reflections"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-[#efefed] hover:text-amber-700 transition-colors border-l-2 border-amber-400"
+                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-400"
                   >
-                    <span className="font-semibold text-amber-700">5.</span>
+                    <span className="font-semibold text-black">5.</span>
                     <span className="truncate">느낀 점 (좋았던 점 / 아쉬운 점 / 실수)</span>
                   </a>
                   <a
                     href="#notion-details"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-[#efefed] hover:text-zinc-800 transition-colors border-l-2 border-zinc-400"
+                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-300"
                   >
-                    <span className="font-semibold text-zinc-700">6.</span>
+                    <span className="font-semibold text-black">6.</span>
                     <span className="truncate">대회 세부 사항 (장소, 규칙 및 주의점)</span>
                   </a>
                 </nav>
@@ -490,12 +490,11 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* NOTION SECTION 2: 첫째 날 (연습 및 결과)                  */}
               {/* ========================================================= */}
               <div id="notion-day1" className="space-y-4 scroll-mt-24">
-                {/* Notion Blue Header Banner */}
-                <div className="p-3.5 rounded-xl bg-[#e8f1fc] border border-[#d0e2f9] text-[#1c3879] flex items-center justify-between shadow-2xs">
+                <div className="p-3.5 rounded-lg bg-zinc-100 border border-zinc-300 border-l-4 border-l-black text-black flex items-center justify-between">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
                     <span>{rev.day1.title}</span>
                   </h2>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-blue-100 text-blue-900 border border-blue-200">
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded bg-white text-black border border-zinc-300">
                     DAY 1 • 연습 & 전략
                   </span>
                 </div>
@@ -521,7 +520,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         연습 날 있었던 문제점
                       </span>
                     </button>
@@ -529,28 +528,28 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f] space-y-3">
                         <div className="space-y-1.5">
                           <div className="flex items-start gap-2">
-                            <span className="font-mono text-xs text-rose-600 font-bold mt-0.5">1.</span>
+                            <span className="font-mono text-xs text-zinc-900 font-bold mt-0.5">1.</span>
                             <span className="text-zinc-800">먼지 미션을 할 때 빨간 베리어를 침</span>
                           </div>
                           <div className="flex items-start gap-2">
-                            <span className="font-mono text-xs text-rose-600 font-bold mt-0.5">2.</span>
+                            <span className="font-mono text-xs text-zinc-900 font-bold mt-0.5">2.</span>
                             <span className="text-zinc-800">유물을 잡을 때 직진 속도가 너무 빨라 유물을 쳐서 잘 못 잡음</span>
                           </div>
                         </div>
 
                         {/* Nested Sub-toggle: 수정 방법 */}
-                        <div className="p-3 bg-[#edf6ec]/60 border border-[#d2ebd0] rounded-xl space-y-2">
-                          <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <div className="p-3 bg-zinc-100 border border-[#d2ebd0] rounded-xl space-y-2">
+                          <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                            <Check className="w-3.5 h-3.5 text-zinc-900" />
                             수정 방법
                           </span>
                           <ul className="text-xs text-zinc-800 space-y-1.5 pl-2">
                             <li className="flex items-start gap-1.5">
-                              <span className="text-emerald-600 font-bold">•</span>
+                              <span className="text-zinc-900 font-bold">•</span>
                               <span>빨간 베리어를 치는 문제의 요인이 팔 때문이라는 것을 인지하고 팔의 각도를 높여 베리어의 높이 보다 높이 들어 베리어를 안 치게 하였다.</span>
                             </li>
                             <li className="flex items-start gap-1.5">
-                              <span className="text-emerald-600 font-bold">•</span>
+                              <span className="text-zinc-900 font-bold">•</span>
                               <span>유물을 집을 때 속도가 너무 빨라 유물을 놓치는 경우는 라이브러리 파일에서 유물을 잡는 함수를 찾은 뒤 속도를 낮추었다.</span>
                             </li>
                           </ul>
@@ -572,19 +571,19 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         최종 전략
                       </span>
                     </button>
                     {openToggles['day1-strategy'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f] space-y-2">
                         <div className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 mt-2 shrink-0" />
                           <span className="text-zinc-800 font-medium">
                             {rev.day1.strategy}
                           </span>
                         </div>
-                        <div className="p-2.5 bg-blue-50/50 border border-blue-200 rounded-lg text-xs text-blue-900">
+                        <div className="p-2.5 bg-zinc-100 border border-zinc-300 rounded-lg text-xs text-zinc-900">
                           <span className="font-bold">이유: </span>
                           <span>점수가 높아야지 속도가 빠른게 의미가 있기 때문이다.</span>
                         </div>
@@ -601,24 +600,20 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                     결과
                   </h3>
                   
-                  {/* Notion Blue Callout Block */}
-                  <div className="flex items-start gap-3 p-4 rounded-xl bg-[#eef5fc] border border-[#d0e2f9] text-[#1e3a8a] my-2 shadow-2xs">
-                    <div className="w-7 h-7 rounded-lg bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-sm shrink-0 mt-0.5">
-                      ℹ️
-                    </div>
+                  <div className="flex items-start gap-3 p-4 rounded-xl bg-zinc-50 border border-zinc-300 border-l-4 border-l-black text-black my-2">
                     <div className="space-y-1.5 min-w-0">
-                      <div className="text-base sm:text-lg font-bold text-[#1e40af] flex items-center gap-2">
-                        <Trophy className="w-5 h-5 text-amber-500" />
+                      <div className="text-base sm:text-lg font-bold text-black flex items-center gap-2">
+                        <Trophy className="w-5 h-5 text-black" />
                         <span>11등 (249점)</span>
                       </div>
                       {rev.scoringUrl && (
-                        <div className="text-xs text-[#2563eb] flex items-center gap-1.5 flex-wrap">
-                          <span className="font-medium text-[#1e40af]">점수 사이트 :</span>
+                        <div className="text-xs text-zinc-700 flex items-center gap-1.5 flex-wrap">
+                          <span className="font-medium text-black">점수 사이트 :</span>
                           <a
                             href={rev.scoringUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="underline hover:text-blue-900 inline-flex items-center gap-1 font-mono font-medium truncate"
+                            className="underline hover:text-black inline-flex items-center gap-1 font-mono font-medium truncate"
                           >
                             <span>{rev.scoringUrl}</span>
                             <ExternalLink className="w-3 h-3 shrink-0" />
@@ -637,12 +632,11 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* NOTION SECTION 3: 둘째 날 (1, 2, 3, 4라운드 / 240점 만점) */}
               {/* ========================================================= */}
               <div id="notion-day2" className="space-y-4 scroll-mt-24">
-                {/* Notion Red Header Banner */}
-                <div className="p-3.5 rounded-xl bg-[#fbe9e7] border border-[#f5c6cb] text-[#9c271d] flex items-center justify-between shadow-2xs">
+                <div className="p-3.5 rounded-lg bg-zinc-100 border border-zinc-300 border-l-4 border-l-black text-black flex items-center justify-between">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
                     <span>{rev.day2.title}</span>
                   </h2>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-rose-100 text-rose-900 border border-rose-200">
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded bg-white text-black border border-zinc-300">
                     DAY 2 • 1~4라운드
                   </span>
                 </div>
@@ -668,14 +662,14 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         결과(점수)
                       </span>
                     </button>
                     {openToggles['day2-scores'] && (
                       <div className="pl-6 pt-2 pb-3 space-y-3">
                         <div className="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
-                          <Award className="w-4 h-4 text-purple-600" />
+                          <Award className="w-4 h-4 text-zinc-900" />
                           <span>순위: {rev.day2.rank}</span>
                         </div>
 
@@ -686,29 +680,29 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                             return (
                               <div
                                 key={idx}
-                                className={`p-3 rounded-xl border text-sm transition-all ${
+                                className={`p-3 rounded-lg border text-sm transition-all ${
                                   isPeak
-                                    ? 'bg-gradient-to-r from-amber-50 to-orange-50 border-amber-300 ring-1 ring-amber-300'
-                                    : 'bg-[#f7f6f3] border-[#e3e2de]'
+                                    ? 'bg-zinc-900 text-white border-black'
+                                    : 'bg-zinc-50 text-zinc-900 border-zinc-200'
                                 }`}
                               >
                                 <div className="flex items-center justify-between font-bold">
-                                  <span className="text-zinc-800">
-                                    {sc.round} : <span className={isPeak ? 'text-amber-700 text-base' : 'text-zinc-900'}>{sc.score}점</span>
+                                  <span>
+                                    {sc.round} : <span className={isPeak ? 'text-white text-base' : 'text-black'}>{sc.score}점</span>
                                   </span>
                                   {isPeak && (
-                                    <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
-                                      ★ 최고 득점 돌파!
+                                    <span className="text-[10px] font-mono font-bold text-black bg-white px-2 py-0.5 rounded">
+                                      PEAK SCORE
                                     </span>
                                   )}
                                 </div>
                                 {sc.cause && (
-                                  <p className="text-xs text-rose-700 mt-1">
+                                  <p className={`text-xs mt-1 ${isPeak ? 'text-zinc-300' : 'text-zinc-700'}`}>
                                     <span className="font-semibold">원인: </span>{sc.cause}
                                   </p>
                                 )}
                                 {sc.lesson && (
-                                  <p className="text-xs text-emerald-800 mt-0.5">
+                                  <p className={`text-xs mt-0.5 ${isPeak ? 'text-zinc-200' : 'text-zinc-800'}`}>
                                     <span className="font-semibold">개선책: </span>{sc.lesson}
                                   </p>
                                 )}
@@ -733,7 +727,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         서프라이즈 미션
                       </span>
                     </button>
@@ -744,8 +738,8 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                             {rev.day2.surpriseMission?.rules ||
                               '새로운 유물인 하얀색 유물이 추가되어 하얀색 유물을 WRO 2026 seasonal logo가 있는 곳에 갖다 놓는 미션이였다.'}
                           </p>
-                          <div className="p-2 bg-amber-50/60 border border-amber-200 rounded-lg space-y-1">
-                            <span className="font-bold text-amber-900">점수:</span>
+                          <div className="p-2 bg-zinc-100 border border-zinc-300 rounded-lg space-y-1">
+                            <span className="font-bold text-zinc-900">점수:</span>
                             <ul className="list-disc list-inside text-zinc-800 space-y-0.5">
                               {rev.day2.surpriseMission?.scoring && rev.day2.surpriseMission.scoring.length > 0 ? (
                                 rev.day2.surpriseMission.scoring.map((item, sIdx) => (
@@ -765,19 +759,19 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                             <div className="p-2.5 bg-[#f7f6f3] border border-[#e3e2de] rounded-lg space-y-1.5 text-xs text-zinc-800">
                               {rev.day2.surpriseMission?.reason && (
                                 <p className="flex items-start gap-1.5">
-                                  <span className="font-bold text-amber-800 shrink-0">• 이유 :</span>
+                                  <span className="font-bold text-zinc-900 shrink-0">• 이유 :</span>
                                   <span>{rev.day2.surpriseMission.reason}</span>
                                 </p>
                               )}
                               {rev.day2.surpriseMission?.disadvantage && (
                                 <p className="flex items-start gap-1.5">
-                                  <span className="font-bold text-rose-700 shrink-0">• 불이익 :</span>
+                                  <span className="font-bold text-zinc-900 shrink-0">• 불이익 :</span>
                                   <span>{rev.day2.surpriseMission.disadvantage}</span>
                                 </p>
                               )}
                               {rev.day2.surpriseMission?.lesson && (
                                 <p className="flex items-start gap-1.5">
-                                  <span className="font-bold text-emerald-700 shrink-0">• 다음에 시도 하기 위한 대책 :</span>
+                                  <span className="font-bold text-zinc-900 shrink-0">• 다음에 시도 하기 위한 대책 :</span>
                                   <span>{rev.day2.surpriseMission.lesson}</span>
                                 </p>
                               )}
@@ -825,14 +819,14 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         전략
                       </span>
                     </button>
                     {openToggles['day2-strategy'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f]">
                         <div className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 mt-2 shrink-0" />
                           <span className="text-zinc-800 font-medium">
                             {rev.day2.strategy}
                           </span>
@@ -854,7 +848,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         코드
                       </span>
                     </button>
@@ -863,12 +857,12 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                         <button
                           type="button"
                           onClick={() => handleRequestDownload('WRO_FINAL_2026_MAIN_2.py', '/reviews/wro2026/WRO_FINAL_2026_MAIN_2.py')}
-                          className="inline-flex items-center gap-2 px-3 py-2 bg-[#f7f6f3] hover:bg-[#efefed] border border-[#e3e2de] rounded-lg font-mono text-xs text-[#37352f] transition-all cursor-pointer group hover:border-[#2383e2]/40"
+                          className="inline-flex items-center gap-2 px-3 py-2 bg-[#f7f6f3] hover:bg-[#efefed] border border-[#e3e2de] rounded-lg font-mono text-xs text-[#37352f] transition-all cursor-pointer group hover:border-black"
                           title="관리자 비밀번호 인증 후 다운로드"
                         >
-                          <FileCode className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
+                          <FileCode className="w-4 h-4 text-zinc-900 group-hover:scale-110 transition-transform" />
                           <span className="font-semibold">WRO_FINAL_2026_MAIN_2.py</span>
-                          <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-sans flex items-center gap-1">
+                          <span className="text-[10px] text-zinc-900 bg-zinc-100 border border-zinc-300 px-1.5 py-0.5 rounded font-sans flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5" />
                             관리자 인증
                           </span>
@@ -891,18 +885,18 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         둘째 날에 일어난 문제점
                       </span>
                     </button>
                     {openToggles['day2-problems'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f] space-y-2">
                         <div className="flex items-start gap-2">
-                          <span className="font-mono text-xs text-rose-600 font-bold mt-0.5">1.</span>
+                          <span className="font-mono text-xs text-zinc-900 font-bold mt-0.5">1.</span>
                           <span>로봇에 업로드된 프로그램이 실행이 안되었다.</span>
                         </div>
-                        <div className="p-2.5 bg-[#edf6ec]/70 border border-[#d2ebd0] rounded-lg text-xs">
-                          <span className="font-bold text-emerald-800">수정 방법: </span>
+                        <div className="p-2.5 bg-zinc-100 border border-[#d2ebd0] rounded-lg text-xs">
+                          <span className="font-bold text-zinc-900">수정 방법: </span>
                           <span className="text-zinc-800">로봇을 계속 껐다 켰다를 로봇이 실행될 때 까지 반복하였다.</span>
                         </div>
                       </div>
@@ -922,13 +916,13 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         고쳐야 했던 점
                       </span>
                     </button>
                     {openToggles['day2-mustfix'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f]">
-                        <div className="p-3 bg-teal-50/50 border border-teal-200 rounded-xl text-zinc-800 leading-relaxed text-xs sm:text-sm">
+                        <div className="p-3 bg-zinc-100 border border-zinc-300 rounded-xl text-zinc-800 leading-relaxed text-xs sm:text-sm">
                           • 아무리 상황이 급박해도 당황하지 않고 차근차근 코드를 쓰고 로봇이 잘 작동이 안되어도 시작 지점은 꼭 잘 지켜야 한다.
                         </div>
                       </div>
@@ -949,7 +943,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
                     <span>{rev.day3.title}</span>
                   </h2>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-teal-100 text-teal-900 border border-teal-200">
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-900 border border-zinc-300">
                     DAY 3 • 챌린지 미션
                   </span>
                 </div>
@@ -975,14 +969,14 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         결과(점수)
                       </span>
                     </button>
                     {openToggles['day3-scores'] && (
                       <div className="pl-6 pt-2 pb-3 space-y-3">
                         <div className="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
-                          <Award className="w-4 h-4 text-purple-600" />
+                          <Award className="w-4 h-4 text-zinc-900" />
                           <span>순위: {rev.day3.rank}</span>
                         </div>
 
@@ -994,15 +988,15 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                               className="p-3 rounded-xl border bg-[#f7f6f3] border-[#e3e2de] text-sm"
                             >
                               <div className="font-bold text-zinc-900">
-                                {sc.round} : <span className="text-purple-700 text-base">{sc.score}점</span>
+                                {sc.round} : <span className="text-zinc-900 text-base">{sc.score}점</span>
                               </div>
                               {sc.cause && (
-                                <p className="text-xs text-rose-700 mt-1">
+                                <p className="text-xs text-zinc-900 mt-1">
                                   <span className="font-semibold">원인: </span>{sc.cause}
                                 </p>
                               )}
                               {sc.lesson && (
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-zinc-900 mt-0.5">
                                   <span className="font-semibold">개선책: </span>{sc.lesson}
                                 </p>
                               )}
@@ -1026,7 +1020,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         챌린지 미션 (태스크 1 ~ 6 세부 규칙)
                       </span>
                     </button>
@@ -1052,7 +1046,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                                 className="p-3.5 rounded-xl border bg-[#fbfbfa] border-[#e3e2de] space-y-2 text-xs"
                               >
                                 <div className="font-bold text-sm text-zinc-900 flex items-center justify-between border-b border-[#f1f1ef] pb-1.5">
-                                  <span className="font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded text-xs">
+                                  <span className="font-mono text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded text-xs">
                                     태스크 {task.taskNumber}
                                   </span>
                                   <span className="font-semibold text-zinc-900 text-xs sm:text-sm">{task.name}</span>
@@ -1074,8 +1068,8 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                                   ) : (
                                     <p className="leading-relaxed">{desc}</p>
                                   )}
-                                  <p className="flex items-start gap-1.5 text-indigo-900 font-semibold pt-0.5">
-                                    <span className="text-indigo-600 shrink-0">• 배점:</span>
+                                  <p className="flex items-start gap-1.5 text-zinc-900 font-semibold pt-0.5">
+                                    <span className="text-zinc-900 shrink-0">• 배점:</span>
                                     <span>{task.score}</span>
                                   </p>
                                 </div>
@@ -1124,21 +1118,21 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         전략
                       </span>
                     </button>
                     {openToggles['day3-strategy'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f] space-y-2">
                         <div className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 mt-2 shrink-0" />
                           <span className="text-zinc-800 font-medium">
                             {rev.day3.strategy}
                           </span>
                         </div>
                         {rev.day3.strategyTasks && rev.day3.strategyTasks.length > 0 && (
-                          <div className="mt-2 p-2.5 bg-blue-50/50 border border-blue-200/60 rounded-xl space-y-1.5 text-xs">
-                            <span className="font-bold text-blue-900 block">선택 집중 미션:</span>
+                          <div className="mt-2 p-2.5 bg-zinc-100 border border-zinc-300 rounded-xl space-y-1.5 text-xs">
+                            <span className="font-bold text-zinc-900 block">선택 집중 미션:</span>
                             <ol className="list-decimal list-inside space-y-1 text-zinc-800 font-medium pl-1">
                               {rev.day3.strategyTasks.map((task, tidx) => (
                                 <li key={tidx}>{task}</li>
@@ -1163,7 +1157,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         코드
                       </span>
                     </button>
@@ -1172,12 +1166,12 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                         <button
                           type="button"
                           onClick={() => handleRequestDownload('WRO_Challenge_MAIN.py', '/reviews/wro2026/WRO_Challenge_MAIN.py')}
-                          className="inline-flex items-center gap-2 px-3 py-2 bg-[#f7f6f3] hover:bg-[#efefed] border border-[#e3e2de] rounded-lg font-mono text-xs text-[#37352f] transition-all cursor-pointer group hover:border-[#2383e2]/40"
+                          className="inline-flex items-center gap-2 px-3 py-2 bg-[#f7f6f3] hover:bg-[#efefed] border border-[#e3e2de] rounded-lg font-mono text-xs text-[#37352f] transition-all cursor-pointer group hover:border-black"
                           title="관리자 비밀번호 인증 후 다운로드"
                         >
-                          <FileCode className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
+                          <FileCode className="w-4 h-4 text-zinc-900 group-hover:scale-110 transition-transform" />
                           <span className="font-semibold">WRO_Challenge_MAIN.py</span>
-                          <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-sans flex items-center gap-1">
+                          <span className="text-[10px] text-zinc-900 bg-zinc-100 border border-zinc-300 px-1.5 py-0.5 rounded font-sans flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5" />
                             관리자 인증
                           </span>
@@ -1200,18 +1194,18 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         셋째 날에서 일어난 문제점
                       </span>
                     </button>
                     {openToggles['day3-problems'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f] space-y-2">
                         <div className="flex items-start gap-2">
-                          <span className="font-mono text-xs text-rose-600 font-bold mt-0.5">1.</span>
+                          <span className="font-mono text-xs text-zinc-900 font-bold mt-0.5">1.</span>
                           <span>뒤에 있는 팔이 관객을 잘 잡지 못하는 구조였다.</span>
                         </div>
-                        <div className="p-2.5 bg-[#edf6ec]/70 border border-[#d2ebd0] rounded-lg text-xs">
-                          <span className="font-bold text-emerald-800">수정 방법: </span>
+                        <div className="p-2.5 bg-zinc-100 border border-[#d2ebd0] rounded-lg text-xs">
+                          <span className="font-bold text-zinc-900">수정 방법: </span>
                           <span className="text-zinc-800">뒤에 있는 팔의 길이를 늘려 관객을 잘 잡도록 하였다.</span>
                         </div>
                       </div>
@@ -1231,13 +1225,13 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         고쳐야 했던 점
                       </span>
                     </button>
                     {openToggles['day3-mustfix'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f]">
-                        <div className="p-3 bg-teal-50/50 border border-teal-200 rounded-xl text-zinc-800 leading-relaxed text-xs sm:text-sm">
+                        <div className="p-3 bg-zinc-100 border border-zinc-300 rounded-xl text-zinc-800 leading-relaxed text-xs sm:text-sm">
                           • 한번에 많은 미션을 동시에 병행하지 않고 차근차근 자신이 할 수 있는 미션을 먼저 코드를 써야 한다.
                         </div>
                       </div>
@@ -1252,22 +1246,22 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* ========================================================= */}
               {/* NOTION SECTION: 라이브러리 코드                            */}
               {/* ========================================================= */}
-              <div id="notion-library" className="rounded-xl border border-pink-200 bg-[#fdf2f7] p-3 scroll-mt-24 shadow-2xs">
+              <div id="notion-library" className="rounded-xl border border-zinc-300 bg-[#fdf2f7] p-3 scroll-mt-24 shadow-2xs">
                 <button
                   onClick={() => toggleItem('lib-code')}
                   className="flex items-center gap-2 text-left w-full cursor-pointer group"
                 >
-                  <span className="p-0.5 rounded text-pink-700 group-hover:bg-pink-100 transition-colors">
+                  <span className="p-0.5 rounded text-zinc-900 group-hover:bg-zinc-100 transition-colors">
                     {openToggles['lib-code'] ? (
                       <ChevronDown className="w-4 h-4" />
                     ) : (
                       <ChevronRight className="w-4 h-4" />
                     )}
                   </span>
-                  <span className="font-bold text-sm sm:text-base text-pink-900 bg-pink-100/80 px-2.5 py-0.5 rounded italic underline">
+                  <span className="font-bold text-sm sm:text-base text-zinc-900 bg-zinc-100 px-2.5 py-0.5 rounded italic underline">
                     라이브러리 코드
                   </span>
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-pink-200/80 text-pink-800 ml-auto">
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-zinc-100 text-zinc-900 ml-auto">
                     LIB • Python
                   </span>
                 </button>
@@ -1276,16 +1270,16 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                     <button
                       type="button"
                       onClick={() => handleRequestDownload('WRO_FINAL_2026_LIB.py', '/reviews/wro2026/WRO_FINAL_2026_LIB.py')}
-                      className="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-pink-50/50 border border-pink-200 rounded-lg font-mono text-xs text-[#37352f] transition-all cursor-pointer group hover:border-pink-300 shadow-2xs"
+                      className="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-zinc-100 border border-zinc-300 rounded-lg font-mono text-xs text-[#37352f] transition-all cursor-pointer group hover:border-zinc-300 shadow-2xs"
                       title="관리자 비밀번호 인증 후 다운로드"
                     >
-                      <FileCode className="w-4 h-4 text-pink-600 group-hover:scale-110 transition-transform" />
+                      <FileCode className="w-4 h-4 text-zinc-900 group-hover:scale-110 transition-transform" />
                       <span className="font-semibold text-zinc-900">WRO_FINAL_2026_LIB.py</span>
-                      <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-sans flex items-center gap-1">
+                      <span className="text-[10px] text-zinc-900 bg-zinc-100 border border-zinc-300 px-1.5 py-0.5 rounded font-sans flex items-center gap-1">
                         <Lock className="w-2.5 h-2.5" />
                         관리자 인증
                       </span>
-                      <Download className="w-3.5 h-3.5 text-zinc-700 group-hover:text-pink-700" />
+                      <Download className="w-3.5 h-3.5 text-zinc-700 group-hover:text-zinc-900" />
                     </button>
                   </div>
                 )}
@@ -1299,7 +1293,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* ========================================================= */}
               <div id="notion-reflections" className="space-y-4 scroll-mt-24">
                 <h3 className="text-lg sm:text-xl font-bold text-[#37352f] flex items-center gap-2">
-                  <Lightbulb className="w-5 h-5 text-amber-500" />
+                  <Lightbulb className="w-5 h-5 text-zinc-900" />
                   <span>느낀 점</span>
                 </h3>
 
@@ -1317,14 +1311,14 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-emerald-800 bg-[#edf6ec] px-2 py-0.5 rounded border border-[#d2ebd0] flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="font-semibold text-zinc-900 bg-[#edf6ec] px-2 py-0.5 rounded border border-[#d2ebd0] flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-zinc-900" />
                         좋았던 점
                       </span>
                     </button>
                     {openToggles['feelings-good'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f]">
-                        <div className="p-3 bg-[#edf6ec]/50 border border-[#d2ebd0] rounded-xl text-zinc-800 leading-relaxed">
+                        <div className="p-3 bg-zinc-100 border border-[#d2ebd0] rounded-xl text-zinc-800 leading-relaxed">
                           • {rev.reflections.strengths}
                         </div>
                       </div>
@@ -1344,14 +1338,14 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 flex items-center gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300 flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 text-zinc-900" />
                         아쉬웠던 점
                       </span>
                     </button>
                     {openToggles['feelings-regret'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f]">
-                        <div className="p-3 bg-amber-50/50 border border-amber-200 rounded-xl text-zinc-800 leading-relaxed">
+                        <div className="p-3 bg-zinc-100 border border-zinc-300 rounded-xl text-zinc-800 leading-relaxed">
                           • {rev.reflections.regrets}
                         </div>
                       </div>
@@ -1371,14 +1365,14 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 flex items-center gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300 flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 text-zinc-900" />
                         부족했던 점
                       </span>
                     </button>
                     {openToggles['feelings-lack'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f]">
-                        <div className="p-3 bg-rose-50/50 border border-rose-200 rounded-xl text-zinc-800 leading-relaxed font-mono text-xs sm:text-sm">
+                        <div className="p-3 bg-zinc-100 border border-zinc-300 rounded-xl text-zinc-800 leading-relaxed font-mono text-xs sm:text-sm">
                           • {rev.reflections.improvements}
                         </div>
                       </div>
@@ -1398,7 +1392,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         실수 정리
                       </span>
                     </button>
@@ -1406,7 +1400,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f] space-y-1.5">
                         {rev.reflections.mistakesList?.map((m, idx) => (
                           <div key={idx} className="flex items-start gap-2">
-                            <span className="font-mono text-xs text-rose-600 font-bold mt-0.5">{idx + 1}.</span>
+                            <span className="font-mono text-xs text-zinc-900 font-bold mt-0.5">{idx + 1}.</span>
                             <span className="text-zinc-800">{m}</span>
                           </div>
                         ))}
@@ -1424,7 +1418,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* ========================================================= */}
               <div id="notion-details" className="space-y-4 scroll-mt-24">
                 <h3 className="text-lg sm:text-xl font-bold text-[#37352f] flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-indigo-500" />
+                  <MapPin className="w-5 h-5 text-zinc-900" />
                   <span>대회 세부 사항</span>
                 </h3>
 
@@ -1442,7 +1436,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         대회 장소 & 참가일
                       </span>
                     </button>
@@ -1473,7 +1467,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         대회 룰 중 중요했던 규칙
                       </span>
                     </button>
@@ -1499,13 +1493,13 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         대회 규칙 중 모르는 게 있어서 피해를 본 것
                       </span>
                     </button>
                     {openToggles['rules-damage'] && (
                       <div className="pl-6 pt-2 pb-2 text-sm text-[#37352f]">
-                        <div className="p-3 bg-rose-50/60 border border-rose-200 rounded-xl text-rose-900 leading-relaxed">
+                        <div className="p-3 bg-zinc-100 border border-zinc-300 rounded-xl text-zinc-900 leading-relaxed">
                           • {rev.competitionDetails.ruleLessonLearned}
                         </div>
                       </div>
@@ -1525,7 +1519,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
-                      <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                      <span className="font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-300">
                         작년 대회와 달랐던 점
                       </span>
                     </button>
@@ -1543,7 +1537,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* Bottom Notion Page Source Footer */}
               <div className="pt-6 mt-6 border-t border-[#f1f0ee] flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-700 gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="w-2 h-2 rounded-full bg-zinc-900" />
                   <span>노션 실시간 연동 문서 · Verified Match Debrief</span>
                 </div>
                 {rev.notionUrl && (

@@ -95,15 +95,15 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
         {/* Header bar */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-[#f1f0ee]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
-              <Globe className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-lg bg-zinc-100 border border-zinc-300 flex items-center justify-center text-black">
+              <Globe className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#37352f] leading-tight">
+              <h3 className="text-base font-bold text-black leading-tight">
                 {initialData ? '웹사이트 정보 수정' : '새 웹사이트 추가'}
               </h3>
-              <p className="text-xs text-zinc-700">
-                '다른 웹사이트' 카테고리에 표시될 웹사이트 링크 관리
+              <p className="text-xs text-zinc-600">
+                상단 바에 표시될 외부 웹사이트 링크 관리
               </p>
             </div>
           </div>
@@ -152,8 +152,8 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               placeholder="https://wro-2026-selling-site.vercel.app/"
               className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-mono outline-none transition-all text-[#37352f]"
             />
-            <p className="text-[11px] text-zinc-700 flex items-center gap-1">
-              <span>💡 Vercel이나 외부 사이트의 보안 정책(X-Frame-Options)이 있을 경우 자동으로 프록시 우회 모드가 적용됩니다.</span>
+            <p className="text-[11px] text-zinc-600">
+              <span>외부 사이트 보안 정책(X-Frame-Options)이 있을 경우 새 창 연결 또는 대체 화면으로 표시됩니다.</span>
             </p>
           </div>
 

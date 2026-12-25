@@ -99,14 +99,14 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
         <div className="mb-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-red-500/15 via-rose-500/10 to-pink-500/15 border border-red-500/25 text-red-500 shadow-2xs shrink-0 select-none">
-                <Play className="w-5 h-5 ml-0.5 stroke-[2]" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-300 bg-zinc-50 text-black shrink-0 select-none">
+                <Play className="w-5 h-5 ml-0.5 stroke-[1.75]" />
               </span>
               <div>
-                <h2 className="text-2xl sm:text-4xl font-sans font-black text-zinc-950 dark:text-zinc-100 tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-sans font-black text-black tracking-tight">
                   {t('youtube.title', '공식 유튜브 채널 및 실전 주행')}
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 font-medium mt-0.5 font-sans">
+                <p className="text-xs sm:text-sm text-zinc-600 font-normal mt-0.5 font-sans">
                   {t('youtube.subtitle', 'World Robot Olympiad (WRO) 및 자율주행 주행 테스트, PID 제어 튜닝, 하드웨어 빌드 메이킹 영상 아카이브입니다.')}
                 </p>
               </div>
@@ -132,7 +132,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
               rel="noopener noreferrer"
               className="px-3 py-1.5 rounded-md text-xs font-sans font-bold flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-950 border border-zinc-300 transition-colors"
             >
-              <Youtube className="w-3.5 h-3.5 text-red-600" />
+              <Youtube className="w-3.5 h-3.5 text-black" />
               <span>{t('youtube.visitChannel', '채널 방문')}</span>
               <ExternalLink className="w-3 h-3 text-zinc-700" />
             </a>
@@ -167,7 +167,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
               onClick={handleShareChannel}
               className="px-2.5 py-1 rounded text-xs font-sans bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-950 font-bold flex items-center gap-1 cursor-pointer"
             >
-              {copiedLink ? <Check className="w-3 h-3 text-emerald-600" /> : <Share2 className="w-3 h-3 text-zinc-700" />}
+              {copiedLink ? <Check className="w-3 h-3 text-black" /> : <Share2 className="w-3 h-3 text-zinc-700" />}
               <span>{copiedLink ? t('youtube.copied', '복사됨!') : t('youtube.share', '공유')}</span>
             </button>
           </div>
@@ -248,7 +248,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
 
                     {/* Play Overlay */}
                     <div className="absolute inset-0 bg-black/20 group-hover/thumb:bg-black/40 transition-colors flex items-center justify-center">
-                      <div className="w-10 h-10 rounded-full bg-white/90 text-red-600 flex items-center justify-center shadow-md group-hover/thumb:scale-110 transition-transform">
+                      <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center group-hover/thumb:scale-105 transition-transform">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </div>
                     </div>
@@ -271,25 +271,24 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                     <div>
                       <h4
                         onClick={() => setActivePlayingVideo(video)}
-                        className="text-base font-sans font-bold text-zinc-950 dark:text-[#f4f2ee] group-hover:text-[#ff4d1d] transition-colors line-clamp-2 cursor-pointer leading-snug tracking-tight"
+                        className="text-base font-sans font-bold text-black group-hover:underline underline-offset-4 line-clamp-2 cursor-pointer leading-snug tracking-tight"
                       >
                         {video.title}
                       </h4>
                       {video.description && (
-                        <p className="text-xs font-sans text-zinc-800 dark:text-[#a3a29e] font-medium line-clamp-2 mt-1.5 leading-relaxed">
+                        <p className="text-xs font-sans text-zinc-600 line-clamp-2 mt-1.5 leading-relaxed">
                           {video.description}
                         </p>
                       )}
                     </div>
 
                     {/* Bottom Link */}
-                    <div className="pt-3 border-t border-[#e2e0da] dark:border-white/10 flex items-center justify-between text-xs font-mono text-zinc-800 dark:text-[#a3a29e]">
+                    <div className="pt-3 border-t border-zinc-200 flex items-center justify-between text-xs font-mono text-zinc-700">
                       <button
                         onClick={() => setActivePlayingVideo(video)}
-                        className="text-zinc-950 dark:text-[#f4f2ee] font-bold hover:text-[#ff4d1d] cursor-pointer flex items-center gap-1 transition-colors"
+                        className="text-black font-bold hover:underline cursor-pointer flex items-center gap-1 transition-colors"
                       >
                         <span>{t('youtube.watchVideo', '영상 재생')}</span>
-                        <span>↗</span>
                       </button>
 
                       {video.youtubeUrl && (
@@ -324,7 +323,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
           <>
             <div className="flex items-center justify-between px-4 py-3 border-b border-[#e3e2de] bg-[#f7f6f3]">
               <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#37352f] truncate pr-4">
-                <Youtube className="w-4 h-4 text-red-600 shrink-0" />
+                <Youtube className="w-4 h-4 text-black shrink-0" />
                 <span className="truncate">{activePlayingVideo.title}</span>
               </div>
               <button

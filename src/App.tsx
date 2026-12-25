@@ -8,7 +8,6 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { JourneySection } from './components/JourneySection';
 import { AwardsSection } from './components/AwardsSection';
-import { SkillsSection } from './components/SkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { YouTubeSection } from './components/YouTubeSection';
 import { CompetitionReviewsSection } from './components/CompetitionReviewsSection';
@@ -249,13 +248,11 @@ function PortfolioApp() {
   const SCENES = [
     { id: 'hero', key: '00', title: 'K.F.C. CODE CHASER', categoryId: 'all' },
     { id: 'about', key: '01', title: t('nav.about', '소개'), categoryId: 'about' },
-    { id: 'experience', key: '02', title: t('nav.experience', '로봇 시스템'), categoryId: 'experience' },
+    { id: 'experience', key: '02', title: t('nav.experience', '프로젝트'), categoryId: 'experience' },
     { id: 'journey', key: '03', title: t('nav.journey', '대회 여정'), categoryId: 'journey' },
     { id: 'awards', key: '04', title: t('nav.awards', '수상 내역'), categoryId: 'awards' },
-    { id: 'skills', key: '05', title: t('nav.skills', '핵심 역량'), categoryId: 'skills' },
-    { id: 'youtube', key: '06', title: t('nav.youtube', '유튜브'), categoryId: 'youtube' },
-    { id: 'reviews', key: '07', title: t('nav.reviews', '대회 후기'), categoryId: 'reviews' },
-    { id: 'external-site', key: '08', title: t('nav.otherSite', '외부 사이트'), categoryId: 'external-site' },
+    { id: 'youtube', key: '05', title: t('nav.youtube', '유튜브'), categoryId: 'youtube' },
+    { id: 'reviews', key: '06', title: t('nav.reviews', '대회 후기'), categoryId: 'reviews' },
   ];
 
   const [activeSceneIndex, setActiveSceneIndex] = useState<number>(0);
@@ -773,6 +770,7 @@ function PortfolioApp() {
               : activeSection
           }
           onNavigate={handleNavigate}
+          websites={websites}
           isAdmin={isAdmin}
           onOpenAdmin={() => navigateTo('/admin')}
           onOpenUsersView={() => setIsUsersViewOpen(true)}
@@ -780,7 +778,6 @@ function PortfolioApp() {
             reviews: reviews.length,
             journeys: journeys.length,
             awards: awards.length,
-            skills: skills.length,
             projects: projects.length,
             videos: youtubeVideos.length,
             websites: websites.length,
@@ -824,9 +821,7 @@ function PortfolioApp() {
               projects={projects}
               journeys={journeys}
               awards={awards}
-              skills={skills}
               youtubeVideos={youtubeVideos}
-              websites={websites}
               reviews={reviews}
               isAdmin={isEditingEnabled}
               onEditAbout={() => setIsEditAboutOpen(true)}
@@ -882,16 +877,6 @@ function PortfolioApp() {
                   onAddAward={() => setAwardModalData({ isOpen: true, item: null })}
                   onEditAward={(award) => setAwardModalData({ isOpen: true, item: award })}
                   onDeleteAward={handleDeleteAward}
-                />
-              )}
-
-              {(activeSection === 'all' || activeSection === 'skills') && (
-                <SkillsSection
-                  skills={skills}
-                  isAdmin={isEditingEnabled}
-                  onAddSkill={() => setSkillModalData({ isOpen: true, item: null })}
-                  onEditSkill={(skill) => setSkillModalData({ isOpen: true, item: skill })}
-                  onDeleteSkill={handleDeleteSkill}
                 />
               )}
 

@@ -286,21 +286,15 @@ export const ProjectResearchLogView: React.FC<ProjectResearchLogViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Research Log Header & Stats Banner */}
-      <div
-        className={`p-5 sm:p-6 rounded-2xl border transition-all ${
-          theme === 'light'
-            ? 'bg-gradient-to-br from-zinc-50 via-white to-cyan-50/30 border-zinc-200 text-zinc-900 shadow-xs'
-            : 'bg-gradient-to-br from-[#070e1c] via-[#09152b] to-[#040813] border-cyan-500/20 text-white shadow-lg'
-        }`}
-      >
+      <div className="p-5 sm:p-6 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+              <span className="p-1.5 rounded-lg bg-white text-black border border-zinc-300">
                 <FlaskConical className="w-4 h-4" />
               </span>
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                {project.projectId?.replace('PROJECT_ID: ', '') || 'ODOM RESEARCH LAB'} // RESEARCH JOURNAL
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-600">
+                {project.projectId?.replace('PROJECT_ID: ', '') || 'RESEARCH LAB'} // RESEARCH JOURNAL
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black tracking-tight font-sans">

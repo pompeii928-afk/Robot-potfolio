@@ -276,8 +276,8 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                 placeholder="https://www.youtube.com/watch?v=y4K_5A4wNrw 또는 https://youtu.be/..."
                 className="w-full px-3.5 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-1 focus:ring-[#2383e2] text-xs font-mono text-[#37352f] outline-none"
               />
-              <p className="text-[11px] text-zinc-700 font-sans">
-                💡 일반 영상 링크, 쇼츠(Shorts), 공유 링크(youtu.be), 라이브 링크 모두 지원됩니다.
+              <p className="text-[11px] text-zinc-600 font-sans">
+                일반 영상 링크, 쇼츠(Shorts), 공유 링크(youtu.be), 라이브 링크 모두 지원됩니다.
               </p>
             </div>
 

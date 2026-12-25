@@ -72,14 +72,14 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
         <div className="mb-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/15 via-yellow-500/10 to-orange-500/15 border border-amber-500/25 text-amber-600 shadow-2xs shrink-0 select-none transition-all duration-300 hover:scale-105 hover:border-amber-500/40">
-                <Trophy className="w-5 h-5 text-amber-600 stroke-[2.2]" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-300 bg-zinc-50 text-black shrink-0 select-none">
+                <Trophy className="w-5 h-5 text-black stroke-[1.75]" />
               </span>
               <div>
-                <h2 className="text-2xl sm:text-4xl font-sans font-black text-zinc-950 dark:text-zinc-100 tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-sans font-black text-black tracking-tight">
                   {t('awards.title', '수상 및 성과 내역')}
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 mt-0.5 font-sans font-medium">
+                <p className="text-xs sm:text-sm text-zinc-600 mt-0.5 font-sans font-normal">
                   {t('awards.subtitle', '국내외 로봇 경진대회 및 자율주행 챌린지 수상 기록입니다.')}
                 </p>
               </div>
@@ -131,16 +131,16 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 shadow-xs">
-                      🥇
+                    <span className="w-10 h-10 rounded-lg bg-black text-white flex items-center justify-center shrink-0">
+                      <Medal className="w-5 h-5 stroke-[1.75]" />
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono text-zinc-700 dark:text-zinc-300 font-bold">{mainAward.date}</span>
+                        <span className="text-xs font-mono text-zinc-600 font-semibold">{mainAward.date}</span>
                       </div>
-                      <h3 className="text-xl sm:text-2xl font-sans font-bold text-zinc-950 dark:text-zinc-100 tracking-tight">
+                      <h3 className="text-xl sm:text-2xl font-sans font-bold text-black tracking-tight">
                         {mainAward.competition}
                       </h3>
                     </div>
@@ -148,33 +148,33 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
 
                   <button
                     onClick={(e) => handleTriggerCelebration(e, mainAward)}
-                    className="px-3.5 py-1.5 rounded-full text-xs font-sans font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-white text-black border border-zinc-300 hover:bg-black hover:text-white hover:border-black transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>🎉 {t('awards.celebrate', '축하하기')}</span>
+                    <span>{t('awards.celebrate', '축하하기')}</span>
                   </button>
                 </div>
 
                 <div className="pt-4 space-y-3">
-                  <div className="inline-flex items-center gap-2 text-sm font-sans font-bold text-zinc-950 dark:text-zinc-100">
-                    <Trophy className="w-4 h-4 text-zinc-800 dark:text-zinc-300" />
+                  <div className="inline-flex items-center gap-2 text-sm font-sans font-bold text-black">
+                    <Trophy className="w-4 h-4 text-black" />
                     <span>{mainAward.title}</span>
                   </div>
 
-                  <p className="text-sm font-sans text-zinc-800 dark:text-zinc-200 font-medium leading-relaxed max-w-3xl whitespace-pre-line">
+                  <p className="text-sm font-sans text-zinc-700 leading-relaxed max-w-3xl whitespace-pre-line">
                     {mainAward.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-sans text-zinc-800 dark:text-zinc-200 font-semibold">
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-sans text-zinc-700 font-medium">
                     {mainAward.rank && (
                       <span>
-                        {t('awards.rankLabel', '순위')}: <strong className="text-zinc-950 dark:text-zinc-100 font-bold">{mainAward.rank}</strong>
+                        {t('awards.rankLabel', '순위')}: <strong className="text-black font-bold">{mainAward.rank}</strong>
                       </span>
                     )}
                     {mainAward.score && (
                       <>
                         <span>·</span>
                         <span>
-                          {t('awards.scoreLabel', '점수')}: <strong className="text-emerald-700 dark:text-emerald-400 font-bold">{mainAward.score}</strong>
+                          {t('awards.scoreLabel', '점수')}: <strong className="text-black font-bold">{mainAward.score}</strong>
                         </span>
                       </>
                     )}
@@ -237,7 +237,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                           )}
                         </div>
 
-                        <h4 className="text-base font-sans font-bold text-zinc-950 dark:text-zinc-100 mb-1 group-hover:text-[#2383e2] transition-colors">
+                        <h4 className="text-base font-sans font-bold text-black mb-1">
                           {award.title}
                         </h4>
 

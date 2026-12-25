@@ -389,12 +389,12 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
             </div>
 
             {/* Section 2: PERFORMANCE METRICS & TELEMETRY (센서반응속도, 평균 미션 타임, 완주성공률 등) */}
-            <div className="p-4 rounded-xl bg-gradient-to-b from-[#051124] to-[#040915] border border-cyan-400/40 shadow-inner space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-500/20 pb-2">
+            <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-700 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-700 pb-2">
                 <div className="flex items-center gap-2">
-                  <Gauge className="w-4 h-4 text-cyan-300" />
-                  <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider">
-                    실시간 텔레메트리 & 성능 지표 (Performance Metrics)
+                  <Gauge className="w-4 h-4 text-white" />
+                  <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+                    성능 지표 (Performance Metrics)
                   </span>
                 </div>
                 <span className="text-[11px] font-mono text-slate-400">

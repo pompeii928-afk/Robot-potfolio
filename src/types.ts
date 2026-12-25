@@ -91,6 +91,17 @@ export interface ProjectResearchLog {
   updatedAt?: string;
 }
 
+export interface ProjectStudioFile {
+  id: string;
+  name: string;
+  size?: number;
+  partCount?: number;
+  fileUrl: string;
+  thumbnailUrl?: string;
+  ldrUrl?: string;
+  uploadedAt?: string;
+}
+
 export interface ProjectItem {
   id: string;
   projectId: string;
@@ -119,6 +130,7 @@ export interface ProjectItem {
     detail: string;
   }[];
   codeFiles?: ProjectCodeFile[];
+  studioFiles?: ProjectStudioFile[];
   order?: number;
   updatedAt?: string;
 }

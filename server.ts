@@ -349,6 +349,105 @@ app.get('/reviews/wro2026/:filename', (req: Request, res: Response, next: NextFu
 });
 
 // ==========================================
+// STUDIO 2.0 (.io / .ldr / .mpd) FILE STORAGE
+// ==========================================
+const STUDIO_UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'studio');
+if (!fs.existsSync(STUDIO_UPLOAD_DIR)) {
+  fs.mkdirSync(STUDIO_UPLOAD_DIR, { recursive: true });
+}
+
+const ALLOWED_STUDIO_EXTS = new Set(['.io', '.ldr', '.mpd', '.png']);
+
+function sanitizeStudioFilename(raw: string): string {
+  const base = path.basename(raw || 'model.io');
+  return base.replace(/[^a-zA-Z0-9._-]/g, '_');
+}
+
+app.post(
+  '/api/studio/upload',
+  express.json({ limit: '50mb' }),
+  authenticateAdmin,
+  (req: Request, res: Response) => {
+    try {
+      const { fileName, fileBase64, thumbnailBase64, ldrText, partCount } = req.body || {};
+      if (!fileName || !fileBase64 || typeof fileName !== 'string' || typeof fileBase64 !== 'string') {
+        return res.status(400).json({ error: 'Invalid upload payload' });
+      }
+
+      const safeOrig = sanitizeStudioFilename(fileName);
+      const ext = path.extname(safeOrig).toLowerCase();
+      if (!ALLOWED_STUDIO_EXTS.has(ext) || ext === '.png') {
+        return res.status(400).json({ error: 'Unsupported file format. Only .io, .ldr, and .mpd files are allowed.' });
+      }
+
+      const id = `studio-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const storedFile = `${id}-${safeOrig}`;
+      const rawBuffer = Buffer.from(fileBase64, 'base64');
+      fs.writeFileSync(path.join(STUDIO_UPLOAD_DIR, storedFile), rawBuffer);
+
+      let thumbnailUrl: string | undefined;
+      if (thumbnailBase64 && typeof thumbnailBase64 === 'string') {
+        const cleanThumb = thumbnailBase64.replace(/^data:image\/\w+;base64,/, '');
+        const thumbName = `${id}-thumb.png`;
+        fs.writeFileSync(path.join(STUDIO_UPLOAD_DIR, thumbName), Buffer.from(cleanThumb, 'base64'));
+        thumbnailUrl = `/api/studio/file/${encodeURIComponent(thumbName)}`;
+      }
+
+      let ldrUrl: string | undefined;
+      if (ldrText && typeof ldrText === 'string') {
+        const ldrName = `${id}-model.ldr`;
+        fs.writeFileSync(path.join(STUDIO_UPLOAD_DIR, ldrName), ldrText, 'utf-8');
+        ldrUrl = `/api/studio/file/${encodeURIComponent(ldrName)}`;
+      }
+
+      return res.json({
+        id,
+        name: fileName,
+        size: rawBuffer.length,
+        partCount: typeof partCount === 'number' ? partCount : undefined,
+        fileUrl: `/api/studio/file/${encodeURIComponent(storedFile)}`,
+        thumbnailUrl,
+        ldrUrl,
+        uploadedAt: new Date().toISOString(),
+      });
+    } catch (err: any) {
+      console.error('[Studio Upload Error]', err?.message || err);
+      return res.status(500).json({ error: 'Failed to save Studio 2.0 file' });
+    }
+  }
+);
+
+app.get('/api/studio/file/:filename', (req: Request, res: Response) => {
+  const safeName = path.basename(decodeURIComponent(req.params.filename || ''));
+  const ext = path.extname(safeName).toLowerCase();
+  if (!ALLOWED_STUDIO_EXTS.has(ext)) {
+    return res.status(400).json({ error: 'Invalid file type' });
+  }
+  const target = path.join(STUDIO_UPLOAD_DIR, safeName);
+  if (!fs.existsSync(target)) {
+    return res.status(404).json({ error: 'File not found' });
+  }
+  if (ext === '.png') {
+    res.setHeader('Content-Type', 'image/png');
+    return res.sendFile(target);
+  }
+  if (ext === '.ldr' || ext === '.mpd') {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.sendFile(target);
+  }
+  return res.download(target, safeName);
+});
+
+app.delete('/api/studio/file/:filename', authenticateAdmin, (req: Request, res: Response) => {
+  const safeName = path.basename(decodeURIComponent(req.params.filename || ''));
+  const target = path.join(STUDIO_UPLOAD_DIR, safeName);
+  if (fs.existsSync(target)) {
+    fs.unlinkSync(target);
+  }
+  return res.json({ success: true });
+});
+
+// ==========================================
 // NOTION REAL-TIME AUTO SYNC PROXY
 // ==========================================
 app.get('/api/notion/sync-review', async (req: Request, res: Response) => {

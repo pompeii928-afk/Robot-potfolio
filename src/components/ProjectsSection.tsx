@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   List,
   FlaskConical,
+  Box,
 } from 'lucide-react';
 import { ProjectItem } from '../types';
 import { ProjectModal } from './ProjectModal';
@@ -54,7 +55,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     }
   };
 
-  // Filter categories
   const categories = [
     { id: 'all', label: t('projects.filterAll', '전체') },
     { id: 'research-log', label: t('projects.filterResearch', '연구 일지') },
@@ -79,38 +79,60 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       );
     }
     if (activeFilter === 'autonomous') {
-      return textToMatch.includes('라인') || textToMatch.includes('자율') || textToMatch.includes('navigation') || textToMatch.includes('autonomous') || textToMatch.includes('pid');
+      return (
+        textToMatch.includes('라인') ||
+        textToMatch.includes('자율') ||
+        textToMatch.includes('navigation') ||
+        textToMatch.includes('autonomous') ||
+        textToMatch.includes('pid')
+      );
     }
     if (activeFilter === 'manipulator') {
-      return textToMatch.includes('manipulator') || textToMatch.includes('매니퓰레이터') || textToMatch.includes('로봇팔') || textToMatch.includes('arm');
+      return (
+        textToMatch.includes('manipulator') ||
+        textToMatch.includes('매니퓰레이터') ||
+        textToMatch.includes('로봇팔') ||
+        textToMatch.includes('arm')
+      );
     }
     if (activeFilter === 'embedded') {
-      return textToMatch.includes('stm32') || textToMatch.includes('embedded') || textToMatch.includes('제어') || textToMatch.includes('hardware') || textToMatch.includes('control');
+      return (
+        textToMatch.includes('stm32') ||
+        textToMatch.includes('embedded') ||
+        textToMatch.includes('제어') ||
+        textToMatch.includes('hardware') ||
+        textToMatch.includes('control')
+      );
     }
     return true;
   });
 
   return (
-    <section id="experience" className="relative py-12 sm:py-20 border-t border-[#e2e0da] dark:border-white/10 scroll-mt-20">
+    <section
+      id="experience"
+      className="relative py-12 sm:py-20 border-t border-zinc-200 bg-white scroll-mt-20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mb-8 sm:mb-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-              <h2 className="text-3xl sm:text-5xl font-sans font-black tracking-[-0.035em] text-zinc-950 dark:text-zinc-100 leading-[1.08]">
-                {t('projects.sectionTitle', '자율주행 & 정밀 로보틱스 시스템')}
+              <h2 className="text-3xl sm:text-5xl font-sans font-black tracking-[-0.035em] text-black leading-[1.08]">
+                {t('projects.sectionTitle', '프로젝트')}
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-zinc-800 dark:text-zinc-200 font-medium max-w-2xl font-sans leading-relaxed">
-                {t('projects.subtitle', '직접 설계하고 제작한 자율주행 알고리즘, 임베디드 제어기 및 정밀 로보틱스 하드웨어 실전 아카이브입니다.')}
+              <p className="mt-3 text-sm sm:text-base text-zinc-600 font-normal max-w-2xl font-sans leading-relaxed">
+                {t(
+                  'projects.subtitle',
+                  '직접 설계하고 제작한 프로젝트 아카이브입니다. 각 프로젝트에서 코드와 Studio 2.0 파일을 확인할 수 있습니다.'
+                )}
               </p>
             </div>
 
-            {/* Admin Action */}
             {isAdmin && onAddProject && (
               <button
                 onClick={onAddProject}
                 id="add-project-btn"
-                className="px-4 py-2 rounded-full text-xs font-sans font-semibold flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-all cursor-pointer shrink-0 self-start lg:self-auto shadow-2xs border border-zinc-900 dark:border-white"
+                className="px-4 py-2 rounded-lg text-xs font-sans font-semibold flex items-center gap-1.5 bg-black text-white hover:bg-zinc-800 transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('projects.addBtn', '프로젝트 추가')}</span>
@@ -118,18 +140,17 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             )}
           </div>
 
-          {/* Alche Studio Filter & View Switcher Bar */}
+          {/* Filter & View Switcher Bar */}
           <div className="mt-8 pt-4 pb-3 border-y border-zinc-200 flex flex-wrap items-center justify-between gap-4">
-            {/* Filter Buttons */}
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1">
               {categories.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setActiveFilter(cat.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-sans transition-colors cursor-pointer whitespace-nowrap border ${
                     activeFilter === cat.id
-                      ? 'bg-black text-white font-bold shadow-xs'
-                      : 'text-zinc-800 font-bold hover:text-black bg-zinc-100 hover:bg-zinc-200 border border-zinc-300'
+                      ? 'bg-black text-white border-black font-semibold'
+                      : 'text-zinc-700 hover:text-black bg-white hover:bg-zinc-100 border-zinc-300 font-medium'
                   }`}
                 >
                   {cat.label}
@@ -137,40 +158,39 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               ))}
             </div>
 
-            {/* View Mode Toggle: Grid vs List */}
-            <div className="flex items-center gap-1 border border-zinc-300 rounded-full p-1 bg-zinc-50 backdrop-blur-md">
+            <div className="flex items-center gap-1 border border-zinc-300 rounded-md p-0.5 bg-zinc-50">
               <button
                 onClick={() => setViewMode('grid')}
-                className={`px-3 py-1 rounded-full text-xs font-sans flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded text-xs font-sans flex items-center gap-1.5 transition-colors cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-black text-white font-bold shadow-xs'
-                    : 'text-zinc-800 font-bold hover:text-black'
+                    ? 'bg-black text-white font-semibold'
+                    : 'text-zinc-700 font-medium hover:text-black'
                 }`}
                 title={t('projects.viewGrid', '카드')}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                <span className="text-xs font-semibold">{t('projects.viewGrid', '카드')}</span>
+                <span>{t('projects.viewGrid', '카드')}</span>
               </button>
               <button
                 onClick={() => setViewMode('list')}
-                className={`px-3 py-1 rounded-full text-xs font-sans flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded text-xs font-sans flex items-center gap-1.5 transition-colors cursor-pointer ${
                   viewMode === 'list'
-                    ? 'bg-black text-white font-bold shadow-xs'
-                    : 'text-zinc-800 font-bold hover:text-black'
+                    ? 'bg-black text-white font-semibold'
+                    : 'text-zinc-700 font-medium hover:text-black'
                 }`}
                 title={t('projects.viewList', '목록')}
               >
                 <List className="w-3.5 h-3.5" />
-                <span className="text-xs font-semibold">{t('projects.viewList', '목록')}</span>
+                <span>{t('projects.viewList', '목록')}</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* View Mode 1: STOKT VISUAL EDITORIAL GRID */}
+        {/* Grid View */}
         {viewMode === 'grid' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {filteredProjects.map((project, idx) => {
+            {filteredProjects.map((project) => {
               const rawProject = projects.find((p) => p.id === project.id) || project;
               const defaultProj = PROJECTS_DATA.find((p) => p.id === project.id);
               const codeFiles =
@@ -181,6 +201,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 project.researchLogs && project.researchLogs.length > 0
                   ? project.researchLogs
                   : defaultProj?.researchLogs || [];
+              const studioFiles = rawProject.studioFiles || project.studioFiles || [];
 
               if (project.status === 'AWAITING') {
                 if (!isAdmin) return null;
@@ -188,20 +209,18 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <div
                     key={project.id}
                     onClick={() => onAddProject && onAddProject()}
-                    className="rounded-2xl border border-dashed border-[#e2e0da] dark:border-white/15 bg-white/40 dark:bg-white/[0.02] p-10 flex flex-col items-center justify-center text-center space-y-3 transition-colors hover:bg-white dark:hover:bg-white/[0.04] cursor-pointer min-h-[360px]"
+                    className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-10 flex flex-col items-center justify-center text-center space-y-3 transition-colors hover:bg-zinc-100 cursor-pointer min-h-[340px]"
                   >
-                    <div className="w-10 h-10 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center text-zinc-700">
+                    <div className="w-10 h-10 rounded-full border border-zinc-400 flex items-center justify-center text-zinc-700">
                       <Plus className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-sans font-bold text-[#0a0a0a] dark:text-[#f4f2ee] mb-1">
+                      <h3 className="text-base font-sans font-bold text-black mb-1">
                         {project.title}
                       </h3>
-                      <p className="text-xs text-zinc-700 dark:text-[#a3a29e]">
-                        {project.summary}
-                      </p>
+                      <p className="text-xs text-zinc-600">{project.summary}</p>
                     </div>
-                    <span className="text-xs font-mono text-cyan-600 dark:text-cyan-400 underline underline-offset-4">
+                    <span className="text-xs font-mono text-black underline underline-offset-4">
                       {t('projects.addPlaceholder', '새 프로젝트 등록하기')}
                     </span>
                   </div>
@@ -211,10 +230,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               return (
                 <div
                   key={project.id}
-                  className="group relative rounded-2xl border border-[#e2e0da] dark:border-white/10 bg-white dark:bg-[#121318] hover:border-[#0a0a0a]/40 dark:hover:border-white/30 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-xl cursor-pointer"
+                  className="group relative rounded-xl border border-zinc-200 bg-white hover:border-black transition-colors duration-200 overflow-hidden flex flex-col justify-between cursor-pointer"
                   onClick={() => setSelectedProject(rawProject)}
                 >
-                  {/* Admin Item Controls */}
                   {isAdmin && (
                     <div className="absolute top-3 right-3 flex items-center gap-1.5 z-20">
                       {onEditProject && (
@@ -223,7 +241,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             e.stopPropagation();
                             onEditProject(rawProject);
                           }}
-                          className="px-2.5 py-1 rounded text-xs font-sans bg-white/95 dark:bg-black/90 hover:bg-white border border-[#e2e0da] dark:border-white/20 text-[#0a0a0a] dark:text-white flex items-center gap-1 cursor-pointer shadow-xs backdrop-blur-xs"
+                          className="px-2.5 py-1 rounded text-xs font-sans bg-white hover:bg-zinc-100 border border-zinc-300 text-black flex items-center gap-1 cursor-pointer"
                           title={t('journey.edit', '수정')}
                         >
                           <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
@@ -235,7 +253,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             e.stopPropagation();
                             setProjectToDelete(rawProject);
                           }}
-                          className="p-1.5 rounded text-xs bg-white/95 dark:bg-black/90 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 cursor-pointer shadow-xs backdrop-blur-xs"
+                          className="p-1.5 rounded text-xs bg-white hover:bg-zinc-900 hover:text-white border border-zinc-300 text-zinc-700 cursor-pointer transition-colors"
                           title={t('projects.delete', '삭제')}
                         >
                           <Trash2 className="w-3 h-3" />
@@ -244,67 +262,77 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     </div>
                   )}
 
-                  {/* Cinematic Framed Media Container */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#eae8e2] dark:bg-black/50 border-b border-[#e2e0da] dark:border-white/10">
+                  {/* Media Container */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 border-b border-zinc-200">
                     {project.image ? (
                       <img
                         src={project.image}
                         alt={project.title}
-                        className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                        className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs font-mono text-zinc-700 font-bold bg-zinc-200">
-                        NO MEDIA ATTACHED
+                      <div className="w-full h-full flex items-center justify-center text-xs font-mono text-zinc-500 bg-zinc-100">
+                        NO MEDIA
                       </div>
                     )}
 
                     {/* Corner Tags */}
                     <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                      {(project.projectType === 'research-log' || project.title?.toUpperCase().includes('ODOM') || researchLogs.length > 0) && (
-                        <div className="font-sans text-[11px] font-bold text-cyan-900 dark:text-cyan-300 bg-white/95 dark:bg-cyan-950/80 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-cyan-200/90 dark:border-cyan-500/40 shadow-2xs flex items-center gap-1">
-                          <FlaskConical className="w-3 h-3 text-cyan-700 dark:text-cyan-400" />
-                          <span>{researchLogs.length > 0 ? `${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}` : t('projects.researchLogs', '연구 일지')}</span>
+                      {(project.projectType === 'research-log' ||
+                        project.title?.toUpperCase().includes('ODOM') ||
+                        researchLogs.length > 0) && (
+                        <div className="font-sans text-[11px] font-semibold text-black bg-white/95 px-2 py-0.5 rounded border border-zinc-300 flex items-center gap-1">
+                          <FlaskConical className="w-3 h-3 text-black" />
+                          <span>
+                            {researchLogs.length > 0
+                              ? `${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}`
+                              : t('projects.researchLogs', '연구 일지')}
+                          </span>
+                        </div>
+                      )}
+                      {studioFiles.length > 0 && (
+                        <div className="font-mono text-[11px] text-white font-semibold bg-black/90 px-2 py-0.5 rounded border border-black flex items-center gap-1">
+                          <Box className="w-3 h-3" />
+                          <span>{studioFiles.length} Studio 2.0</span>
                         </div>
                       )}
                       {codeFiles.length > 0 && (
-                        <div className="font-mono text-[11px] text-zinc-800 dark:text-zinc-200 font-semibold bg-white/95 dark:bg-zinc-900/90 backdrop-blur-xs px-2 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 shadow-2xs flex items-center gap-1">
+                        <div className="font-mono text-[11px] text-zinc-900 font-semibold bg-white/95 px-2 py-0.5 rounded border border-zinc-300 flex items-center gap-1">
                           <FileCode className="w-3 h-3 text-zinc-700" />
-                          <span>{codeFiles.length} {t('projects.filesCount', 'files')}</span>
+                          <span>
+                            {codeFiles.length} {t('projects.filesCount', 'files')}
+                          </span>
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Card Editorial Details */}
-                  <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
+                  {/* Card Details */}
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-2">
-                        <h3 className="text-xl sm:text-2xl font-sans font-bold tracking-tight text-zinc-950 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">
+                        <h3 className="text-xl sm:text-2xl font-sans font-bold tracking-tight text-black">
                           {project.title}
                         </h3>
-                        <div className="p-1 text-zinc-600 group-hover:text-blue-600 dark:group-hover:text-cyan-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0">
-                          <ArrowUpRight className="w-5 h-5" />
-                        </div>
+                        <ArrowUpRight className="w-5 h-5 text-zinc-500 group-hover:text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 shrink-0 mt-1" />
                       </div>
 
-                      {/* Stokt Slash Metadata Line */}
-                      <p className="text-xs sm:text-sm font-mono text-zinc-800 dark:text-zinc-200 font-semibold mb-3">
-                        {project.tags.join(' / ')} {codeFiles.length > 0 && ` / ${codeFiles.length} Code Files`}
+                      <p className="text-xs font-mono text-zinc-600 mb-3">
+                        {project.tags.join(' / ')}
+                        {studioFiles.length > 0 ? ` / ${studioFiles.length} Studio 2.0` : ''}
+                        {codeFiles.length > 0 ? ` / ${codeFiles.length} Code` : ''}
                       </p>
 
-                      <p className="text-xs sm:text-sm font-sans text-zinc-800 dark:text-zinc-200 font-medium leading-relaxed line-clamp-3">
+                      <p className="text-xs sm:text-sm font-sans text-zinc-700 leading-relaxed line-clamp-3">
                         {project.summary}
                       </p>
                     </div>
 
-                    {/* Bottom Action Line */}
-                    <div className="pt-4 border-t border-[#e2e0da] dark:border-white/10 flex items-center justify-between text-xs font-sans">
-                      <span className="text-zinc-800 dark:text-zinc-200 font-semibold">
-                        {project.status}
-                      </span>
-                      <span className="font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-1 group-hover:underline underline-offset-4">
-                        {t('projects.details', '상세 보기')} ↗
+                    <div className="pt-4 border-t border-zinc-200 flex items-center justify-between text-xs font-sans">
+                      <span className="text-zinc-600 font-mono">{project.status}</span>
+                      <span className="font-semibold text-black flex items-center gap-1 group-hover:underline underline-offset-4">
+                        {t('projects.details', '상세 보기')}
                       </span>
                     </div>
                   </div>
@@ -314,10 +342,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </div>
         )}
 
-        {/* View Mode 2: STOKT ARCHIVE INDEX TABLE */}
+        {/* List View */}
         {viewMode === 'list' && (
-          <div className="border border-[#e2e0da] dark:border-white/10 rounded-2xl bg-white dark:bg-[#121318] divide-y divide-[#e2e0da] dark:divide-white/10 overflow-hidden shadow-2xs">
+          <div className="border border-zinc-200 rounded-xl bg-white divide-y divide-zinc-200 overflow-hidden">
             {filteredProjects.map((project, idx) => {
+              const rawProject = projects.find((p) => p.id === project.id) || project;
               const defaultProj = PROJECTS_DATA.find((p) => p.id === project.id);
               const codeFiles =
                 project.codeFiles && project.codeFiles.length > 0
@@ -327,44 +356,56 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 project.researchLogs && project.researchLogs.length > 0
                   ? project.researchLogs
                   : defaultProj?.researchLogs || [];
+              const studioFiles = rawProject.studioFiles || project.studioFiles || [];
 
               return (
                 <div
                   key={project.id}
-                  onClick={() => setSelectedProject(project)}
-                  className="group p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#faf9f6] dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
+                  onClick={() => setSelectedProject(rawProject)}
+                  className="group p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-zinc-50 transition-colors cursor-pointer"
                 >
                   <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
-                    <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400 font-bold shrink-0">
+                    <span className="font-mono text-xs text-zinc-500 font-semibold shrink-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <div className="min-w-0">
-                      <h4 className="text-lg sm:text-xl font-sans font-bold text-zinc-950 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors truncate">
+                      <h4 className="text-lg sm:text-xl font-sans font-bold text-black truncate">
                         {project.title}
                       </h4>
-                      <p className="text-xs font-mono text-zinc-700 dark:text-zinc-300 font-medium mt-1">
+                      <p className="text-xs font-mono text-zinc-600 mt-1">
                         {project.tags.join(' / ')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-6 sm:gap-8 self-end md:self-auto shrink-0 font-sans text-xs">
-                    <span className="text-zinc-800 dark:text-zinc-200 font-semibold">
-                      {project.status}
-                    </span>
-                    {(project.projectType === 'research-log' || project.title?.toUpperCase().includes('ODOM')) && (
-                      <span className="flex items-center gap-1 text-cyan-800 dark:text-cyan-300 font-bold">
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 self-end md:self-auto shrink-0 font-sans text-xs">
+                    <span className="text-zinc-600 font-mono">{project.status}</span>
+                    {studioFiles.length > 0 && (
+                      <span className="flex items-center gap-1 text-black font-semibold font-mono">
+                        <Box className="w-3.5 h-3.5" />
+                        <span>{studioFiles.length} Studio 2.0</span>
+                      </span>
+                    )}
+                    {(project.projectType === 'research-log' ||
+                      project.title?.toUpperCase().includes('ODOM')) && (
+                      <span className="flex items-center gap-1 text-zinc-800 font-semibold">
                         <FlaskConical className="w-3.5 h-3.5" />
-                        <span>{researchLogs.length > 0 ? `${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}` : t('projects.researchLogs', '연구 일지')}</span>
+                        <span>
+                          {researchLogs.length > 0
+                            ? `${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}`
+                            : t('projects.researchLogs', '연구 일지')}
+                        </span>
                       </span>
                     )}
                     {codeFiles.length > 0 && (
-                      <span className="flex items-center gap-1 text-cyan-800 dark:text-cyan-300 font-semibold">
+                      <span className="flex items-center gap-1 text-zinc-800 font-medium">
                         <FileCode className="w-3.5 h-3.5" />
-                        <span>{codeFiles.length} {t('projects.filesCount', 'files')}</span>
+                        <span>
+                          {codeFiles.length} {t('projects.filesCount', 'files')}
+                        </span>
                       </span>
                     )}
-                    <div className="flex items-center gap-1 text-zinc-950 dark:text-zinc-100 font-bold group-hover:translate-x-1 transition-transform">
+                    <div className="flex items-center gap-1 text-black font-semibold group-hover:translate-x-0.5 transition-transform">
                       <span>{t('projects.details', '상세 보기')}</span>
                       <ArrowUpRight className="w-4 h-4" />
                     </div>
@@ -376,7 +417,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         )}
       </div>
 
-      {/* Interactive Project Inspector Modal with Auto-Focus */}
+      {/* Project Modal */}
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
@@ -396,9 +437,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         message={t('projects.deleteConfirm', '이 프로젝트를 삭제하시겠습니까?')}
         itemName={projectToDelete ? `${projectToDelete.projectId} - ${projectToDelete.title}` : ''}
         confirmText={
-          isDeleting
-            ? t('youtube.deleting', '삭제 중...')
-            : t('projects.delete', '삭제')
+          isDeleting ? t('youtube.deleting', '삭제 중...') : t('projects.delete', '삭제')
         }
         onConfirm={handleConfirmDelete}
         onCancel={() => setProjectToDelete(null)}

@@ -1,0 +1,655 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+export const LDRAW_DB_BASE = 'https://ldrawjs.github.io/ldrawjs-db/';
+// 1 LDU = 0.0004 m; multiplying glTF metres by 250 gives 1 LDU = 0.1 scene units (1 stud = 2.0 units)
+export const LDU_TO_SCENE = 0.1;
+export const GLB_METRES_TO_SCENE = 250;
+
+export interface LdrawColorDef {
+  code: number;
+  name: string;
+  value: string;
+  edge: string;
+  finish: 'solid' | 'chrome' | 'pearlescent' | 'rubber' | 'metal' | 'material' | string;
+  alpha?: number;
+  luminance?: number;
+}
+
+export interface LdrawCatalog {
+  partSet: Set<string>;
+  descriptions: Map<string, string>;
+  aliases: Record<string, string>;
+  libraryUpdate: string;
+}
+
+export interface ParsedPlacement {
+  partId: string; // normalized lowercase id without .dat
+  rawPartName: string;
+  colorCode: number;
+  step: number;
+  // Row-major LDraw 3x4 transform: position (x,y,z) + 3x3 matrix
+  matrix: THREE.Matrix4;
+}
+
+export interface ParsedAssembly {
+  placements: ParsedPlacement[];
+  stepCount: number;
+  uniquePartIds: string[];
+  modelTitle: string;
+}
+
+export interface LoadedPartPrimitive {
+  kind: 'mesh' | 'line';
+  materialName: string;
+  geometry: THREE.BufferGeometry;
+  localMatrix: THREE.Matrix4;
+}
+
+export interface LoadedPartAsset {
+  partId: string;
+  primitives: LoadedPartPrimitive[];
+}
+
+export interface BomEntry {
+  partId: string;
+  name: string;
+  colorCode: number;
+  colorName: string;
+  colorHex: string;
+  count: number;
+  thumbnailUrl: string;
+}
+
+// ---------------------------------------------------------------------------
+// IndexedDB Persistent Cache (instant repeat loads across page refreshes)
+// ---------------------------------------------------------------------------
+const IDB_NAME = 'kfc_ldraw_db_cache_v1';
+const IDB_VERSION = 1;
+const STORE_META = 'meta';
+const STORE_PARTS = 'parts';
+const META_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+let dbPromise: Promise<IDBDatabase | null> | null = null;
+
+function openCacheDb(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META);
+          if (!db.objectStoreNames.contains(STORE_PARTS)) db.createObjectStore(STORE_PARTS);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+  }
+  return dbPromise;
+}
+
+async function idbGet<T>(store: string, key: string): Promise<T | undefined> {
+  const db = await openCacheDb();
+  if (!db) return undefined;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).get(key);
+      req.onsuccess = () => resolve(req.result as T | undefined);
+      req.onerror = () => resolve(undefined);
+    } catch {
+      resolve(undefined);
+    }
+  });
+}
+
+async function idbPut(store: string, key: string, value: unknown): Promise<void> {
+  const db = await openCacheDb();
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Colors & Catalog Loaders (session + IndexedDB cached)
+// ---------------------------------------------------------------------------
+let colorsMapCache: Map<number, LdrawColorDef> | null = null;
+let colorsPromise: Promise<Map<number, LdrawColorDef>> | null = null;
+
+export const DEFAULT_COLOR: LdrawColorDef = {
+  code: 71,
+  name: 'Light Bluish Gray',
+  value: '#A0A5A9',
+  edge: '#333333',
+  finish: 'solid',
+};
+
+export async function loadLdrawColors(): Promise<Map<number, LdrawColorDef>> {
+  if (colorsMapCache) return colorsMapCache;
+  if (colorsPromise) return colorsPromise;
+
+  colorsPromise = (async () => {
+    const cached = await idbGet<{ savedAt: number; colors: LdrawColorDef[] }>(
+      STORE_META,
+      'colors_v1'
+    );
+    let colors: LdrawColorDef[] | null =
+      cached && Date.now() - cached.savedAt < META_TTL_MS ? cached.colors : null;
+
+    if (!colors) {
+      const res = await fetch(`${LDRAW_DB_BASE}colors.json`);
+      if (res.ok) {
+        const data = (await res.json()) as { colors: LdrawColorDef[] };
+        colors = data.colors || [];
+        void idbPut(STORE_META, 'colors_v1', { savedAt: Date.now(), colors });
+      }
+    }
+
+    const map = new Map<number, LdrawColorDef>();
+    for (const c of colors || []) {
+      map.set(c.code, c);
+    }
+    colorsMapCache = map;
+    return map;
+  })();
+
+  try {
+    return await colorsPromise;
+  } finally {
+    colorsPromise = null;
+  }
+}
+
+let catalogCache: LdrawCatalog | null = null;
+let catalogPromise: Promise<LdrawCatalog> | null = null;
+
+interface RawCatalogJson {
+  libraryUpdate?: string;
+  parts?: { id: string[]; description: string[] };
+  aliases?: Record<string, string>;
+}
+
+export async function loadLdrawCatalog(): Promise<LdrawCatalog> {
+  if (catalogCache) return catalogCache;
+  if (catalogPromise) return catalogPromise;
+
+  catalogPromise = (async () => {
+    const cached = await idbGet<{ savedAt: number; raw: RawCatalogJson }>(
+      STORE_META,
+      'catalog_v1'
+    );
+    let raw: RawCatalogJson | null =
+      cached && Date.now() - cached.savedAt < META_TTL_MS ? cached.raw : null;
+
+    if (!raw) {
+      const res = await fetch(`${LDRAW_DB_BASE}catalog.json`);
+      if (res.ok) {
+        raw = (await res.json()) as RawCatalogJson;
+        void idbPut(STORE_META, 'catalog_v1', { savedAt: Date.now(), raw });
+      }
+    }
+
+    const partSet = new Set<string>();
+    const descriptions = new Map<string, string>();
+    const ids = raw?.parts?.id || [];
+    const descs = raw?.parts?.description || [];
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i].toLowerCase();
+      partSet.add(id);
+      if (descs[i]) descriptions.set(id, descs[i]);
+    }
+
+    const aliases: Record<string, string> = {};
+    if (raw?.aliases) {
+      for (const [k, v] of Object.entries(raw.aliases)) {
+        aliases[k.toLowerCase()] = v.toLowerCase();
+      }
+    }
+
+    const catalog: LdrawCatalog = {
+      partSet,
+      descriptions,
+      aliases,
+      libraryUpdate: raw?.libraryUpdate || '',
+    };
+    catalogCache = catalog;
+    return catalog;
+  })();
+
+  try {
+    return await catalogPromise;
+  } finally {
+    catalogPromise = null;
+  }
+}
+
+export function normalizePartId(rawName: string): string {
+  return rawName
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/^(parts|p|models)\//i, '')
+    .toLowerCase()
+    .replace(/\.(dat|ldr|mpd)$/i, '');
+}
+
+export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | null {
+  let id = normalizePartId(rawName);
+  if (!id) return null;
+
+  // Follow alias chain up to 4 hops (e.g. 54696 -> 54696p01)
+  for (let i = 0; i < 4; i++) {
+    if (catalog.partSet.has(id)) return id;
+    const next = catalog.aliases[id];
+    if (!next || next === id) break;
+    id = next;
+  }
+
+  // Strip common BrickLink Studio print/sub-suffix fallbacks only if exact id missing
+  const trimmed = id.replace(/\.dat$/i, '');
+  if (catalog.partSet.has(trimmed)) return trimmed;
+
+  // Handle "s/" prefix or leading "parts/" residue
+  const baseOnly = trimmed.split('/').pop() || trimmed;
+  if (catalog.partSet.has(baseOnly)) return baseOnly;
+  const aliasBase = catalog.aliases[baseOnly];
+  if (aliasBase && catalog.partSet.has(aliasBase)) return aliasBase;
+
+  return null;
+}
+
+export function getPartThumbnailUrl(partId: string): string {
+  return `${LDRAW_DB_BASE}thumbnails/${encodeURIComponent(partId)}.png`;
+}
+
+// ---------------------------------------------------------------------------
+// Fast Binary glTF 2.0 (.glb) Part Loader with Concurrency Pool + IndexedDB
+// ---------------------------------------------------------------------------
+const partAssetCache = new Map<string, LoadedPartAsset | null>();
+const gltfLoader = new GLTFLoader();
+
+function parseGlbBuffer(partId: string, buffer: ArrayBuffer): Promise<LoadedPartAsset | null> {
+  return new Promise((resolve) => {
+    try {
+      gltfLoader.parse(
+        buffer,
+        '',
+        (gltf) => {
+          const primitives: LoadedPartPrimitive[] = [];
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse((obj) => {
+            const mesh = obj as THREE.Mesh;
+            const line = obj as THREE.LineSegments;
+            if (!mesh.isMesh && !line.isLineSegments) return;
+            const geom = mesh.geometry;
+            if (!geom) return;
+            const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+            primitives.push({
+              kind: mesh.isMesh ? 'mesh' : 'line',
+              materialName: mat?.name || (mesh.isMesh ? 'ldraw:16' : 'ldraw:24'),
+              geometry: geom,
+              localMatrix: obj.matrixWorld.clone(),
+            });
+          });
+          resolve({ partId, primitives });
+        },
+        () => resolve(null)
+      );
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function fetchSinglePart(partId: string): Promise<LoadedPartAsset | null> {
+  if (partAssetCache.has(partId)) return partAssetCache.get(partId) ?? null;
+
+  let buffer = await idbGet<ArrayBuffer>(STORE_PARTS, partId);
+  if (!buffer) {
+    try {
+      const res = await fetch(`${LDRAW_DB_BASE}parts/${encodeURIComponent(partId)}.glb`);
+      if (!res.ok) {
+        partAssetCache.set(partId, null);
+        return null;
+      }
+      buffer = await res.arrayBuffer();
+      void idbPut(STORE_PARTS, partId, buffer);
+    } catch {
+      partAssetCache.set(partId, null);
+      return null;
+    }
+  }
+
+  const asset = await parseGlbBuffer(partId, buffer);
+  partAssetCache.set(partId, asset);
+  return asset;
+}
+
+export async function loadPartAssetsBatch(
+  partIds: string[],
+  onProgress?: (loaded: number, total: number) => void,
+  concurrency = 16,
+  shouldAbort?: () => boolean
+): Promise<Map<string, LoadedPartAsset>> {
+  const result = new Map<string, LoadedPartAsset>();
+  const total = partIds.length;
+  let loaded = 0;
+  let cursor = 0;
+
+  const worker = async () => {
+    while (cursor < total) {
+      if (shouldAbort?.()) return;
+      const idx = cursor++;
+      const id = partIds[idx];
+      const asset = await fetchSinglePart(id);
+      if (asset) result.set(id, asset);
+      loaded += 1;
+      if (onProgress && (loaded === total || loaded % 2 === 0 || total <= 30)) {
+        onProgress(loaded, total);
+      }
+    }
+  };
+
+  const workerCount = Math.min(concurrency, Math.max(1, total));
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// MPD / LDR Assembly Parser (supports BrickLink Studio 2.0 submodels & 0 STEP)
+// ---------------------------------------------------------------------------
+function parseColorCode(raw: string): number {
+  const trimmed = raw.trim();
+  if (/^0x2[0-9a-f]{6}$/i.test(trimmed)) {
+    return parseInt(trimmed, 16);
+  }
+  const n = Number(trimmed);
+  return Number.isNaN(n) ? 16 : n;
+}
+
+export function resolveColorDef(
+  colorCode: number,
+  colorsMap: Map<number, LdrawColorDef>
+): LdrawColorDef {
+  // LDraw direct RGB color: 0x2RRGGBB
+  if (colorCode >= 0x2000000 && colorCode <= 0x2ffffff) {
+    const hex = `#${(colorCode & 0xffffff).toString(16).padStart(6, '0')}`;
+    return {
+      code: colorCode,
+      name: hex.toUpperCase(),
+      value: hex,
+      edge: '#333333',
+      finish: 'solid',
+    };
+  }
+  return colorsMap.get(colorCode) || DEFAULT_COLOR;
+}
+
+interface SubfileLine {
+  colorCode: number;
+  matrix: THREE.Matrix4;
+  fileName: string;
+  step: number;
+}
+
+interface ParsedSubmodel {
+  name: string;
+  lines: SubfileLine[];
+  stepCount: number;
+}
+
+export function parseLdrAssembly(rawText: string): ParsedAssembly {
+  const text = rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const rawLines = text.split('\n');
+
+  const submodels = new Map<string, ParsedSubmodel>();
+  let rootName = '';
+  let current: ParsedSubmodel | null = null;
+  let modelTitle = '';
+
+  const ensureCurrent = (name: string) => {
+    const key = name.trim().toLowerCase().replace(/\\/g, '/');
+    const model: ParsedSubmodel = { name: name.trim(), lines: [], stepCount: 1 };
+    submodels.set(key, model);
+    if (!rootName) rootName = key;
+    current = model;
+  };
+
+  for (const rawLine of rawLines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    if (line.startsWith('0 ')) {
+      const upper = line.slice(2).trim();
+      const upperHead = upper.toUpperCase();
+      if (upperHead.startsWith('FILE ')) {
+        ensureCurrent(upper.slice(5));
+        continue;
+      }
+      if (upperHead === 'NOFILE') {
+        current = null;
+        continue;
+      }
+      if (upperHead === 'STEP') {
+        if (!current) ensureCurrent('__root__.ldr');
+        // Increment step only if at least one part was placed in the current step
+        if (current!.lines.length > 0) {
+          const lastStep = current!.lines[current!.lines.length - 1].step;
+          if (lastStep === current!.stepCount) {
+            current!.stepCount += 1;
+          }
+        }
+        continue;
+      }
+      if (!modelTitle && upperHead.startsWith('NAME:')) {
+        modelTitle = upper.slice(5).trim();
+      }
+      continue;
+    }
+
+    if (line.startsWith('1 ')) {
+      if (!current) ensureCurrent('__root__.ldr');
+      const tokens = line.split(/\s+/);
+      if (tokens.length < 15) continue;
+
+      const colorCode = parseColorCode(tokens[1]);
+      const x = Number(tokens[2]);
+      const y = Number(tokens[3]);
+      const z = Number(tokens[4]);
+      const a = Number(tokens[5]);
+      const b = Number(tokens[6]);
+      const c = Number(tokens[7]);
+      const d = Number(tokens[8]);
+      const e = Number(tokens[9]);
+      const f = Number(tokens[10]);
+      const g = Number(tokens[11]);
+      const h = Number(tokens[12]);
+      const i = Number(tokens[13]);
+
+      if ([x, y, z, a, b, c, d, e, f, g, h, i].some((n) => Number.isNaN(n))) continue;
+
+      const fileName = tokens.slice(14).join(' ').trim();
+      const m = new THREE.Matrix4().set(
+        a, b, c, x,
+        d, e, f, y,
+        g, h, i, z,
+        0, 0, 0, 1
+      );
+
+      current!.lines.push({
+        colorCode,
+        matrix: m,
+        fileName,
+        step: current!.stepCount,
+      });
+    }
+  }
+
+  if (!rootName) {
+    return { placements: [], stepCount: 0, uniquePartIds: [], modelTitle };
+  }
+
+  const root = submodels.get(rootName)!;
+  const placements: ParsedPlacement[] = [];
+  const uniqueSet = new Set<string>();
+  const visiting = new Set<string>();
+  let maxStep = 1;
+
+  const walk = (
+    model: ParsedSubmodel,
+    parentMatrix: THREE.Matrix4,
+    parentColor: number,
+    inheritedStep: number | null,
+    depth: number
+  ) => {
+    if (depth > 24) return;
+    const key = model.name.trim().toLowerCase().replace(/\\/g, '/');
+    if (visiting.has(key)) return;
+    visiting.add(key);
+
+    for (const ref of model.lines) {
+      const resolvedColor = ref.colorCode === 16 ? parentColor : ref.colorCode;
+      const worldMat = parentMatrix.clone().multiply(ref.matrix);
+      const step = inheritedStep !== null ? inheritedStep : ref.step;
+
+      const refKey = ref.fileName.trim().toLowerCase().replace(/\\/g, '/');
+      const refBase = refKey.split('/').pop() || refKey;
+      const sub = submodels.get(refKey) || submodels.get(refBase);
+
+      if (sub) {
+        walk(sub, worldMat, resolvedColor, step, depth + 1);
+      } else {
+        const partId = normalizePartId(ref.fileName);
+        if (!partId) continue;
+        if (step > maxStep) maxStep = step;
+        uniqueSet.add(partId);
+        placements.push({
+          partId,
+          rawPartName: ref.fileName,
+          colorCode: resolvedColor === 16 ? 71 : resolvedColor,
+          step,
+          matrix: worldMat,
+        });
+      }
+    }
+
+    visiting.delete(key);
+  };
+
+  walk(root, new THREE.Matrix4(), 71, null, 0);
+
+  return {
+    placements,
+    stepCount: maxStep,
+    uniquePartIds: Array.from(uniqueSet),
+    modelTitle,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Coordinate Conversion: LDraw (LDU, -Y up) -> Viewer Scene (+Y up, 0.1x LDU)
+// Exact formula from ldrawjs-db: pos = 0.1 * (x, -y, -z), rot = C * M * C,
+// then uniform scale by GLB_METRES_TO_SCENE (250) to cancel glTF meter baking.
+// ---------------------------------------------------------------------------
+const _cMat = new THREE.Matrix4().set(
+  1, 0, 0, 0,
+  0, -1, 0, 0,
+  0, 0, -1, 0,
+  0, 0, 0, 1
+);
+const _scaleMat = new THREE.Matrix4().makeScale(
+  GLB_METRES_TO_SCENE,
+  GLB_METRES_TO_SCENE,
+  GLB_METRES_TO_SCENE
+);
+
+export function ldrawMatrixToSceneMatrix(ldrawMat: THREE.Matrix4): THREE.Matrix4 {
+  const e = ldrawMat.elements; // column-major
+  // First convert rotation + translation using C * M * C
+  const converted = _cMat.clone().multiply(ldrawMat).multiply(_cMat);
+  const ce = converted.elements;
+  // Scale translation from LDU to scene units (LDU_TO_SCENE = 0.1)
+  ce[12] *= LDU_TO_SCENE;
+  ce[13] *= LDU_TO_SCENE;
+  ce[14] *= LDU_TO_SCENE;
+  // Keep unused lint silence cleanly
+  void e;
+  // Post-multiply by GLB_METRES_TO_SCENE so glTF node.scale (0.0004/128) becomes 0.1/128
+  return converted.multiply(_scaleMat);
+}
+
+// ---------------------------------------------------------------------------
+// PBR Material Factory matching BrickLink Studio 2.0 ABS finishes
+// ---------------------------------------------------------------------------
+export function createLdrawMaterial(
+  colorDef: LdrawColorDef,
+  monochrome: boolean
+): THREE.MeshStandardMaterial {
+  const origColor = new THREE.Color(colorDef.value || '#A0A5A9');
+  const displayColor = origColor.clone();
+  if (monochrome) {
+    const lum = 0.2126 * origColor.r + 0.7152 * origColor.g + 0.0722 * origColor.b;
+    const shade = Math.min(0.92, Math.max(0.08, lum * 0.92 + 0.04));
+    displayColor.setRGB(shade, shade, shade);
+  }
+
+  let roughness = 0.26;
+  let metalness = 0.03;
+  switch (colorDef.finish) {
+    case 'rubber':
+      roughness = 0.84;
+      metalness = 0.0;
+      break;
+    case 'chrome':
+      roughness = 0.14;
+      metalness = 0.92;
+      break;
+    case 'metal':
+      roughness = 0.28;
+      metalness = 0.84;
+      break;
+    case 'pearlescent':
+      roughness = 0.24;
+      metalness = 0.36;
+      break;
+    default:
+      roughness = 0.25;
+      metalness = 0.03;
+  }
+
+  const isTransparent = colorDef.alpha !== undefined && colorDef.alpha < 250;
+  const opacity = isTransparent ? Math.max(0.22, (colorDef.alpha ?? 128) / 255) : 1;
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: displayColor,
+    roughness,
+    metalness,
+    transparent: isTransparent,
+    opacity,
+    depthWrite: !isTransparent,
+    envMapIntensity: colorDef.finish === 'chrome' || colorDef.finish === 'metal' ? 1.15 : 0.75,
+  });
+
+  if (colorDef.luminance && colorDef.luminance > 0) {
+    mat.emissive = displayColor.clone();
+    mat.emissiveIntensity = Math.min(0.8, colorDef.luminance / 255);
+  }
+
+  // Note: ldrawjs-db duplicates uncertified double-sided faces so FrontSide is accurate and faster
+  mat.side = THREE.FrontSide;
+  mat.userData.__origHex = origColor.getHex();
+  mat.userData.__colorDef = colorDef;
+  return mat;
+}

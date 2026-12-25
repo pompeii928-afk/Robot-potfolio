@@ -38,41 +38,52 @@ export const extractVideoId = (input?: string | null): string | null => {
   return null;
 };
 
+export const FALLBACK_VIDEO_THUMBNAIL = '/kfc_codechaser_logo.png';
+const DEAD_VIDEO_IDS = new Set(['y4K_5A4wNrw']);
+
+const safeVideoThumbnail = (videoId?: string | null): string => {
+  if (!videoId || DEAD_VIDEO_IDS.has(videoId)) return FALLBACK_VIDEO_THUMBNAIL;
+  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+};
+
 /**
  * Returns a guaranteed working high-quality YouTube thumbnail.
- * 'hqdefault.jpg' (480x360) exists for 100% of YouTube videos on earth,
- * whereas 'maxresdefault.jpg' returns 404 for non-HD/shorts videos.
+ * 'hqdefault.jpg' (480x360) exists for standard YouTube videos,
+ * whereas known dead IDs or missing videos fall back to the local site logo.
  */
 export const getYouTubeThumbnail = (
   input?: string | YouTubeVideoItem | { thumbnail?: string; youtubeUrl?: string; videoId?: string } | null
 ): string => {
   if (!input) {
-    return 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg';
+    return FALLBACK_VIDEO_THUMBNAIL;
   }
 
   if (typeof input === 'string') {
-    // If it's a direct image URL (e.g. data:image or custom hosted image)
     if (input.startsWith('data:image') || (input.startsWith('http') && !input.includes('youtube.com') && !input.includes('youtu.be') && !input.includes('ytimg.com'))) {
       return input;
     }
     const videoId = extractVideoId(input);
     if (videoId) {
-      return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+      return safeVideoThumbnail(videoId);
     }
     return input;
   }
 
-  // If it's an object with custom thumbnail
+  // If it's an object with custom thumbnail (skip dead YouTube thumbnail URLs)
   if (input.thumbnail && !input.thumbnail.includes('unsplash.com') && !input.thumbnail.includes('placeholder')) {
+    const thumbVideoId = extractVideoId(input.thumbnail);
+    if (thumbVideoId && DEAD_VIDEO_IDS.has(thumbVideoId)) {
+      return FALLBACK_VIDEO_THUMBNAIL;
+    }
     return input.thumbnail;
   }
 
   const videoId = input.videoId || extractVideoId(input.youtubeUrl);
   if (videoId) {
-    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+    return safeVideoThumbnail(videoId);
   }
 
-  return 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg';
+  return FALLBACK_VIDEO_THUMBNAIL;
 };
 
 /**
@@ -137,16 +148,27 @@ export const handleThumbnailError = (e: React.SyntheticEvent<HTMLImageElement, E
   const target = e.currentTarget;
   const currentSrc = target.src;
 
+  if (currentSrc.endsWith(FALLBACK_VIDEO_THUMBNAIL)) {
+    target.onerror = null;
+    return;
+  }
+
   const vId = fallbackVideoId || extractVideoId(currentSrc);
-  if (vId) {
+  if (vId && !DEAD_VIDEO_IDS.has(vId)) {
     if (currentSrc.includes('maxresdefault')) {
       target.src = `https://img.youtube.com/vi/${vId}/hqdefault.jpg`;
-    } else if (currentSrc.includes('hqdefault')) {
-      target.src = `https://img.youtube.com/vi/${vId}/mqdefault.jpg`;
-    } else if (currentSrc.includes('mqdefault')) {
-      target.src = `https://img.youtube.com/vi/${vId}/0.jpg`;
+      return;
     }
-  } else {
-    target.src = 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg';
+    if (currentSrc.includes('hqdefault')) {
+      target.src = `https://img.youtube.com/vi/${vId}/mqdefault.jpg`;
+      return;
+    }
+    if (currentSrc.includes('mqdefault')) {
+      target.src = `https://img.youtube.com/vi/${vId}/0.jpg`;
+      return;
+    }
   }
+
+  target.onerror = null;
+  target.src = FALLBACK_VIDEO_THUMBNAIL;
 };

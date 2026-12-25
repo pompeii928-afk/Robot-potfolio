@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Save, Trash2, Youtube, Plus, Video, Image, Tag, Sparkles, RefreshCw, CheckCircle2, Play, AlertCircle, ExternalLink } from 'lucide-react';
 import { YouTubeVideoItem } from '../../types';
 import { ConfirmModal } from './ConfirmModal';
-import { extractVideoId, getYouTubeThumbnail, fetchYouTubeInfo, handleThumbnailError } from '../../utils/youtubeHelper';
+import { extractVideoId, getYouTubeThumbnail, fetchYouTubeInfo, handleThumbnailError, FALLBACK_VIDEO_THUMBNAIL } from '../../utils/youtubeHelper';
 import { ModalBackdrop } from './ModalBackdrop';
 
 interface EditYouTubeModalProps {
@@ -21,7 +21,7 @@ const getDefaultVideo = (): YouTubeVideoItem => ({
   descriptionKo: '대회 경기 주행 및 센서 튜닝, 미션 수행 영상 기록입니다.',
   youtubeUrl: 'https://www.youtube.com/watch?v=y4K_5A4wNrw',
   videoId: 'y4K_5A4wNrw',
-  thumbnail: 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg',
+  thumbnail: FALLBACK_VIDEO_THUMBNAIL,
   duration: '02:09',
   tags: ['WRO 2026', '자율주행'],
   category: 'Competition',
@@ -121,7 +121,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
       const vId = extractVideoId(initial.youtubeUrl);
       const guaranteedThumb = initial.thumbnail && !initial.thumbnail.includes('unsplash.com')
         ? initial.thumbnail
-        : (vId ? getYouTubeThumbnail(vId) : 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg');
+        : (vId ? getYouTubeThumbnail(vId) : FALLBACK_VIDEO_THUMBNAIL);
 
       setFormData({
         ...initial,
@@ -193,7 +193,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
   };
 
   const liveVideoId = extractVideoId(formData.youtubeUrl) || formData.videoId;
-  const liveThumbnail = formData.thumbnail || (liveVideoId ? getYouTubeThumbnail(liveVideoId) : 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg');
+  const liveThumbnail = formData.thumbnail || (liveVideoId ? getYouTubeThumbnail(liveVideoId) : FALLBACK_VIDEO_THUMBNAIL);
 
   return (
     <>

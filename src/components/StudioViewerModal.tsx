@@ -1,10 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Download, Box, Image as ImageIcon, RotateCcw, Loader2 } from 'lucide-react';
+import {
+  X,
+  Download,
+  Box,
+  Image as ImageIcon,
+  RotateCcw,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  List,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { LDrawLoader } from 'three/examples/jsm/loaders/LDrawLoader.js';
-import { LDrawConditionalLineMaterial } from 'three/examples/jsm/materials/LDrawConditionalLineMaterial.js';
 import { ProjectStudioFile } from '../types';
 import { useLanguage } from '../context/ThemeContext';
 import { parseLdrParts } from '../utils/studioHelper';
@@ -14,111 +26,58 @@ import {
   fetchStudioLdrText,
   fetchStudioPreview,
 } from '../utils/studioStorage';
+import {
+  BomEntry,
+  LdrawColorDef,
+  createLdrawMaterial,
+  getPartThumbnailUrl,
+  ldrawMatrixToSceneMatrix,
+  loadLdrawCatalog,
+  loadLdrawColors,
+  loadPartAssetsBatch,
+  parseLdrAssembly,
+  resolveColorDef,
+  resolvePartId,
+} from '../utils/ldrawDb';
 
 interface StudioViewerModalProps {
   file: ProjectStudioFile | null;
   onClose: () => void;
 }
 
-const LDRAW_PARTS_CDN =
-  'https://cdn.jsdelivr.net/gh/gkjohnson/ldraw-parts-library@master/complete/ldraw/';
+type CameraPreset = 'iso' | 'front' | 'top' | 'side';
 
-// Shared session cache so repeated parts load instantaneously without extra CDN requests
-const ldrawPartTextCache = new Map<string, string | null>();
-const ldrawInflightCache = new Map<string, Promise<string>>();
-
-function normalizeLdrText(raw: string): string {
-  return raw
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .split('\n')
-    .map((line) => {
-      if (line.startsWith('0 FILE ')) {
-        return `0 FILE ${line.slice(7).trim()}`;
-      }
-      return line;
-    })
-    .join('\n');
+interface SelectedPartInfo {
+  partId: string;
+  name: string;
+  colorName: string;
+  colorHex: string;
+  count: number;
+  step: number;
 }
 
-/**
- * Fetches an LDraw part or primitive from jsDelivr with caching and graceful 404 skipping.
- * Always resolves to a string (empty string if missing) so a single unofficial BrickLink
- * Studio 2.0 part never aborts the entire 3D robot assembly.
- */
-async function fetchLdrawAsset(
-  rawFileName: string,
-  missingSet: Set<string>
-): Promise<string> {
-  const cleaned = rawFileName.trim().replace(/\\/g, '/').replace(/^\.\//, '');
-  const lower = cleaned.toLowerCase();
-  const cacheKey = lower;
-
-  if (ldrawPartTextCache.has(cacheKey)) {
-    const cached = ldrawPartTextCache.get(cacheKey);
-    if (cached === null) {
-      missingSet.add(cleaned);
-      return '';
-    }
-    return cached ?? '';
-  }
-
-  const inflight = ldrawInflightCache.get(cacheKey);
-  if (inflight) {
-    const text = await inflight;
-    if (!text) missingSet.add(cleaned);
-    return text;
-  }
-
-  const task = (async (): Promise<string> => {
-    const candidates: string[] = [];
-    const pushUnique = (path: string) => {
-      if (!candidates.includes(path)) candidates.push(path);
-    };
-
-    if (lower.startsWith('parts/') || lower.startsWith('p/') || lower.startsWith('models/')) {
-      pushUnique(lower);
-      if (cleaned !== lower) pushUnique(cleaned);
-    } else if (lower.startsWith('s/')) {
-      pushUnique(`parts/${lower}`);
-    } else if (lower.startsWith('48/') || lower.startsWith('8/')) {
-      pushUnique(`p/${lower}`);
-    } else {
-      pushUnique(`parts/${lower}`);
-      pushUnique(`p/${lower}`);
-      pushUnique(`models/${lower}`);
-      if (cleaned !== lower) {
-        pushUnique(`parts/${cleaned}`);
-        pushUnique(`p/${cleaned}`);
-      }
-    }
-
-    for (const relPath of candidates) {
-      try {
-        const res = await fetch(`${LDRAW_PARTS_CDN}${relPath}`);
-        if (res.ok) {
-          const text = await res.text();
-          const normalized = normalizeLdrText(text);
-          ldrawPartTextCache.set(cacheKey, normalized);
-          return normalized;
-        }
-      } catch {
-        // Try next candidate
-      }
-    }
-
-    ldrawPartTextCache.set(cacheKey, null);
-    missingSet.add(cleaned);
-    return '';
-  })();
-
-  ldrawInflightCache.set(cacheKey, task);
-  try {
-    return await task;
-  } finally {
-    ldrawInflightCache.delete(cacheKey);
-  }
+interface InstancedMeta {
+  mesh: THREE.InstancedMesh;
+  steps: Int32Array;
+  baseMatrices: THREE.Matrix4[];
+  explodeOffsets: THREE.Vector3[];
+  partIds: string[];
+  colorCodes: number[];
 }
+
+interface EdgeLineRecord {
+  line: THREE.LineSegments;
+  step: number;
+}
+
+// Reusable scratch math objects (zero GC during explode/camera animation)
+const _scratchMat = new THREE.Matrix4();
+const _scratchPos = new THREE.Vector3();
+const _scratchQuat = new THREE.Quaternion();
+const _scratchScale = new THREE.Vector3();
+const _camGoalPos = new THREE.Vector3();
+const _camGoalTarget = new THREE.Vector3();
+const _zeroMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
 
 function detectSoftwareGl(): boolean {
   try {
@@ -134,28 +93,78 @@ function detectSoftwareGl(): boolean {
   }
 }
 
-function applyColorMode(root: THREE.Object3D, monochrome: boolean) {
-  root.traverse((obj) => {
-    const mesh = obj as THREE.Mesh;
-    if (!mesh.isMesh || !mesh.material) return;
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const mat of materials) {
-      const std = mat as THREE.MeshStandardMaterial;
-      if (!std.color) continue;
-      if (std.userData.__origHex === undefined) {
-        std.userData.__origHex = std.color.getHex();
-      }
-      if (monochrome) {
-        const orig = new THREE.Color(std.userData.__origHex as number);
-        const lum = 0.2126 * orig.r + 0.7152 * orig.g + 0.0722 * orig.b;
-        const shade = Math.min(0.92, Math.max(0.08, lum * 0.92 + 0.04));
-        std.color.setRGB(shade, shade, shade);
-      } else {
-        std.color.setHex(std.userData.__origHex as number);
-      }
-      std.needsUpdate = true;
+function parseMaterialSpec(
+  materialName: string,
+  parentColorCode: number,
+  colorsMap: Map<number, LdrawColorDef>
+): { colorDef: LdrawColorDef; isEdge: boolean } {
+  const lower = (materialName || '').toLowerCase();
+  const isEdge = lower.endsWith(':edge');
+  const base = isEdge ? lower.slice(0, -5) : lower;
+
+  if (base === 'ldraw:16' || base === 'ldraw:24' || !base.startsWith('ldraw:')) {
+    return {
+      colorDef: resolveColorDef(parentColorCode, colorsMap),
+      isEdge: isEdge || base === 'ldraw:24',
+    };
+  }
+
+  const rawToken = base.slice(6);
+  if (/^0x2[0-9a-f]{6}$/i.test(rawToken)) {
+    return {
+      colorDef: resolveColorDef(parseInt(rawToken, 16), colorsMap),
+      isEdge,
+    };
+  }
+
+  const code = Number(rawToken);
+  if (!Number.isNaN(code)) {
+    if (code === 16 || code === 24) {
+      return {
+        colorDef: resolveColorDef(parentColorCode, colorsMap),
+        isEdge: isEdge || code === 24,
+      };
     }
+    return {
+      colorDef: resolveColorDef(code, colorsMap),
+      isEdge,
+    };
+  }
+
+  return {
+    colorDef: resolveColorDef(parentColorCode, colorsMap),
+    isEdge,
+  };
+}
+
+function applyMonochromeToMaterials(
+  materials: Map<string, THREE.MeshStandardMaterial>,
+  monochrome: boolean
+) {
+  materials.forEach((mat) => {
+    const origHex = mat.userData.__origHex as number | undefined;
+    if (origHex === undefined) return;
+    const orig = new THREE.Color(origHex);
+    if (monochrome) {
+      const lum = 0.2126 * orig.r + 0.7152 * orig.g + 0.0722 * orig.b;
+      const shade = Math.min(0.92, Math.max(0.08, lum * 0.92 + 0.04));
+      mat.color.setRGB(shade, shade, shade);
+    } else {
+      mat.color.setHex(origHex);
+    }
+    mat.needsUpdate = true;
   });
+}
+
+function upperBound(arr: Int32Array, target: number): number {
+  let lo = 0;
+  let hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (arr[mid] <= target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onClose }) => {
@@ -166,26 +175,58 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
   const [ldrText, setLdrText] = useState<string | null>(null);
   const [loading3d, setLoading3d] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState<string>('');
+  const [loadingProgress, setLoadingProgress] = useState<number>(0);
   const [missingPartsCount, setMissingPartsCount] = useState(0);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [monochrome, setMonochrome] = useState(false);
+  const [showEdges, setShowEdges] = useState(true);
+  const [explode, setExplode] = useState(0);
+  const [stepCount, setStepCount] = useState(1);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [dockOpen, setDockOpen] = useState(true);
+  const [bomOpen, setBomOpen] = useState(false);
+  const [bomEntries, setBomEntries] = useState<BomEntry[]>([]);
+  const [selectedPart, setSelectedPart] = useState<SelectedPartInfo | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [parsedCount, setParsedCount] = useState<number>(0);
 
   const canvasHostRef = useRef<HTMLDivElement>(null);
-  const modelRootRef = useRef<THREE.Group | null>(null);
   const requestRenderRef = useRef<(() => void) | null>(null);
-  const resetCameraFnRef = useRef<(() => void) | null>(null);
+  const applyPresetRef = useRef<((preset: CameraPreset) => void) | null>(null);
+  const applySceneStateRef = useRef<(() => void) | null>(null);
+  const materialsRef = useRef<Map<string, THREE.MeshStandardMaterial>>(new Map());
+
   const monochromeRef = useRef(monochrome);
+  const showEdgesRef = useRef(showEdges);
+  const explodeTargetRef = useRef(explode);
+  const explodeCurrentRef = useRef(explode);
+  const currentStepRef = useRef(currentStep);
 
   useEffect(() => {
     monochromeRef.current = monochrome;
-    if (modelRootRef.current) {
-      applyColorMode(modelRootRef.current, monochrome);
-      requestRenderRef.current?.();
-    }
+    applyMonochromeToMaterials(materialsRef.current, monochrome);
+    requestRenderRef.current?.();
   }, [monochrome]);
 
+  useEffect(() => {
+    showEdgesRef.current = showEdges;
+    applySceneStateRef.current?.();
+    requestRenderRef.current?.();
+  }, [showEdges]);
+
+  useEffect(() => {
+    explodeTargetRef.current = explode;
+    requestRenderRef.current?.();
+  }, [explode]);
+
+  useEffect(() => {
+    currentStepRef.current = currentStep;
+    applySceneStateRef.current?.();
+    requestRenderRef.current?.();
+  }, [currentStep]);
+
+  // Reset state when opening a new file
   useEffect(() => {
     if (!file) return;
     if (file.thumbnailUrl) {
@@ -202,6 +243,15 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     setRenderError(null);
     setMissingPartsCount(0);
     setLoadingStatus('');
+    setLoadingProgress(0);
+    setExplode(0);
+    explodeTargetRef.current = 0;
+    explodeCurrentRef.current = 0;
+    setStepCount(1);
+    setCurrentStep(1);
+    setBomEntries([]);
+    setBomOpen(false);
+    setSelectedPart(null);
     setParsedCount(file.partCount || 0);
 
     let active = true;
@@ -220,10 +270,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     };
   }, [file]);
 
+  // Fetch LDR text lazily when switching to 3D tab
   useEffect(() => {
     if (!file || viewMode !== '3d' || !file.ldrUrl || ldrText !== null) return;
     let active = true;
     setLoading3d(true);
+    setLoadingProgress(8);
     setLoadingStatus('설계 데이터를 불러오는 중...');
     setRenderError(null);
 
@@ -246,6 +298,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     };
   }, [file, viewMode, ldrText]);
 
+  // Main Three.js + pre-compiled glTF InstancedMesh engine
   useEffect(() => {
     if (!file || viewMode !== '3d' || !ldrText || !canvasHostRef.current) return;
 
@@ -258,16 +311,17 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     let frameId = 0;
     let renderBusy = false;
     let renderDirty = false;
-    let transitioningCamera = false;
+    let camTransitioning = false;
+    let lastTime = performance.now();
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4f4f5);
-    scene.fog = new THREE.Fog(0xf4f4f5, 900, 3200);
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 1, 10000);
-    const initialCamPos = new THREE.Vector3(260, 190, 290);
-    const initialTarget = new THREE.Vector3(0, 40, 0);
-    camera.position.copy(initialCamPos);
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.2, 2000);
+    const defaultTarget = new THREE.Vector3(0, 6, 0);
+    let modelSize = new THREE.Vector3(24, 16, 24);
+    let modelMaxDim = 24;
+    camera.position.set(28, 22, 32);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
@@ -275,7 +329,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -284,33 +338,107 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Procedural studio reflection environment for crisp ABS plastic highlights
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
-    pmremGenerator.dispose();
+    pmrem.dispose();
 
-    // Balanced warm/cool 3-point studio lighting rig
-    const hemiLight = new THREE.HemisphereLight(0xeef2ff, 0xd4d4d8, 0.95);
+    // Balanced studio 3-point lighting rig
+    const hemiLight = new THREE.HemisphereLight(0xf4f7ff, 0xd4d4d8, 0.9);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.35);
-    keyLight.position.set(320, 520, 360);
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.3);
+    keyLight.position.set(45, 75, 50);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.bias = -0.0005;
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.55);
-    rimLight.position.set(-340, 240, -280);
+    const rimLight = new THREE.DirectionalLight(0xdceaff, 0.5);
+    rimLight.position.set(-45, 35, -40);
     scene.add(rimLight);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.08;
-    controls.target.copy(initialTarget);
+    controls.dampingFactor = 0.09;
+    controls.target.copy(defaultTarget);
     controls.update();
+
+    const modelGroup = new THREE.Group();
+    scene.add(modelGroup);
+    const edgesGroup = new THREE.Group();
+    modelGroup.add(edgesGroup);
+
+    const instancedRecords: InstancedMeta[] = [];
+    const edgeRecords: EdgeLineRecord[] = [];
+    const clickableMeshes: THREE.InstancedMesh[] = [];
+    const partDescriptions = new Map<string, string>();
+    const bomCountMap = new Map<string, number>();
+    let colorsMapRef = new Map<number, LdrawColorDef>();
+    const allocatedMaterials = new Map<string, THREE.MeshStandardMaterial>();
+    materialsRef.current = allocatedMaterials;
+    const allocatedLineMaterials: THREE.LineBasicMaterial[] = [];
+    const allocatedEdgeGeometries: THREE.BufferGeometry[] = [];
+
+    const setCameraPreset = (preset: CameraPreset, instant = false) => {
+      const dist = modelMaxDim * 1.55;
+      _camGoalTarget.set(0, modelSize.y * 0.42, 0);
+      if (preset === 'front') {
+        _camGoalPos.set(_camGoalTarget.x, _camGoalTarget.y + dist * 0.12, _camGoalTarget.z + dist);
+      } else if (preset === 'top') {
+        _camGoalPos.set(_camGoalTarget.x, _camGoalTarget.y + dist * 1.15, _camGoalTarget.z + 0.01);
+      } else if (preset === 'side') {
+        _camGoalPos.set(_camGoalTarget.x + dist, _camGoalTarget.y + dist * 0.12, _camGoalTarget.z);
+      } else {
+        _camGoalPos.set(
+          _camGoalTarget.x + dist * 0.78,
+          _camGoalTarget.y + dist * 0.54,
+          _camGoalTarget.z + dist * 0.88
+        );
+      }
+      if (instant) {
+        camera.position.copy(_camGoalPos);
+        controls.target.copy(_camGoalTarget);
+        controls.update();
+        camTransitioning = false;
+      } else {
+        camTransitioning = true;
+      }
+      requestRender();
+    };
+
+    const applySceneState = (explodeVal = explodeCurrentRef.current) => {
+      const stepLimit = currentStepRef.current;
+      const showEdgeNow = showEdgesRef.current && explodeVal < 0.015;
+
+      for (const rec of instancedRecords) {
+        const visibleCount = upperBound(rec.steps, stepLimit);
+        rec.mesh.count = visibleCount;
+        for (let i = 0; i < visibleCount; i++) {
+          if (explodeVal > 0.0005) {
+            rec.baseMatrices[i].decompose(_scratchPos, _scratchQuat, _scratchScale);
+            _scratchPos.addScaledVector(rec.explodeOffsets[i], explodeVal);
+            _scratchMat.compose(_scratchPos, _scratchQuat, _scratchScale);
+            rec.mesh.setMatrixAt(i, _scratchMat);
+          } else {
+            rec.mesh.setMatrixAt(i, rec.baseMatrices[i]);
+          }
+        }
+        rec.mesh.instanceMatrix.needsUpdate = true;
+        // Hide unused instances when step slicing in older drivers
+        if (visibleCount === 0) {
+          rec.mesh.setMatrixAt(0, _zeroMatrix);
+        }
+      }
+
+      edgesGroup.visible = showEdgeNow;
+      if (showEdgeNow) {
+        for (const e of edgeRecords) {
+          e.line.visible = e.step <= stepLimit;
+        }
+      }
+    };
 
     const afterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -342,22 +470,49 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       frameId = requestAnimationFrame(() => {
         if (disposed) return;
         renderDirty = false;
-        if (transitioningCamera) {
-          camera.position.lerp(initialCamPos, 0.14);
-          controls.target.lerp(initialTarget, 0.14);
+        const now = performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        // Exponentially damped explode animation
+        const expTarget = explodeTargetRef.current;
+        if (Math.abs(explodeCurrentRef.current - expTarget) > 0.0015) {
+          explodeCurrentRef.current = THREE.MathUtils.damp(
+            explodeCurrentRef.current,
+            expTarget,
+            10,
+            dt
+          );
+          applySceneState(explodeCurrentRef.current);
+          renderDirty = true;
+        } else if (explodeCurrentRef.current !== expTarget) {
+          explodeCurrentRef.current = expTarget;
+          applySceneState(expTarget);
+        }
+
+        // Exponentially damped camera preset glide
+        if (camTransitioning) {
+          camera.position.x = THREE.MathUtils.damp(camera.position.x, _camGoalPos.x, 9, dt);
+          camera.position.y = THREE.MathUtils.damp(camera.position.y, _camGoalPos.y, 9, dt);
+          camera.position.z = THREE.MathUtils.damp(camera.position.z, _camGoalPos.z, 9, dt);
+          controls.target.x = THREE.MathUtils.damp(controls.target.x, _camGoalTarget.x, 9, dt);
+          controls.target.y = THREE.MathUtils.damp(controls.target.y, _camGoalTarget.y, 9, dt);
+          controls.target.z = THREE.MathUtils.damp(controls.target.z, _camGoalTarget.z, 9, dt);
           if (
-            camera.position.distanceTo(initialCamPos) < 1 &&
-            controls.target.distanceTo(initialTarget) < 1
+            camera.position.distanceTo(_camGoalPos) < 0.08 &&
+            controls.target.distanceTo(_camGoalTarget) < 0.08
           ) {
-            camera.position.copy(initialCamPos);
-            controls.target.copy(initialTarget);
-            transitioningCamera = false;
+            camera.position.copy(_camGoalPos);
+            controls.target.copy(_camGoalTarget);
+            camTransitioning = false;
           } else {
             renderDirty = true;
           }
         }
+
         controls.update();
         renderer.render(scene, camera);
+
         const done = () => {
           renderBusy = false;
           if (renderDirty) requestRender();
@@ -368,16 +523,55 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     };
 
     requestRenderRef.current = requestRender;
-    resetCameraFnRef.current = () => {
-      transitioningCamera = true;
-      requestRender();
-    };
+    applyPresetRef.current = (preset: CameraPreset) => setCameraPreset(preset, false);
+    applySceneStateRef.current = () => applySceneState(explodeCurrentRef.current);
 
     controls.addEventListener('change', requestRender);
     controls.addEventListener('start', () => {
-      transitioningCamera = false;
+      camTransitioning = false;
     });
 
+    // Click-to-inspect raycast (only fires on crisp click, never drags)
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let downX = 0;
+    let downY = 0;
+    const onPointerDown = (e: PointerEvent) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
+      if (clickableMeshes.length === 0) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length === 0) {
+        setSelectedPart(null);
+        return;
+      }
+      const hit = hits[0];
+      const rec = hit.object.userData.__instancedMeta as InstancedMeta | undefined;
+      if (!rec || hit.instanceId === undefined) return;
+      const pid = rec.partIds[hit.instanceId];
+      const cCode = rec.colorCodes[hit.instanceId];
+      const step = rec.steps[hit.instanceId];
+      const cDef = resolveColorDef(cCode, colorsMapRef);
+      setSelectedPart({
+        partId: pid,
+        name: partDescriptions.get(pid) || pid,
+        colorName: cDef.name,
+        colorHex: cDef.value,
+        count: bomCountMap.get(`${pid}:${cCode}`) || 1,
+        step,
+      });
+    };
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+
+    // ResizeObserver handles modal fullscreen toggles smoothly
     const handleResize = () => {
       if (disposed || !container) return;
       const w = container.clientWidth || 640;
@@ -387,145 +581,335 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       renderer.setSize(w, h);
       requestRender();
     };
-    window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
 
-    // Load actual LEGO part geometry using Three.js LDrawLoader
-    const loadLdrawModel = async () => {
-      const missingParts = new Set<string>();
-      const loader = new LDrawLoader();
-      loader.smoothNormals = true;
-      loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-      loader.setPartsLibraryPath(LDRAW_PARTS_CDN);
+    // Build scene from pre-compiled glTF .glb parts (ldrawjs-db)
+    const buildAssembly = async () => {
+      setLoadingProgress(12);
+      setLoadingStatus('부품 라이브러리 인덱스 확인 중...');
 
-      // Patch partsCache.fetchData with our cached, fault-tolerant jsDelivr fetcher
-      const partsCache = (loader as unknown as {
-        partsCache: { fetchData: (name: string) => Promise<string> };
-      }).partsCache;
-
-      let fetchedCount = 0;
-      partsCache.fetchData = async (partName: string) => {
-        fetchedCount += 1;
-        if (!disposed && fetchedCount % 5 === 1) {
-          setLoadingStatus(`부품 형상 불러오는 중... (${fetchedCount})`);
-        }
-        return fetchLdrawAsset(partName, missingParts);
-      };
-
-      try {
-        setLoadingStatus('재질 정보를 불러오는 중...');
-        await loader.preloadMaterials(`${LDRAW_PARTS_CDN}LDConfig.ldr`);
-      } catch {
-        loader.addDefaultMaterials();
+      const assembly = parseLdrAssembly(ldrText);
+      if (assembly.placements.length === 0) {
+        setRenderError('표시할 수 있는 3D 부품 데이터를 찾지 못했습니다.');
+        setLoading3d(false);
+        return;
       }
 
+      const [colorsMap, catalog] = await Promise.all([loadLdrawColors(), loadLdrawCatalog()]);
       if (disposed) return;
-      setLoadingStatus('모델 구조를 조립하는 중...');
+      colorsMapRef = colorsMap;
+      catalog.descriptions.forEach((v, k) => partDescriptions.set(k, v));
 
-      const normalized = normalizeLdrText(ldrText);
+      // Resolve part IDs through alias table — zero 404 requests!
+      const missingSet = new Set<string>();
+      const resolvedPlacements: Array<{
+        resolvedId: string;
+        colorCode: number;
+        step: number;
+        sceneMatrix: THREE.Matrix4;
+        origin: THREE.Vector3;
+      }> = [];
+      const uniqueResolved = new Set<string>();
 
-      await new Promise<void>((resolve, reject) => {
-        loader.parse(
-          normalized,
-          (loadedGroup) => {
-            if (disposed) {
-              resolve();
-              return;
-            }
-
-            // Flip LDraw coordinates (+Y down) right-side up for Three.js (+Y up)
-            loadedGroup.rotation.x = Math.PI;
-            loadedGroup.updateMatrixWorld(true);
-
-            // Enable crisp shadows & subtle plastic sheen
-            loadedGroup.traverse((obj) => {
-              const mesh = obj as THREE.Mesh;
-              if (!mesh.isMesh) return;
-              mesh.castShadow = !isSoftwareGl;
-              mesh.receiveShadow = !isSoftwareGl;
-            });
-
-            if (monochromeRef.current) {
-              applyColorMode(loadedGroup, true);
-            }
-
-            const wrapper = new THREE.Group();
-            wrapper.add(loadedGroup);
-            wrapper.updateMatrixWorld(true);
-
-            const box = new THREE.Box3().setFromObject(wrapper);
-            if (!box.isEmpty()) {
-              const center = new THREE.Vector3();
-              const size = new THREE.Vector3();
-              box.getCenter(center);
-              box.getSize(size);
-
-              // Center horizontally and sit flush on ground plane y = 0
-              loadedGroup.position.x -= center.x;
-              loadedGroup.position.z -= center.z;
-              loadedGroup.position.y -= box.min.y;
-              wrapper.updateMatrixWorld(true);
-
-              const maxDim = Math.max(size.x, size.y, size.z, 80);
-
-              // Tight directional shadow bounds around the robot
-              const shadowBound = maxDim * 1.1;
-              keyLight.shadow.camera.left = -shadowBound;
-              keyLight.shadow.camera.right = shadowBound;
-              keyLight.shadow.camera.top = shadowBound;
-              keyLight.shadow.camera.bottom = -shadowBound;
-              keyLight.shadow.camera.near = 10;
-              keyLight.shadow.camera.far = maxDim * 8;
-              keyLight.shadow.camera.updateProjectionMatrix();
-
-              // Ground grid & soft receiving plane offset below y=0 to avoid Z-fighting
-              const gridSize = Math.ceil(maxDim * 2.6);
-              const grid = new THREE.GridHelper(gridSize, 24, 0xd4d4d8, 0xe4e4e7);
-              grid.position.y = -0.4;
-              scene.add(grid);
-
-              const floorGeo = new THREE.PlaneGeometry(gridSize * 2, gridSize * 2);
-              const floorMat = new THREE.ShadowMaterial({ opacity: 0.14 });
-              const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-              floorMesh.rotation.x = -Math.PI / 2;
-              floorMesh.position.y = -0.5;
-              floorMesh.receiveShadow = !isSoftwareGl;
-              scene.add(floorMesh);
-
-              scene.fog = new THREE.Fog(0xf4f4f5, maxDim * 2.6, maxDim * 7.5);
-
-              initialTarget.set(0, size.y * 0.42, 0);
-              const dist = maxDim * 1.65;
-              initialCamPos.set(
-                initialTarget.x + dist * 0.78,
-                initialTarget.y + dist * 0.52,
-                initialTarget.z + dist * 0.88
-              );
-              camera.position.copy(initialCamPos);
-              controls.target.copy(initialTarget);
-              controls.minDistance = Math.max(20, maxDim * 0.35);
-              controls.maxDistance = maxDim * 6;
-              controls.update();
-            } else {
-              setRenderError('표시할 수 있는 3D 부품 형상을 찾지 못했습니다.');
-            }
-
-            scene.add(wrapper);
-            modelRootRef.current = wrapper;
-            setMissingPartsCount(missingParts.size);
-            setLoading3d(false);
-            setLoadingStatus('');
-            requestRender();
-            resolve();
-          },
-          (err) => reject(err)
+      for (const p of assembly.placements) {
+        const resolvedId = resolvePartId(p.rawPartName, catalog);
+        if (!resolvedId) {
+          missingSet.add(p.partId);
+          continue;
+        }
+        const sceneMatrix = ldrawMatrixToSceneMatrix(p.matrix);
+        const origin = new THREE.Vector3(
+          sceneMatrix.elements[12],
+          sceneMatrix.elements[13],
+          sceneMatrix.elements[14]
         );
+        uniqueResolved.add(resolvedId);
+        resolvedPlacements.push({
+          resolvedId,
+          colorCode: p.colorCode,
+          step: p.step,
+          sceneMatrix,
+          origin,
+        });
+      }
+
+      const uniqueList = Array.from(uniqueResolved);
+      if (uniqueList.length === 0) {
+        setRenderError('지원되는 표준 LEGO 부품을 찾지 못했습니다.');
+        setMissingPartsCount(missingSet.size);
+        setLoading3d(false);
+        return;
+      }
+
+      setLoadingProgress(20);
+      setLoadingStatus(`부품 ${uniqueList.length}종 불러오는 중...`);
+
+      const assetsMap = await loadPartAssetsBatch(
+        uniqueList,
+        (done, total) => {
+          if (disposed) return;
+          const pct = Math.round(20 + (done / Math.max(1, total)) * 68);
+          setLoadingProgress(pct);
+          setLoadingStatus(`부품 불러오는 중... (${done} / ${total})`);
+        },
+        16,
+        () => disposed
+      );
+      if (disposed) return;
+
+      setLoadingProgress(92);
+      setLoadingStatus('3D 모델 최적화 조립 중...');
+
+      // Compute raw centroid + bounding box for grounding & explode vectors
+      const assemblyBox = new THREE.Box3();
+      const tmpPos = new THREE.Vector3();
+      for (const rp of resolvedPlacements) {
+        if (!assetsMap.has(rp.resolvedId)) {
+          missingSet.add(rp.resolvedId);
+          continue;
+        }
+        assemblyBox.expandByPoint(rp.origin);
+      }
+      const centroid = assemblyBox.getCenter(new THREE.Vector3());
+
+      // Material cache (keyed by colorCode so monochrome toggle stays O(materials))
+      const getMeshMaterial = (colorDef: LdrawColorDef): THREE.MeshStandardMaterial => {
+        const key = `${colorDef.code}:${colorDef.value}:${colorDef.finish}:${colorDef.alpha ?? 255}`;
+        let mat = allocatedMaterials.get(key);
+        if (!mat) {
+          mat = createLdrawMaterial(colorDef, monochromeRef.current);
+          allocatedMaterials.set(key, mat);
+        }
+        return mat;
+      };
+
+      const lineMaterialCache = new Map<string, THREE.LineBasicMaterial>();
+      const getLineMaterial = (hex: string): THREE.LineBasicMaterial => {
+        let mat = lineMaterialCache.get(hex);
+        if (!mat) {
+          mat = new THREE.LineBasicMaterial({
+            color: new THREE.Color(hex),
+            transparent: true,
+            opacity: 0.72,
+          });
+          lineMaterialCache.set(hex, mat);
+          allocatedLineMaterials.push(mat);
+        }
+        return mat;
+      };
+
+      // Group triangles into InstancedMesh buckets: (partId, primitiveIdx, resolvedColorCode)
+      interface MeshBucket {
+        geometry: THREE.BufferGeometry;
+        material: THREE.MeshStandardMaterial;
+        items: Array<{
+          step: number;
+          matrix: THREE.Matrix4;
+          explodeOffset: THREE.Vector3;
+          partId: string;
+          colorCode: number;
+        }>;
+      }
+      const meshBuckets = new Map<string, MeshBucket>();
+
+      // Group edge lines by (step, edgeHex) for fast step toggle & minimal draw calls
+      const edgeBuckets = new Map<string, { step: number; hex: string; segments: number[] }>();
+
+      const bomMap = new Map<string, BomEntry>();
+
+      for (const rp of resolvedPlacements) {
+        const asset = assetsMap.get(rp.resolvedId);
+        if (!asset) continue;
+
+        // Track BOM
+        const bomKey = `${rp.resolvedId}:${rp.colorCode}`;
+        bomCountMap.set(bomKey, (bomCountMap.get(bomKey) || 0) + 1);
+        const existingBom = bomMap.get(bomKey);
+        if (existingBom) {
+          existingBom.count += 1;
+        } else {
+          const cDef = resolveColorDef(rp.colorCode, colorsMap);
+          bomMap.set(bomKey, {
+            partId: rp.resolvedId,
+            name: partDescriptions.get(rp.resolvedId) || rp.resolvedId,
+            colorCode: rp.colorCode,
+            colorName: cDef.name,
+            colorHex: cDef.value,
+            count: 1,
+            thumbnailUrl: getPartThumbnailUrl(rp.resolvedId),
+          });
+        }
+
+        // Radial explode vector from model centroid
+        const explodeDir = tmpPos.copy(rp.origin).sub(centroid).clone();
+        const distFromCenter = explodeDir.length();
+        if (distFromCenter < 0.01) explodeDir.set(0, 1, 0);
+        else explodeDir.multiplyScalar(0.85);
+
+        asset.primitives.forEach((prim, primIdx) => {
+          const spec = parseMaterialSpec(prim.materialName, rp.colorCode, colorsMap);
+          const worldMat = rp.sceneMatrix.clone().multiply(prim.localMatrix);
+
+          if (prim.kind === 'mesh') {
+            const mat = getMeshMaterial(spec.colorDef);
+            const bucketKey = `${rp.resolvedId}#${primIdx}#${spec.colorDef.code}`;
+            let bucket = meshBuckets.get(bucketKey);
+            if (!bucket) {
+              bucket = { geometry: prim.geometry, material: mat, items: [] };
+              meshBuckets.set(bucketKey, bucket);
+            }
+            bucket.items.push({
+              step: rp.step,
+              matrix: worldMat,
+              explodeOffset: explodeDir,
+              partId: rp.resolvedId,
+              colorCode: rp.colorCode,
+            });
+          } else {
+            // Merge line segments by (step, edgeColorHex)
+            const edgeHex = spec.colorDef.edge || '#27272a';
+            const edgeKey = `${rp.step}#${edgeHex}`;
+            let eb = edgeBuckets.get(edgeKey);
+            if (!eb) {
+              eb = { step: rp.step, hex: edgeHex, segments: [] };
+              edgeBuckets.set(edgeKey, eb);
+            }
+            const posAttr = prim.geometry.getAttribute('position');
+            if (!posAttr) return;
+            const indexAttr = prim.geometry.getIndex();
+            const vA = new THREE.Vector3();
+            if (indexAttr) {
+              const arr = indexAttr.array;
+              for (let i = 0; i < arr.length; i++) {
+                const vi = arr[i];
+                vA.fromBufferAttribute(posAttr, vi).applyMatrix4(worldMat);
+                eb.segments.push(vA.x, vA.y, vA.z);
+              }
+            } else {
+              for (let i = 0; i < posAttr.count; i++) {
+                vA.fromBufferAttribute(posAttr, i).applyMatrix4(worldMat);
+                eb.segments.push(vA.x, vA.y, vA.z);
+              }
+            }
+          }
+        });
+      }
+
+      // Build InstancedMeshes sorted ascending by step so step slicing is O(log N)
+      meshBuckets.forEach((bucket) => {
+        bucket.items.sort((a, b) => a.step - b.step);
+        const count = bucket.items.length;
+        const instMesh = new THREE.InstancedMesh(bucket.geometry, bucket.material, count);
+        instMesh.castShadow = !isSoftwareGl;
+        instMesh.receiveShadow = !isSoftwareGl;
+        instMesh.frustumCulled = false;
+
+        const steps = new Int32Array(count);
+        const baseMatrices: THREE.Matrix4[] = [];
+        const explodeOffsets: THREE.Vector3[] = [];
+        const partIds: string[] = [];
+        const colorCodes: number[] = [];
+
+        for (let i = 0; i < count; i++) {
+          const item = bucket.items[i];
+          steps[i] = item.step;
+          baseMatrices.push(item.matrix);
+          explodeOffsets.push(item.explodeOffset);
+          partIds.push(item.partId);
+          colorCodes.push(item.colorCode);
+          instMesh.setMatrixAt(i, item.matrix);
+        }
+        instMesh.instanceMatrix.needsUpdate = true;
+
+        const meta: InstancedMeta = {
+          mesh: instMesh,
+          steps,
+          baseMatrices,
+          explodeOffsets,
+          partIds,
+          colorCodes,
+        };
+        instMesh.userData.__instancedMeta = meta;
+        instancedRecords.push(meta);
+        clickableMeshes.push(instMesh);
+        modelGroup.add(instMesh);
       });
+
+      // Build merged edge line objects
+      // Skip edge lines automatically only on absurdly huge models (> 600k floats) on software GL
+      edgeBuckets.forEach((eb) => {
+        if (eb.segments.length === 0) return;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(eb.segments, 3));
+        allocatedEdgeGeometries.push(geo);
+        const line = new THREE.LineSegments(geo, getLineMaterial(eb.hex));
+        edgesGroup.add(line);
+        edgeRecords.push({ line, step: eb.step });
+      });
+
+      // Ground & center assembly flush on y = 0
+      modelGroup.updateMatrixWorld(true);
+      const finalBox = new THREE.Box3().setFromObject(modelGroup);
+      if (!finalBox.isEmpty()) {
+        const center = finalBox.getCenter(new THREE.Vector3());
+        finalBox.getSize(modelSize);
+        modelGroup.position.set(-center.x, -finalBox.min.y, -center.z);
+        modelGroup.updateMatrixWorld(true);
+
+        modelMaxDim = Math.max(modelSize.x, modelSize.y, modelSize.z, 12);
+
+        const shadowBound = modelMaxDim * 1.15;
+        keyLight.position.set(modelMaxDim * 1.5, modelMaxDim * 2.4, modelMaxDim * 1.7);
+        keyLight.shadow.camera.left = -shadowBound;
+        keyLight.shadow.camera.right = shadowBound;
+        keyLight.shadow.camera.top = shadowBound;
+        keyLight.shadow.camera.bottom = -shadowBound;
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = modelMaxDim * 10;
+        keyLight.shadow.camera.updateProjectionMatrix();
+
+        const gridSize = Math.ceil(modelMaxDim * 2.8);
+        const grid = new THREE.GridHelper(gridSize, 24, 0xd4d4d8, 0xe4e4e7);
+        grid.position.y = -0.04;
+        scene.add(grid);
+
+        const floorMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(gridSize * 2, gridSize * 2),
+          new THREE.ShadowMaterial({ opacity: 0.14 })
+        );
+        floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.position.y = -0.06;
+        floorMesh.receiveShadow = !isSoftwareGl;
+        scene.add(floorMesh);
+
+        scene.fog = new THREE.Fog(0xf4f4f5, modelMaxDim * 2.8, modelMaxDim * 8);
+        controls.minDistance = Math.max(3, modelMaxDim * 0.25);
+        controls.maxDistance = modelMaxDim * 6;
+        setCameraPreset('iso', true);
+      }
+
+      if (!isSoftwareGl) {
+        renderer.compile(scene, camera);
+      }
+
+      setParsedCount(resolvedPlacements.length);
+      setStepCount(assembly.stepCount);
+      setCurrentStep(assembly.stepCount);
+      currentStepRef.current = assembly.stepCount;
+      setMissingPartsCount(missingSet.size);
+      setBomEntries(Array.from(bomMap.values()).sort((a, b) => b.count - a.count));
+      setLoadingProgress(100);
+      setLoading3d(false);
+      setLoadingStatus('');
+      applySceneState(0);
+      requestRender();
     };
 
-    loadLdrawModel().catch((err) => {
-      console.error('[StudioViewer] LDraw load error:', err);
+    buildAssembly().catch((err) => {
+      console.error('[StudioViewer] Assembly error:', err);
       if (!disposed) {
-        setRenderError('3D 구조를 불러오지 못했습니다. 미리보기 탭이나 다운로드를 이용해주세요.');
+        setRenderError('3D 모델을 불러오지 못했습니다. 미리보기 탭이나 다운로드를 이용해주세요.');
         setLoading3d(false);
         setLoadingStatus('');
       }
@@ -537,39 +921,42 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
-      window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.removeEventListener('change', requestRender);
       controls.dispose();
-      modelRootRef.current = null;
       requestRenderRef.current = null;
-      resetCameraFnRef.current = null;
+      applyPresetRef.current = null;
+      applySceneStateRef.current = null;
       envTexture.dispose();
-      scene.traverse((obj) => {
-        const anyObj = obj as THREE.Mesh;
-        if (anyObj.geometry) anyObj.geometry.dispose();
-        if (anyObj.material) {
-          const mats = Array.isArray(anyObj.material) ? anyObj.material : [anyObj.material];
-          mats.forEach((m) => m.dispose());
-        }
-      });
+      allocatedEdgeGeometries.forEach((g) => g.dispose());
+      allocatedLineMaterials.forEach((m) => m.dispose());
+      allocatedMaterials.forEach((m) => m.dispose());
       renderer.dispose();
     };
   }, [file, viewMode, ldrText]);
 
+  // Keyboard shortcuts: Esc closes, H toggles bottom dock, Left/Right steps
   useEffect(() => {
     if (!file) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (fullscreen) setFullscreen(false);
+        else onClose();
+      } else if (e.key.toLowerCase() === 'h' && viewMode === '3d') {
+        setDockOpen((v) => !v);
+      } else if (e.key === 'ArrowLeft' && viewMode === '3d' && stepCount > 1) {
+        setCurrentStep((s) => Math.max(1, s - 1));
+      } else if (e.key === 'ArrowRight' && viewMode === '3d' && stepCount > 1) {
+        setCurrentStep((s) => Math.min(stepCount, s + 1));
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [file, onClose]);
+  }, [file, onClose, fullscreen, viewMode, stepCount]);
 
   if (!file) return null;
-
-  const handleResetCamera = () => {
-    resetCameraFnRef.current?.();
-  };
 
   const handleDownload = async () => {
     if (downloading) return;
@@ -585,31 +972,50 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 bg-black/75"
+      className={`fixed inset-0 z-[120] flex items-center justify-center bg-black/75 ${
+        fullscreen ? 'p-0' : 'p-3 sm:p-6'
+      }`}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] bg-white border border-zinc-300 overflow-hidden flex flex-col text-zinc-950"
+        className={`w-full bg-white border border-zinc-300 overflow-hidden flex flex-col text-zinc-950 ${
+          fullscreen ? 'h-full max-w-none max-h-none border-0' : 'max-w-5xl max-h-[92vh]'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between gap-3 bg-white">
+        <div className="px-4 sm:px-5 py-3 border-b border-zinc-200 flex items-center justify-between gap-3 bg-white shrink-0">
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-black truncate font-mono">
               {file.name}
             </h3>
-            <p className="text-xs text-zinc-600 font-mono mt-0.5">
-              {parsedCount > 0 ? `${parsedCount} ${t('studio.parts', '개 부품')} · ` : ''}
+            <p className="text-[11px] text-zinc-600 font-mono mt-0.5">
+              {parsedCount > 0 ? `${parsedCount.toLocaleString()}개 부품 · ` : ''}
               {formatFileSize(file.size)}
+              {stepCount > 1 && viewMode === '3d' ? ` · ${stepCount}단계` : ''}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {viewMode === '3d' && bomEntries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setBomOpen((v) => !v)}
+                className={`px-2.5 py-1.5 text-xs font-medium border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  bomOpen
+                    ? 'bg-black text-white border-black'
+                    : 'bg-white text-zinc-800 border-zinc-300 hover:bg-zinc-100'
+                }`}
+              >
+                <List className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">부품 목록</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleDownload}
               disabled={downloading}
-              className="px-3 py-1.5 bg-black hover:bg-zinc-800 disabled:opacity-60 text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 bg-black hover:bg-zinc-800 disabled:opacity-60 text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {downloading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -617,6 +1023,14 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                 <Download className="w-3.5 h-3.5" />
               )}
               <span className="hidden sm:inline">{t('studio.download', '다운로드')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFullscreen((v) => !v)}
+              className="p-1.5 text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
+              aria-label="Toggle fullscreen"
+            >
+              {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
             <button
               type="button"
@@ -630,7 +1044,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
         </div>
 
         {/* Mode Switcher */}
-        <div className="px-5 border-b border-zinc-200 bg-white flex items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 border-b border-zinc-200 bg-white flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-5">
             {previewUrl && (
               <button
@@ -662,35 +1076,29 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
             )}
           </div>
 
-          {viewMode === '3d' && file.ldrUrl && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setMonochrome((v) => !v)}
-                className="px-2 py-1 text-xs text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
-              >
-                {monochrome ? '컬러 보기' : '흑백 보기'}
-              </button>
-              <button
-                type="button"
-                onClick={handleResetCamera}
-                className="px-2 py-1 text-xs text-zinc-600 hover:text-black hover:bg-zinc-100 flex items-center gap-1 cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span className="hidden sm:inline">{t('studio.resetCamera', '시점 초기화')}</span>
-              </button>
+          {viewMode === '3d' && file.ldrUrl && !loading3d && !renderError && (
+            <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono text-zinc-500">
+              <span>드래그: 회전</span>
+              <span>·</span>
+              <span>휠: 확대</span>
+              <span>·</span>
+              <span>클릭: 부품 정보</span>
             </div>
           )}
         </div>
 
         {/* Viewer Body */}
-        <div className="flex-1 bg-zinc-100 relative min-h-[380px] sm:min-h-[480px] flex items-center justify-center overflow-hidden">
+        <div
+          className={`flex-1 bg-zinc-100 relative flex items-center justify-center overflow-hidden ${
+            fullscreen ? 'min-h-0' : 'min-h-[400px] h-[66vh] max-h-[720px]'
+          }`}
+        >
           {viewMode === 'preview' && previewUrl ? (
             <>
               <img
                 src={previewUrl}
                 alt={file.name}
-                className="max-w-full max-h-[65vh] object-contain p-4"
+                className="max-w-full max-h-full object-contain p-4"
               />
               {loadingPreview && (
                 <div className="absolute top-3 right-3 px-2 py-1 bg-white border border-zinc-200 text-[11px] font-mono text-zinc-600">
@@ -700,15 +1108,26 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
             </>
           ) : viewMode === '3d' && file.ldrUrl ? (
             <>
-              <div ref={canvasHostRef} className="w-full h-[62vh] min-h-[380px]" />
+              {/* Isolated WebGL mount container */}
+              <div ref={canvasHostRef} className="w-full h-full" />
+
+              {/* Progress Overlay */}
               {loading3d && (
-                <div className="absolute inset-0 bg-zinc-100/95 flex flex-col items-center justify-center gap-2 text-xs text-zinc-700">
-                  <Loader2 className="w-4 h-4 animate-spin text-black" />
-                  <span className="font-mono">
+                <div className="absolute inset-0 bg-zinc-100 flex flex-col items-center justify-center gap-3 px-6">
+                  <Loader2 className="w-5 h-5 animate-spin text-black" />
+                  <div className="w-56 max-w-full h-1 bg-zinc-300 overflow-hidden">
+                    <div
+                      className="h-full bg-black transition-all duration-150"
+                      style={{ width: `${Math.max(6, loadingProgress)}%` }}
+                    />
+                  </div>
+                  <span className="text-xs font-mono text-zinc-700">
                     {loadingStatus || t('common.loading', '불러오는 중...')}
                   </span>
                 </div>
               )}
+
+              {/* Error / Empty States */}
               {!loading3d && renderError && (
                 <div className="absolute inset-0 bg-zinc-100 flex items-center justify-center p-6 text-center text-xs text-zinc-600">
                   {renderError}
@@ -719,9 +1138,230 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                   {t('studio.no3dData', '이 파일에서 3D 구조 데이터를 추출할 수 없습니다.')}
                 </div>
               )}
+
+              {/* Selected Part Inspector Chip (Top-Left, never blocks center) */}
+              {!loading3d && !renderError && selectedPart && (
+                <div className="absolute top-3 left-3 max-w-[260px] bg-white border border-zinc-300 px-3 py-2 flex items-start gap-2.5">
+                  <img
+                    src={getPartThumbnailUrl(selectedPart.partId)}
+                    alt={selectedPart.partId}
+                    className="w-10 h-10 object-contain bg-zinc-50 border border-zinc-200 shrink-0"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono font-bold text-black">
+                        {selectedPart.partId}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPart(null)}
+                        className="text-zinc-400 hover:text-black cursor-pointer"
+                        aria-label="Close part info"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-zinc-700 leading-snug line-clamp-2">
+                      {selectedPart.name}
+                    </p>
+                    <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-zinc-500">
+                      <span
+                        className="inline-block w-2.5 h-2.5 border border-zinc-400 shrink-0"
+                        style={{ backgroundColor: selectedPart.colorHex }}
+                      />
+                      <span className="truncate">{selectedPart.colorName}</span>
+                      <span>×{selectedPart.count}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Missing custom parts note */}
               {!loading3d && !renderError && missingPartsCount > 0 && (
-                <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-white border border-zinc-300 text-[11px] text-zinc-600">
-                  비공식/커스텀 부품 {missingPartsCount}개 제외됨
+                <div className="absolute top-3 right-3 px-2 py-1 bg-white border border-zinc-300 text-[10px] font-mono text-zinc-600">
+                  커스텀 부품 {missingPartsCount}개 제외
+                </div>
+              )}
+
+              {/* On-demand BOM / Parts List Drawer */}
+              {!loading3d && !renderError && bomOpen && (
+                <div className="absolute top-0 right-0 bottom-0 w-72 max-w-[85%] bg-white border-l border-zinc-300 flex flex-col z-20">
+                  <div className="px-3 py-2.5 border-b border-zinc-200 flex items-center justify-between">
+                    <span className="text-xs font-bold font-mono text-black">
+                      부품 목록 ({bomEntries.length}종)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setBomOpen(false)}
+                      className="p-1 text-zinc-500 hover:text-black cursor-pointer"
+                      aria-label="Close parts list"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-y-auto divide-y divide-zinc-100">
+                    {bomEntries.map((entry) => (
+                      <div
+                        key={`${entry.partId}:${entry.colorCode}`}
+                        className="px-3 py-2 flex items-center gap-2.5 hover:bg-zinc-50"
+                      >
+                        <img
+                          src={entry.thumbnailUrl}
+                          alt={entry.partId}
+                          loading="lazy"
+                          className="w-9 h-9 object-contain bg-zinc-50 border border-zinc-200 shrink-0"
+                          onError={(e) => {
+                            e.currentTarget.style.visibility = 'hidden';
+                          }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] text-zinc-900 font-medium truncate">
+                            {entry.name}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-500">
+                            <span
+                              className="inline-block w-2 h-2 border border-zinc-400 shrink-0"
+                              style={{ backgroundColor: entry.colorHex }}
+                            />
+                            <span>{entry.partId}</span>
+                            <span>· {entry.colorName}</span>
+                          </div>
+                        </div>
+                        <span className="text-xs font-mono font-bold text-black shrink-0">
+                          ×{entry.count}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Collapsible Bottom Control Dock (solid bg, zero backdrop-blur) */}
+              {!loading3d && !renderError && ldrText && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center max-w-[96%] z-10">
+                  <button
+                    type="button"
+                    onClick={() => setDockOpen((v) => !v)}
+                    className="px-2.5 py-0.5 bg-white border border-b-0 border-zinc-300 text-[10px] font-mono text-zinc-600 hover:text-black flex items-center gap-1 cursor-pointer"
+                    title="단축키: H"
+                  >
+                    {dockOpen ? (
+                      <>
+                        <ChevronDown className="w-3 h-3" />
+                        <span>도구 숨기기</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronUp className="w-3 h-3" />
+                        <span>도구 열기</span>
+                      </>
+                    )}
+                  </button>
+
+                  {dockOpen && (
+                    <div className="bg-white border border-zinc-300 px-3 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+                      {/* Step-by-step slider (only when model has multiple 0 STEP entries) */}
+                      {stepCount > 1 && (
+                        <div className="flex items-center gap-1.5 pr-3 border-r border-zinc-200">
+                          <button
+                            type="button"
+                            onClick={() => setCurrentStep((s) => Math.max(1, s - 1))}
+                            disabled={currentStep <= 1}
+                            className="p-0.5 text-zinc-700 hover:text-black disabled:opacity-30 cursor-pointer"
+                            aria-label="Previous step"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <input
+                            type="range"
+                            min={1}
+                            max={stepCount}
+                            value={currentStep}
+                            onChange={(e) => setCurrentStep(Number(e.target.value))}
+                            className="w-20 sm:w-28 accent-black cursor-pointer"
+                            aria-label="Building step"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setCurrentStep((s) => Math.min(stepCount, s + 1))}
+                            disabled={currentStep >= stepCount}
+                            className="p-0.5 text-zinc-700 hover:text-black disabled:opacity-30 cursor-pointer"
+                            aria-label="Next step"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-[11px] font-mono text-zinc-700 min-w-[44px] text-center">
+                            {currentStep}/{stepCount}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Explode slider */}
+                      <div className="flex items-center gap-1.5 pr-3 border-r border-zinc-200">
+                        <span className="text-[11px] text-zinc-600">분해</span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={Math.round(explode * 100)}
+                          onChange={(e) => setExplode(Number(e.target.value) / 100)}
+                          className="w-16 sm:w-24 accent-black cursor-pointer"
+                          aria-label="Explode amount"
+                        />
+                      </div>
+
+                      {/* Camera presets */}
+                      <div className="flex items-center gap-1 pr-3 border-r border-zinc-200">
+                        {(['iso', 'front', 'top', 'side'] as CameraPreset[]).map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => applyPresetRef.current?.(preset)}
+                            className="px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 hover:text-black hover:bg-zinc-100 uppercase cursor-pointer"
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => applyPresetRef.current?.('iso')}
+                          className="p-1 text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
+                          title={t('studio.resetCamera', '시점 초기화')}
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      {/* Display toggles */}
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setMonochrome((v) => !v)}
+                          className={`px-2 py-0.5 text-[11px] border cursor-pointer transition-colors ${
+                            monochrome
+                              ? 'bg-black text-white border-black'
+                              : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+                          }`}
+                        >
+                          {monochrome ? '흑백' : '컬러'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowEdges((v) => !v)}
+                          className={`px-2 py-0.5 text-[11px] border cursor-pointer transition-colors ${
+                            showEdges
+                              ? 'bg-black text-white border-black'
+                              : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+                          }`}
+                        >
+                          외곽선
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </>

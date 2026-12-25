@@ -16,6 +16,7 @@ import { ConfirmModal } from './modals/ConfirmModal';
 import { useLanguage } from '../context/ThemeContext';
 import { getLocalizedProject } from '../utils/translationHelper';
 import { PROJECTS_DATA } from '../data/portfolioData';
+import { resolveAssetUrl } from '../utils/assetHelper';
 
 interface ProjectsSectionProps {
   projects: ProjectItem[];
@@ -266,7 +267,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 border-b border-zinc-200">
                     {project.image ? (
                       <img
-                        src={project.image}
+                        src={resolveAssetUrl(project.image)}
                         alt={project.title}
                         className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                         referrerPolicy="no-referrer"

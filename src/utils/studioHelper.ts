@@ -123,8 +123,9 @@ export async function inspectStudioFile(file: File): Promise<StudioInspectResult
       thumbnailBase64 = arrayBufferToBase64(thumbBuf);
     }
 
-    // Find LDraw geometry file (model2.ldr preferred in Studio 2.0, fallback to model.ldr or any .ldr/.mpd)
+    // Find LDraw geometry file (modelv2.ldr/model2.ldr preferred in Studio 2.0, fallback to model.ldr or any .ldr/.mpd)
     const ldrKey =
+      entries.find((k) => k.toLowerCase() === 'modelv2.ldr') ||
       entries.find((k) => k.toLowerCase() === 'model2.ldr') ||
       entries.find((k) => k.toLowerCase() === 'model.ldr') ||
       entries.find((k) => k.toLowerCase().endsWith('.ldr') || k.toLowerCase().endsWith('.mpd'));

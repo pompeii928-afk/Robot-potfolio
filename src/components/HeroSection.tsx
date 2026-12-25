@@ -3,6 +3,7 @@ import { Edit3, ChevronRight } from 'lucide-react';
 import { AboutConfig } from '../types';
 import { useLanguage } from '../context/ThemeContext';
 import { getLocalizedAbout } from '../utils/translationHelper';
+import { BUNDLED_ASSETS, resolveAssetUrl } from '../utils/assetHelper';
 
 interface HeroSectionProps {
   aboutData: AboutConfig;
@@ -108,7 +109,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 title={t('hero.zoomHint', '클릭하여 이미지 확대/축소')}
               >
                 <img
-                  src={aboutData.heroImage || '/src/assets/images/hero_robot_arm_1786764552106.jpg'}
+                  src={resolveAssetUrl(aboutData.heroImage, BUNDLED_ASSETS.heroRobotArm)}
                   alt={aboutData.title || 'K.F.C. Code Chaser'}
                   className={`w-full h-full object-cover object-center transition-transform duration-300 ease-out ${
                     imageZoomed ? 'scale-105' : 'group-hover:scale-[1.02]'

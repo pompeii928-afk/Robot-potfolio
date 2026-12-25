@@ -16,6 +16,8 @@ import {
   getLocalizedAward,
   getLocalizedYouTubeVideo,
 } from '../utils/translationHelper';
+import { resolveAssetUrl } from '../utils/assetHelper';
+import { FALLBACK_VIDEO_THUMBNAIL, getYouTubeThumbnail } from '../utils/youtubeHelper';
 
 interface SceneStageShowcaseProps {
   sceneIndex: number;
@@ -63,7 +65,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
       categoryId: 'about',
       title: t('nav.about', '소개'),
       summary: localizedAbout.bio || t('stage.aboutSummary', 'WRO 로봇 공학 아카이브 및 미래 비전'),
-      image: aboutData.heroImage || '/kfc_codechaser_logo.png',
+      image: resolveAssetUrl(aboutData.heroImage, FALLBACK_VIDEO_THUMBNAIL),
     },
     {
       index: 2,
@@ -71,7 +73,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
       categoryId: 'experience',
       title: t('nav.experience', '프로젝트'),
       summary: firstProject?.summary || t('stage.projectsSummary', '자율주행 로봇 하드웨어 및 제어 프로젝트'),
-      image: projects[0]?.image || '/kfc_codechaser_logo.png',
+      image: resolveAssetUrl(projects[0]?.image, FALLBACK_VIDEO_THUMBNAIL),
     },
     {
       index: 3,
@@ -87,7 +89,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
       categoryId: 'awards',
       title: t('nav.awards', '수상 내역'),
       summary: firstAward?.title || t('stage.awardsSummary', '로봇 경진대회 공식 수상 실적'),
-      image: projects[1]?.image || aboutData.heroImage || '/kfc_codechaser_logo.png',
+      image: resolveAssetUrl(projects[1]?.image || aboutData.heroImage, FALLBACK_VIDEO_THUMBNAIL),
     },
     {
       index: 5,
@@ -95,7 +97,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
       categoryId: 'youtube',
       title: t('nav.youtube', '유튜브'),
       summary: firstVideo?.title || t('stage.youtubeSummary', '경기장 실전 주행 및 테스트 영상'),
-      image: youtubeVideos[0]?.thumbnail || '/kfc_codechaser_logo.png',
+      image: youtubeVideos[0] ? getYouTubeThumbnail(youtubeVideos[0]) : FALLBACK_VIDEO_THUMBNAIL,
     },
     {
       index: 6,
@@ -227,6 +229,11 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
               <img
                 src={stage.image}
                 alt={stage.title}
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  target.onerror = null;
+                  target.src = FALLBACK_VIDEO_THUMBNAIL;
+                }}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
 

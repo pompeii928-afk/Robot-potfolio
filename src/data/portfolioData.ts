@@ -1,4 +1,5 @@
 import { AboutConfig, AwardItem, JourneyItem, ProjectItem, SkillItem, YouTubeVideoItem, CompetitionReviewItem, ExternalSiteItem } from '../types';
+import { BUNDLED_ASSETS } from '../utils/assetHelper';
 
 export const DEFAULT_ABOUT_CONFIG: AboutConfig = {
   title: 'MY ROBOT',
@@ -7,7 +8,7 @@ export const DEFAULT_ABOUT_CONFIG: AboutConfig = {
   bio: '여러 로봇 대회에 참가하며 로봇과 코딩에 대한 지식과 경험을 쌓고 있다. 또한 로봇의 구조를 연구하며 작동 원리를 이해하고, 이를 실제 제작과 코딩에 적용해 보고 있다.',
   subBio: '로봇 공학에 열정을 품고 새로운 기술을 탐구하는 배지훈입니다. 하드웨어 제어부터 자율 주행 소프트웨어까지 다양한 프로젝트를 수행하며 미래를 설계하고 있습니다.',
   goal: '로봇을 직접 창작할 수 있도록 많은 경험을 쌓는 것',
-  heroImage: '/src/assets/images/hero_robot_arm_1786764552106.jpg',
+  heroImage: BUNDLED_ASSETS.heroRobotArm,
   currentFocus: 'WRO 2026',
   coreDomain: 'Robotics & AI',
   teamRole: 'Lead & Dev',
@@ -229,7 +230,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     title: 'WRO 2025 Robot',
     summary: 'WRO 2025 KOREA에서 사용한 로봇의 조립도 및 기구 설계 구조 분석.',
     detailedDescription: 'WRO 2025 KOREA 본선에 출전한 고속 정밀 자율주행 로봇입니다. 저중심 섀시 설계와 4채널 광학 센서 어레이, 랙-앤-피니언 방식의 고속 그리퍼를 결합하여 미션 완수율 98%를 달성했습니다.',
-    image: '/src/assets/images/robot_blueprint_1786764563396.jpg',
+    image: BUNDLED_ASSETS.robotBlueprint,
     tags: ['Studio 2.0', 'Hardware CAD', 'PID Control', 'Dual Gyro'],
     status: 'COMPLETED',
     specs: {
@@ -332,7 +333,7 @@ def dispatch_payload(color_id):
     title: 'Autonomous Delivery Bot',
     summary: '라이다(LiDAR)와 뎁스 카메라를 활용한 실내 자율 주행 로봇 개발. SLAM 매핑 및 Nav2 스택을 이용한 동적 장애물 회피.',
     detailedDescription: '실내 복합 환경에서 고정밀 Cartographer SLAM과 ROS 2 Nav2 스택을 활용하여 자율 주행 및 동적 장애물 회피를 구현한 프로젝트입니다. 2D 라이다와 광학 엔코더, 6축 IMU 센서를 융합하여 실시간 위치 추정 오차를 2.5cm 이내로 억제했습니다.',
-    image: '/src/assets/images/delivery_bot_1786764573579.jpg',
+    image: BUNDLED_ASSETS.deliveryBot,
     tags: ['ROS 2', 'LiDAR', 'Nav2', 'Cartographer', 'SLAM'],
     status: 'COMPLETED',
     specs: {
@@ -418,7 +419,7 @@ def generate_launch_description():
     title: '6-DoF Manipulator Control',
     summary: '산업용 6축 로봇 암의 역운동학(Inverse Kinematics) 솔버 구현 및 MoveIt 프레임워크를 활용한 충돌 회피 궤적 생성 프로젝트.',
     detailedDescription: '6개 자유도를 가진 로봇 매니퓰레이터의 기구학(Forward/Inverse Kinematics) 모델을 직접 수식화하고 C++로 최적화된 솔버를 작성했습니다. MoveIt 및 OMPL 라이브러리를 결합하여 3차원 장애물 공간에서 부드러운 충돌 없는 픽앤플레이스를 수행합니다.',
-    image: '/src/assets/images/six_dof_arm_1786764586533.jpg',
+    image: BUNDLED_ASSETS.sixDofArm,
     tags: ['C++', 'MoveIt', 'Inverse Kinematics', 'Trajectory Planning', 'Robotics'],
     status: 'COMPLETED',
     specs: {
@@ -497,7 +498,7 @@ export const DEFAULT_YOUTUBE_VIDEOS: YouTubeVideoItem[] = [
     descriptionKo: '대회 때 로봇이 어떻게 움직였고 어떤 결과를 냈는지에 대한 실전 경기 주행 영상입니다.',
     youtubeUrl: 'https://www.youtube.com/watch?v=y4K_5A4wNrw',
     videoId: 'y4K_5A4wNrw',
-    thumbnail: 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg',
+    thumbnail: '/kfc_codechaser_logo.png',
     duration: '02:09',
     tags: ['WRO 2026', 'Autonomous', 'Match Run', 'Robotics'],
     tagsKo: ['WRO 2026', '자율주행', '실전경기', '로보틱스'],
@@ -514,7 +515,7 @@ export const DEFAULT_YOUTUBE_VIDEOS: YouTubeVideoItem[] = [
     descriptionKo: '직각 턴과 교차로에서 오버슈트 없이 고속 궤적을 유지하는 PID 튜닝 및 자율주행 알고리즘 분석입니다.',
     youtubeUrl: 'https://www.youtube.com/watch?v=y4K_5A4wNrw',
     videoId: 'y4K_5A4wNrw',
-    thumbnail: 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg',
+    thumbnail: '/kfc_codechaser_logo.png',
     duration: '03:45',
     tags: ['PID Control', 'Color Sensor', 'Algorithm'],
     tagsKo: ['PID 제어', '컬러 센서', '알고리즘'],

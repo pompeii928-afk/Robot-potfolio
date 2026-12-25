@@ -203,7 +203,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             onError={(e) => {
               const target = e.currentTarget;
               target.onerror = null;
-              target.src = 'https://img.youtube.com/vi/y4K_5A4wNrw/hqdefault.jpg';
+              target.src = '/kfc_codechaser_logo.png';
             }}
           />
           <button

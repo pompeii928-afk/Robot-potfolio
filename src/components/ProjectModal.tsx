@@ -19,6 +19,7 @@ import { ProjectItem, ProjectStudioFile } from '../types';
 import { useLanguage } from '../context/ThemeContext';
 import { getLocalizedProject } from '../utils/translationHelper';
 import { PROJECTS_DATA } from '../data/portfolioData';
+import { resolveAssetUrl } from '../utils/assetHelper';
 import {
   downloadCodeFile,
   formatFileSize,
@@ -547,7 +548,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 {project.image && (
                   <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-zinc-200 bg-zinc-100">
                     <img
-                      src={project.image}
+                      src={resolveAssetUrl(project.image)}
                       alt={project.title}
                       className="w-full h-full object-cover object-center"
                       referrerPolicy="no-referrer"

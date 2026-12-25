@@ -391,7 +391,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({ onBackToPublic }
             <div>
               <h2 className="text-sm font-sans font-bold text-white tracking-tight flex items-center gap-2">
                 <span>K.F.C. Code Chaser</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-500/40">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-500/40">
                   ADMIN OS
                 </span>
               </h2>

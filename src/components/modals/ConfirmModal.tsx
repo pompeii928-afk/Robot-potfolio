@@ -40,7 +40,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         </div>
         <button
           onClick={onCancel}
-          className="p-1 rounded-md text-[#787774] hover:text-[#37352f] hover:bg-[#efefed] transition-colors cursor-pointer"
+          className="p-1 rounded-md text-zinc-700 hover:text-[#37352f] hover:bg-[#efefed] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -54,7 +54,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
         {itemName && (
           <div className="p-3 rounded-lg border border-[#e3e2de] bg-[#f7f6f3] text-xs font-mono">
-            <span className="text-[#787774] mr-1.5 font-normal">대상 항목:</span>
+            <span className="text-zinc-700 mr-1.5 font-normal">대상 항목:</span>
             <strong className="text-[#37352f] font-semibold">{itemName}</strong>
           </div>
         )}

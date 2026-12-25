@@ -115,14 +115,14 @@ export const AdminDownloadModal: React.FC<AdminDownloadModalProps> = ({
               <h3 className="text-base font-bold text-[#37352f] leading-tight">
                 보안 파일 다운로드
               </h3>
-              <p className="text-xs text-[#787774]">
+              <p className="text-xs text-zinc-700">
                 관리자 비밀번호 인증 필요
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#787774] hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors"
+            className="p-1 rounded-lg text-zinc-700 hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -136,7 +136,7 @@ export const AdminDownloadModal: React.FC<AdminDownloadModalProps> = ({
               <FileCode className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="text-[11px] font-mono text-[#787774] block uppercase tracking-wider">
+              <span className="text-[11px] font-mono text-zinc-700 block uppercase tracking-wider">
                 Target File
               </span>
               <p className="text-xs sm:text-sm font-mono font-bold text-[#37352f] truncate">
@@ -145,7 +145,7 @@ export const AdminDownloadModal: React.FC<AdminDownloadModalProps> = ({
             </div>
           </div>
 
-          <p className="text-xs text-[#787774] leading-relaxed">
+          <p className="text-xs text-zinc-700 leading-relaxed">
             해당 소스코드 파일은 비인가 다운로드가 제한되어 있습니다. 사이트 관리자 비밀번호를 입력하셔야 다운로드할 수 있습니다.
           </p>
 
@@ -169,7 +169,7 @@ export const AdminDownloadModal: React.FC<AdminDownloadModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#787774] hover:text-[#37352f] transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-700 hover:text-[#37352f] transition-colors"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -198,7 +198,7 @@ export const AdminDownloadModal: React.FC<AdminDownloadModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#787774] hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-700 hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors cursor-pointer"
             >
               취소
             </button>

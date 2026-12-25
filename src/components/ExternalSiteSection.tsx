@@ -332,8 +332,8 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-[#787774]" />
-                <span className="truncate max-w-[130px] sm:max-w-none text-[#787774]">
+                <Copy className="w-3.5 h-3.5 text-zinc-700" />
+                <span className="truncate max-w-[130px] sm:max-w-none text-zinc-700">
                   {activeUrl.replace('https://', '')}
                 </span>
               </>
@@ -347,7 +347,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             title="페이지 새로고침"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 text-[#787774] ${isLoading ? 'animate-spin text-blue-600' : ''}`}
+              className={`w-3.5 h-3.5 text-zinc-700 ${isLoading ? 'animate-spin text-blue-600' : ''}`}
             />
             <span className="hidden sm:inline">새로고침</span>
           </button>
@@ -360,12 +360,12 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
           >
             {isExpanded ? (
               <>
-                <Minimize2 className="w-3.5 h-3.5 text-[#787774]" />
+                <Minimize2 className="w-3.5 h-3.5 text-zinc-700" />
                 <span className="hidden sm:inline">표준 화면</span>
               </>
             ) : (
               <>
-                <Maximize2 className="w-3.5 h-3.5 text-[#787774]" />
+                <Maximize2 className="w-3.5 h-3.5 text-zinc-700" />
                 <span className="hidden sm:inline">넓게 보기</span>
               </>
             )}
@@ -405,7 +405,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
                 {theme.tabIcon}
                 <span className="font-semibold">{site.title}</span>
                 <span
-                  className={`text-[10px] font-mono px-1.5 py-0.2 rounded font-semibold ${
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ${
                     isSelected ? 'bg-white/20 text-current' : theme.badgeClass
                   }`}
                 >
@@ -429,7 +429,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f] inline-block" />
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-white dark:bg-black/40 border border-zinc-200 dark:border-white/10 text-[11px] text-zinc-600 dark:text-zinc-300 truncate">
+          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-white dark:bg-black/40 border border-zinc-200 dark:border-white/10 text-[11px] text-zinc-700 dark:text-zinc-300 truncate min-w-0">
             {activeTheme.type === 'store' ? (
               <img
                 src="/robo_store_logo.svg"
@@ -437,17 +437,17 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
                 className="w-3.5 h-3.5 object-contain rounded-xs shrink-0"
               />
             ) : (
-              <Lock className="w-3 h-3 text-emerald-500 shrink-0" />
+              <Lock className="w-3 h-3 text-emerald-600 shrink-0" />
             )}
-            <span className="truncate max-w-[200px] sm:max-w-xs">{activeUrl}</span>
-            <span className={`hidden sm:inline-block text-[9px] px-1.5 py-0.2 rounded font-bold ${activeTheme.badgeClass}`}>
+            <span className="truncate max-w-[160px] sm:max-w-xs">{activeUrl}</span>
+            <span className={`hidden sm:inline-block text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${activeTheme.badgeClass}`}>
               {activeTheme.previewTag}
             </span>
           </div>
 
           <button
             onClick={handleOpenSite}
-            className="flex items-center gap-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
+            className="flex items-center gap-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer shrink-0"
           >
             <span className="hidden sm:inline">새 탭 열기</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -480,7 +480,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
                 <h3 className="text-xl sm:text-2xl font-bold font-sans text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">
                   {activeTitle}
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-sans max-w-sm mx-auto">
+                <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-sans max-w-sm mx-auto">
                   {activeDescription}
                 </p>
               </div>
@@ -512,7 +512,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
                   <p className="text-sm font-semibold text-[#37352f] dark:text-[#f4f2ee]">
                     {activeTitle} 사이트를 불러오는 중입니다...
                   </p>
-                  <p className="text-xs text-[#787774] dark:text-[#a3a29e] font-mono truncate max-w-md">
+                  <p className="text-xs text-zinc-700 dark:text-[#a3a29e] font-mono truncate max-w-md">
                     {activeUrl}
                   </p>
                 </div>
@@ -551,7 +551,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
       </div>
 
       {/* Safe Bottom Notice & Direct Access Card */}
-      <div className="mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#787774] px-1">
+      <div className="mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-700 px-1">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>안전한 연결을 통해 공식 외부 사이트가 실시간으로 임베드되어 작동합니다.</span>

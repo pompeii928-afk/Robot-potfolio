@@ -213,7 +213,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                                 e.stopPropagation();
                                 onEditAward(rawAward);
                               }}
-                              className="p-1 rounded text-xs bg-[#f7f6f3] hover:bg-[#efefed] text-[#787774] border border-[#e3e2de] cursor-pointer"
+                              className="p-1 rounded text-xs bg-[#f7f6f3] hover:bg-[#efefed] text-zinc-700 border border-[#e3e2de] cursor-pointer"
                               title="Edit"
                             >
                               <Edit3 className="w-3 h-3" />

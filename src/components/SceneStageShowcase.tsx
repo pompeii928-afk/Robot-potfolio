@@ -179,7 +179,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
       index: 8,
       id: 'external-site',
       categoryId: 'external-site',
-      title: '다른 왭사이트',
+      title: '다른 웹사이트',
       subtitle: websites[0]?.title || 'wro-2026-selling-site & Ecosystem Portals',
       date: 'ECOSYSTEM & LINKS',
       summary: '로봇 부품 공식 판매 포털 및 연계 에코시스템 사이트',
@@ -221,7 +221,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
             STAGE 0: HERO OPENING (처음 화면: 로고만 있고 스크롤 대기)
             ===================================================================== */}
         <div
-          className={`absolute inset-0 flex flex-col justify-between items-center px-4 py-8 pointer-events-none transition-all duration-700 ${
+          className={`absolute inset-0 flex flex-col justify-between items-center px-4 pt-6 pb-20 sm:pb-24 pointer-events-none transition-all duration-700 ${
             sceneIndex === 0
               ? 'opacity-100 scale-100 z-20'
               : 'opacity-0 scale-95 pointer-events-none -z-10'
@@ -342,7 +342,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
                   onNavigate(stage.categoryId);
                 }
               }}
-              className={`absolute w-full max-w-2xl sm:max-w-3xl aspect-[16/9] sm:aspect-[16/8.8] rounded-3xl overflow-hidden border-2 border-zinc-800/10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] cursor-pointer group bg-zinc-950 select-none ${
+              className={`absolute w-[calc(100%-2rem)] sm:w-full max-w-2xl sm:max-w-3xl aspect-[4/3] sm:aspect-[16/8.8] rounded-3xl overflow-hidden border-2 border-zinc-800/10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] cursor-pointer group bg-zinc-950 select-none ${
                 isCenter ? 'pointer-events-auto hover:scale-[1.01]' : 'pointer-events-auto hover:opacity-90'
               }`}
               style={{
@@ -393,26 +393,26 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
               </div>
 
               {/* Card Bottom Overlay */}
-              <div className="absolute bottom-0 inset-x-0 p-4 sm:p-6 bg-gradient-to-t from-black via-black/80 to-transparent text-white space-y-2 pointer-events-none">
+              <div className="absolute bottom-0 inset-x-0 p-4 sm:p-6 bg-gradient-to-t from-black via-black/85 to-transparent text-white space-y-1.5 sm:space-y-2 pointer-events-none">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight font-sans text-white">
+                  <h3 className="text-lg sm:text-2xl font-bold tracking-tight font-sans text-white truncate">
                     {stage.title}
                   </h3>
-                  <span className="text-[11px] font-mono text-zinc-300">
+                  <span className="hidden sm:inline text-[11px] font-mono text-zinc-200 shrink-0">
                     {stage.detailsPreview}
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-zinc-300 line-clamp-2 font-sans">
+                <p className="text-xs sm:text-sm text-zinc-200 line-clamp-2 font-sans">
                   {stage.summary}
                 </p>
 
                 {/* Tags */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <div className="hidden sm:flex flex-wrap items-center gap-1.5 pt-1">
                   {stage.tags.map((tag, tIdx) => (
                     <span
                       key={tIdx}
-                      className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-white/10 text-cyan-300 border border-white/15 backdrop-blur-xs"
+                      className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-white/10 text-cyan-200 border border-white/20 backdrop-blur-xs"
                     >
                       #{tag}
                     </span>
@@ -429,7 +429,7 @@ export const SceneStageShowcase: React.FC<SceneStageShowcaseProps> = ({
           스크롤 시 카드가 이어지며 현재 선택된 카테고리의 정보가 자연스럽게 갱신됨
           ========================================================================= */}
       {sceneIndex >= 1 && (
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-2 pb-4 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-2 pb-20 sm:pb-24 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
           {/* Bottom-Left Information Metadata */}
           <div className="space-y-1 max-w-2xl">
             <div className="font-mono text-xs sm:text-sm text-zinc-800 font-bold tracking-wider">

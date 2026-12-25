@@ -267,7 +267,7 @@ export const LogoDrawingLoader: React.FC<LogoDrawingLoaderProps> = ({ onComplete
           </div>
 
           <div className="flex items-center justify-between text-[11px] font-mono text-zinc-600 font-medium">
-            <span className="truncate max-w-[240px] text-zinc-500">{statusText}</span>
+            <span className="truncate max-w-[240px] text-zinc-700">{statusText}</span>
             <span className="font-bold text-zinc-900">{progress}%</span>
           </div>
         </div>
@@ -275,7 +275,7 @@ export const LogoDrawingLoader: React.FC<LogoDrawingLoaderProps> = ({ onComplete
         {/* Quick Skip Button */}
         <button
           onClick={handleSkip}
-          className="mt-6 px-3.5 py-1 rounded-full text-[11px] font-mono text-zinc-400 hover:text-black hover:bg-zinc-100 transition-colors cursor-pointer"
+          className="mt-6 px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold text-zinc-700 hover:text-black hover:bg-zinc-100 transition-colors cursor-pointer"
         >
           [ SKIP INTRO ]
         </button>

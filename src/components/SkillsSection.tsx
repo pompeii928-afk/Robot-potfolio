@@ -181,7 +181,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
         </div>
 
         {filteredSkills.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl border border-dashed border-[#e2e0da] dark:border-white/10 bg-white/40 dark:bg-white/[0.02] text-sm text-[#6e6d6a] dark:text-[#a3a29e]">
+          <div className="p-8 text-center rounded-2xl border border-dashed border-[#e2e0da] dark:border-white/10 bg-white/40 dark:bg-white/[0.02] text-sm text-zinc-700 dark:text-[#a3a29e]">
             {t('skills.empty', '해당 카테고리에 등록된 기술 역량이 없습니다.')}
           </div>
         ) : (
@@ -200,7 +200,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                       {onEditSkill && (
                         <button
                           onClick={() => onEditSkill(rawSkill)}
-                          className="p-1 rounded text-xs bg-white/90 dark:bg-black/80 hover:bg-[#eae8e2] text-[#6e6d6a] dark:text-[#a3a29e] border border-[#e2e0da] dark:border-white/20 cursor-pointer shadow-xs"
+                          className="p-1 rounded text-xs bg-white/90 dark:bg-black/80 hover:bg-[#eae8e2] text-zinc-700 dark:text-[#a3a29e] border border-[#e2e0da] dark:border-white/20 cursor-pointer shadow-xs"
                           title="Edit"
                         >
                           <Edit3 className="w-3 h-3" />

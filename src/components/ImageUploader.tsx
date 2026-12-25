@@ -104,7 +104,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     <div className="space-y-2.5">
       <div className="flex items-center justify-between text-xs font-sans text-[#37352f] font-semibold">
         <span className="flex items-center gap-1.5">
-          <ImageIcon className="w-3.5 h-3.5 text-[#787774]" />
+          <ImageIcon className="w-3.5 h-3.5 text-zinc-700" />
           <span>{label}</span>
         </span>
         <div className="flex items-center gap-1 bg-[#f7f6f3] p-0.5 rounded-md border border-[#e3e2de]">
@@ -112,7 +112,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             type="button"
             onClick={() => setMode('upload')}
             className={`px-2.5 py-0.5 rounded text-[11px] font-sans font-medium transition-colors cursor-pointer ${
-              mode === 'upload' ? 'bg-white text-[#37352f] shadow-2xs border border-[#e3e2de]' : 'text-[#787774] hover:text-[#37352f]'
+              mode === 'upload' ? 'bg-white text-[#37352f] shadow-2xs border border-[#e3e2de]' : 'text-zinc-700 hover:text-[#37352f]'
             }`}
           >
             파일 업로드
@@ -121,7 +121,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             type="button"
             onClick={() => setMode('url')}
             className={`px-2.5 py-0.5 rounded text-[11px] font-sans font-medium transition-colors cursor-pointer ${
-              mode === 'url' ? 'bg-white text-[#37352f] shadow-2xs border border-[#e3e2de]' : 'text-[#787774] hover:text-[#37352f]'
+              mode === 'url' ? 'bg-white text-[#37352f] shadow-2xs border border-[#e3e2de]' : 'text-zinc-700 hover:text-[#37352f]'
             }`}
           >
             URL / 유튜브 연동
@@ -156,18 +156,18 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           />
           <label
             htmlFor="image-file-input"
-            className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border border-dashed border-[#e3e2de] bg-[#f7f6f3] hover:bg-[#efefed] hover:border-[#787774] transition-colors text-xs font-sans text-[#37352f] ${
+            className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border border-dashed border-[#e3e2de] bg-[#f7f6f3] hover:bg-[#efefed] hover:border-zinc-500 transition-colors text-xs font-sans text-[#37352f] ${
               isProcessing ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
             }`}
           >
             {isProcessing ? (
               <>
-                <Loader2 className="w-4 h-4 text-[#787774] animate-spin" />
+                <Loader2 className="w-4 h-4 text-zinc-700 animate-spin" />
                 <span>이미지 최적화 및 압축 중...</span>
               </>
             ) : (
               <>
-                <Upload className="w-4 h-4 text-[#787774]" />
+                <Upload className="w-4 h-4 text-zinc-700" />
                 <span>로컬 기기에서 사진/도면 업로드 (자동 압축 및 저장)</span>
               </>
             )}
@@ -176,7 +176,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       ) : (
         <div className="space-y-1.5">
           <div className="relative">
-            <Link2 className="absolute left-3 top-2.5 w-4 h-4 text-[#787774]" />
+            <Link2 className="absolute left-3 top-2.5 w-4 h-4 text-zinc-700" />
             <input
               type="text"
               value={urlInput}
@@ -185,7 +185,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-1 focus:ring-[#2383e2] text-xs font-mono text-[#37352f] outline-none"
             />
           </div>
-          <p className="text-[11px] text-[#787774] font-sans flex items-center gap-1">
+          <p className="text-[11px] text-zinc-700 font-sans flex items-center gap-1">
             <Youtube className="w-3 h-3 text-red-600" />
             <span>유튜브 영상 링크를 입력하면 영상의 고화질 썸네일이 자동으로 추출되어 적용됩니다.</span>
           </p>
@@ -209,7 +209,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           <button
             type="button"
             onClick={handleClear}
-            className="absolute top-2 right-2 p-1.5 rounded-md bg-white/90 hover:bg-rose-50 text-[#787774] hover:text-rose-600 border border-[#e3e2de] transition-colors cursor-pointer shadow-xs"
+            className="absolute top-2 right-2 p-1.5 rounded-md bg-white/90 hover:bg-rose-50 text-zinc-700 hover:text-rose-600 border border-[#e3e2de] transition-colors cursor-pointer shadow-xs"
             title="이미지 제거"
           >
             <X className="w-3.5 h-3.5" />

@@ -202,7 +202,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
 
         {/* Videos Gallery Grid */}
         {filteredVideos.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl border border-dashed border-[#e2e0da] dark:border-white/10 bg-white/40 dark:bg-white/[0.02] text-sm text-[#6e6d6a] dark:text-[#a3a29e]">
+          <div className="p-8 text-center rounded-2xl border border-dashed border-[#e2e0da] dark:border-white/10 bg-white/40 dark:bg-white/[0.02] text-sm text-zinc-700 dark:text-[#a3a29e]">
             {t('youtube.noVideos', '해당 카테고리에 영상이 없습니다.')}
           </div>
         ) : (
@@ -224,7 +224,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                       {onEditVideo && (
                         <button
                           onClick={() => onEditVideo(video)}
-                          className="p-1 rounded text-xs bg-white hover:bg-[#efefed] text-[#787774] border border-[#e3e2de] cursor-pointer shadow-2xs"
+                          className="p-1 rounded text-xs bg-white hover:bg-[#efefed] text-zinc-700 border border-[#e3e2de] cursor-pointer shadow-2xs"
                           title="Edit"
                         >
                           <Edit3 className="w-3 h-3" />
@@ -338,7 +338,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
               </div>
               <button
                 onClick={() => setActivePlayingVideo(null)}
-                className="p-1 rounded text-[#787774] hover:text-[#37352f] hover:bg-[#efefed] cursor-pointer transition-colors"
+                className="p-1 rounded text-zinc-700 hover:text-[#37352f] hover:bg-[#efefed] cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

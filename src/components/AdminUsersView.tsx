@@ -349,7 +349,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                 Live Realtime
               </span>
             </h2>
-            <p className="text-xs font-sans text-[#787774]">
+            <p className="text-xs font-sans text-zinc-700">
               {t('admin.usersSubtitle', '방문자가 남긴 이름, 소속, 메시지 및 실시간 접속 현황을 관리할 수 있습니다.')}
             </p>
           </div>
@@ -373,14 +373,14 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
             className="px-3 py-1.5 rounded-md bg-[#f7f6f3] hover:bg-[#efefed] border border-[#e3e2de] text-xs font-sans font-medium text-[#37352f] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
             title="Export CSV"
           >
-            <Download className="w-3.5 h-3.5 text-[#787774]" />
+            <Download className="w-3.5 h-3.5 text-zinc-700" />
             <span className="hidden sm:inline">{t('admin.exportCsv', 'CSV 다운로드')}</span>
           </button>
 
           {onClose && (
             <button
               onClick={onClose}
-              className="px-3 py-1.5 rounded-md bg-white hover:bg-[#efefed] border border-[#e3e2de] text-xs font-sans font-medium text-[#787774] hover:text-[#37352f] transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-white hover:bg-[#efefed] border border-[#e3e2de] text-xs font-sans font-medium text-zinc-700 hover:text-[#37352f] transition-colors cursor-pointer"
             >
               {t('modal.close', '닫기')}
             </button>
@@ -400,7 +400,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                 {t('admin.clearAll', '전체 기록 삭제')}
               </h3>
             </div>
-            <p className="text-xs font-sans text-[#787774] leading-relaxed">
+            <p className="text-xs font-sans text-zinc-700 leading-relaxed">
               {activeTab === 'checkins' ? `${checkins.length}개의 방문자 기록` : `${logs.length}개의 로그인 로그`}이 영구적으로 삭제됩니다. 계속하시겠습니까?
             </p>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e3e2de]">
@@ -428,49 +428,49 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
       <div className="p-4 sm:p-6 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#f7f6f3] border-b border-[#e3e2de]">
         {/* Card 1: Total Check-in Visitors */}
         <div className="p-3.5 bg-white rounded-lg border border-[#e3e2de] shadow-2xs">
-          <div className="flex items-center justify-between text-[#787774] text-xs font-sans mb-1">
+          <div className="flex items-center justify-between text-zinc-700 text-xs font-sans mb-1">
             <span>{t('admin.totalVisitors', '총 체크인 방문자')}</span>
             <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
           </div>
           <div className="text-xl sm:text-2xl font-mono font-bold text-[#37352f]">
             {totalCheckinsCount}
-            <span className="text-xs font-sans font-normal text-[#787774] ml-1">{t('admin.unitPeople', '명')}</span>
+            <span className="text-xs font-sans font-normal text-zinc-700 ml-1">{t('admin.unitPeople', '명')}</span>
           </div>
         </div>
 
         {/* Card 2: Currently Active Visitors */}
         <div className="p-3.5 bg-white rounded-lg border border-[#e3e2de] shadow-2xs">
-          <div className="flex items-center justify-between text-[#787774] text-xs font-sans mb-1">
+          <div className="flex items-center justify-between text-zinc-700 text-xs font-sans mb-1">
             <span>{t('admin.activeVisitors', '현재 체류 중')}</span>
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           </div>
           <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-700">
             {activeVisitorsCount}
-            <span className="text-xs font-sans font-normal text-[#787774] ml-1">{t('admin.unitPeople', '명')}</span>
+            <span className="text-xs font-sans font-normal text-zinc-700 ml-1">{t('admin.unitPeople', '명')}</span>
           </div>
         </div>
 
         {/* Card 3: Checked Out Visitors */}
         <div className="p-3.5 bg-white rounded-lg border border-[#e3e2de] shadow-2xs">
-          <div className="flex items-center justify-between text-[#787774] text-xs font-sans mb-1">
+          <div className="flex items-center justify-between text-zinc-700 text-xs font-sans mb-1">
             <span>{t('admin.checkedOutVisitors', '체크아웃 완료')}</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-zinc-700" />
           </div>
           <div className="text-xl sm:text-2xl font-mono font-bold text-slate-700">
             {checkedOutVisitorsCount}
-            <span className="text-xs font-sans font-normal text-[#787774] ml-1">{t('admin.unitPeople', '명')}</span>
+            <span className="text-xs font-sans font-normal text-zinc-700 ml-1">{t('admin.unitPeople', '명')}</span>
           </div>
         </div>
 
         {/* Card 4: 24h Check-in */}
         <div className="p-3.5 bg-white rounded-lg border border-[#e3e2de] shadow-2xs">
-          <div className="flex items-center justify-between text-[#787774] text-xs font-sans mb-1">
+          <div className="flex items-center justify-between text-zinc-700 text-xs font-sans mb-1">
             <span>{t('admin.recent24h', '24시간 내 방문')}</span>
             <Clock className="w-3.5 h-3.5 text-amber-600" />
           </div>
           <div className="text-xl sm:text-2xl font-mono font-bold text-[#37352f]">
             {recent24hCheckins}
-            <span className="text-xs font-sans font-normal text-[#787774] ml-1">{t('admin.unitPeople', '명')}</span>
+            <span className="text-xs font-sans font-normal text-zinc-700 ml-1">{t('admin.unitPeople', '명')}</span>
           </div>
         </div>
       </div>
@@ -484,7 +484,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
             className={`px-3 py-1.5 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'checkins'
                 ? 'bg-white text-[#37352f] font-semibold shadow-2xs border border-[#e3e2de]'
-                : 'text-[#787774] hover:text-[#37352f]'
+                : 'text-zinc-700 hover:text-[#37352f]'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -497,7 +497,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
             className={`px-3 py-1.5 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'logs'
                 ? 'bg-white text-[#37352f] font-semibold shadow-2xs border border-[#e3e2de]'
-                : 'text-[#787774] hover:text-[#37352f]'
+                : 'text-zinc-700 hover:text-[#37352f]'
             }`}
           >
             <Clock className="w-3.5 h-3.5 text-[#2383e2]" />
@@ -511,7 +511,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
             className={`px-3 py-1.5 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'websites'
                 ? 'bg-white text-[#37352f] font-semibold shadow-2xs border border-[#e3e2de]'
-                : 'text-[#787774] hover:text-[#37352f]'
+                : 'text-zinc-700 hover:text-[#37352f]'
             }`}
           >
             <Globe className="w-3.5 h-3.5 text-blue-600" />
@@ -544,7 +544,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                   className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                     statusFilter === 'ALL'
                       ? 'bg-white text-[#37352f] shadow-2xs font-semibold'
-                      : 'text-[#787774] hover:text-[#37352f]'
+                      : 'text-zinc-700 hover:text-[#37352f]'
                   }`}
                 >
                   {t('admin.filterAllStatus', '전체')}
@@ -555,7 +555,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                   className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1 ${
                     statusFilter === 'active'
                       ? 'bg-emerald-50 text-emerald-800 shadow-2xs font-semibold border border-[#d2ebd0]'
-                      : 'text-[#787774] hover:text-emerald-800'
+                      : 'text-zinc-700 hover:text-emerald-800'
                   }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -567,7 +567,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                   className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                     statusFilter === 'checked_out'
                       ? 'bg-white text-slate-800 shadow-2xs font-semibold'
-                      : 'text-[#787774] hover:text-slate-800'
+                      : 'text-zinc-700 hover:text-slate-800'
                   }`}
                 >
                   {t('admin.filterCheckedOut', '체크아웃')}
@@ -591,13 +591,13 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
 
           {/* Search Box */}
           <div className="relative w-40 sm:w-56">
-            <Search className="w-3.5 h-3.5 text-[#787774] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-zinc-700 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t('admin.searchPlaceholder', '이름, 소속, 메시지 검색...')}
-              className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#e3e2de] focus:border-[#2383e2] rounded-md text-xs font-sans text-[#37352f] placeholder-[#9b9a97] outline-none"
+              className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#e3e2de] focus:border-[#2383e2] rounded-md text-xs font-sans text-[#37352f] placeholder-zinc-500 outline-none"
             />
           </div>
         </div>
@@ -606,7 +606,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
       {/* Main Content Area */}
       <div className="p-4 sm:p-6">
         {loading ? (
-          <div className="py-16 text-center text-[#787774] flex flex-col items-center justify-center gap-2">
+          <div className="py-16 text-center text-zinc-700 flex flex-col items-center justify-center gap-2">
             <RefreshCw className="w-6 h-6 animate-spin text-emerald-600" />
             <span className="text-xs font-sans">불러오는 중...</span>
           </div>
@@ -614,7 +614,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
           /* VISITOR CHECK-INS LIST */
           filteredCheckins.length === 0 ? (
             <div className="py-16 text-center bg-white rounded-lg border border-[#e3e2de] p-8 space-y-2">
-              <UserCheck className="w-8 h-8 text-[#9b9a97] mx-auto opacity-60" />
+              <UserCheck className="w-8 h-8 text-zinc-600 mx-auto opacity-60" />
               <p className="text-xs font-sans font-medium text-[#37352f]">
                 {searchTerm
                   ? t('admin.noCheckinsSearch', '검색 조건과 일치하는 방문자 체크인 기록이 없습니다.')
@@ -655,7 +655,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                           </span>
                         ) : (
                           <span className="text-[10px] font-sans px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-medium flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3 text-slate-500" />
+                            <CheckCircle2 className="w-3 h-3 text-zinc-700" />
                             <span>{t('checkin.statusCheckedOut', '체크아웃 완료')}</span>
                           </span>
                         )}
@@ -667,8 +667,8 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                         )}
 
                         {checkin.organization && (
-                          <span className="text-[11px] font-sans text-[#787774] flex items-center gap-1">
-                            <Building className="w-3 h-3 text-[#9b9a97]" />
+                          <span className="text-[11px] font-sans text-zinc-700 flex items-center gap-1">
+                            <Building className="w-3 h-3 text-zinc-600" />
                             <span>{checkin.organization}</span>
                           </span>
                         )}
@@ -681,15 +681,15 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                         </div>
                       )}
 
-                      <div className="ml-9.5 text-[11px] text-[#787774] flex items-center gap-3 flex-wrap">
+                      <div className="ml-9.5 text-[11px] text-zinc-700 flex items-center gap-3 flex-wrap">
                         <span className="flex items-center gap-1 font-mono text-[10px]">
-                          <Laptop className="w-3 h-3 text-[#9b9a97]" />
+                          <Laptop className="w-3 h-3 text-zinc-600" />
                           <span>{checkin.platform || 'Web Browser'}</span>
                         </span>
 
                         {/* Duration badge */}
-                        <span className="font-mono text-[10px] text-[#787774] flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#9b9a97]" />
+                        <span className="font-mono text-[10px] text-zinc-700 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-zinc-600" />
                           <span>
                             {t('checkin.stayDuration', '체류')}: {calculateDuration(checkin.timestamp, checkin.checkoutTimestamp)}
                           </span>
@@ -704,8 +704,8 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                           <span>{formatDate(checkin.timestamp)}</span>
                         </div>
                         {checkin.checkoutTimestamp && (
-                          <div className="text-[10px] font-mono text-slate-500 flex items-center gap-1 md:justify-end">
-                            <LogOut className="w-2.5 h-2.5 text-slate-400" />
+                          <div className="text-[10px] font-mono text-zinc-700 flex items-center gap-1 md:justify-end">
+                            <LogOut className="w-2.5 h-2.5 text-zinc-600" />
                             <span>퇴장: {formatDate(checkin.checkoutTimestamp)}</span>
                           </div>
                         )}
@@ -734,7 +734,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                       {/* Delete Single Checkin */}
                       <button
                         onClick={(e) => handleDeleteCheckin(checkin.id, checkin.name, e)}
-                        className="p-1.5 rounded-md text-[#787774] hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-md text-zinc-700 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
                         title="Delete"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -749,7 +749,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
           /* WEBSITES MANAGEMENT LIST */
           filteredWebsites.length === 0 ? (
             <div className="py-16 text-center bg-white rounded-lg border border-[#e3e2de] p-8 space-y-3">
-              <Globe className="w-8 h-8 text-[#9b9a97] mx-auto opacity-60" />
+              <Globe className="w-8 h-8 text-zinc-600 mx-auto opacity-60" />
               <p className="text-xs font-sans font-medium text-[#37352f]">
                 {searchTerm
                   ? '검색 조건과 일치하는 외부 웹사이트가 없습니다.'
@@ -767,9 +767,9 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="bg-[#f7f6f3] p-3 rounded-lg border border-[#e3e2de] text-xs text-[#787774] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="bg-[#f7f6f3] p-3 rounded-lg border border-[#e3e2de] text-xs text-zinc-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span>
-                  포트폴리오의 <strong>'다른 왭사이트'</strong> 카테고리에 연동되는 외부 웹사이트 목록입니다.
+                  포트폴리오의 <strong>'다른 웹사이트'</strong> 카테고리에 연동되는 외부 웹사이트 목록입니다.
                 </span>
                 {onAddWebsite && (
                   <button
@@ -812,7 +812,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                           <ExternalLink className="w-3 h-3 shrink-0" />
                         </a>
                         {site.description && (
-                          <p className="text-xs text-[#787774] line-clamp-2">
+                          <p className="text-xs text-zinc-700 line-clamp-2">
                             {site.description}
                           </p>
                         )}
@@ -849,7 +849,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                               onDeleteWebsite(site.id);
                             }
                           }}
-                          className="p-1.5 rounded-md text-[#787774] hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-md text-zinc-700 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
                           title="웹사이트 삭제"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -865,7 +865,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
           /* ADMIN AUDIT LOGS */
           filteredLogs.length === 0 ? (
             <div className="py-16 text-center bg-white rounded-lg border border-[#e3e2de] p-8">
-              <Clock className="w-8 h-8 text-[#9b9a97] mx-auto mb-2 opacity-60" />
+              <Clock className="w-8 h-8 text-zinc-600 mx-auto mb-2 opacity-60" />
               <p className="text-xs font-sans font-medium text-[#37352f]">
                 No logs recorded yet.
               </p>
@@ -884,14 +884,14 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-xs text-[#37352f]">{log.displayName || 'Admin'}</span>
-                        <span className="font-mono text-xs text-[#787774]">({log.email})</span>
-                        <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-[#edf6ec] text-emerald-700 border border-[#d2ebd0]">
+                        <span className="font-mono text-xs text-zinc-700">({log.email})</span>
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#edf6ec] text-emerald-700 border border-[#d2ebd0]">
                           Admin Master
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#787774] flex items-center gap-2 mt-0.5">
+                      <div className="text-[11px] text-zinc-700 flex items-center gap-2 mt-0.5">
                         <span className="flex items-center gap-1 font-mono">
-                          <Laptop className="w-3 h-3 text-[#9b9a97]" />
+                          <Laptop className="w-3 h-3 text-zinc-600" />
                           <span>{log.platform || 'Web Client'}</span>
                         </span>
                       </div>
@@ -911,7 +911,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
 
                     <button
                       onClick={(e) => handleDeleteLog(log.id, e)}
-                      className="p-1.5 rounded-md text-[#787774] hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-md text-zinc-700 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

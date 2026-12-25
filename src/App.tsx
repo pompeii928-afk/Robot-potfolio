@@ -271,6 +271,7 @@ function PortfolioApp() {
       unsubProjects();
       unsubYouTube();
       unsubReviews();
+      unsubWebsites();
     };
   }, []);
 
@@ -284,7 +285,7 @@ function PortfolioApp() {
     { id: 'skills', key: '05', title: '핵심 역량', categoryId: 'skills' },
     { id: 'youtube', key: '06', title: '유튜브 채널', categoryId: 'youtube' },
     { id: 'reviews', key: '07', title: '대회 후기', categoryId: 'reviews' },
-    { id: 'external-site', key: '08', title: '다른 왭사이트', categoryId: 'external-site' },
+    { id: 'external-site', key: '08', title: '다른 웹사이트', categoryId: 'external-site' },
   ];
 
   const [activeSceneIndex, setActiveSceneIndex] = useState<number>(0);
@@ -1015,14 +1016,14 @@ function PortfolioApp() {
           {/* Current Scene Index & Title */}
           <div className="flex items-center gap-1.5 px-1 min-w-0">
             <span className="font-bold text-black">{SCENES[activeSceneIndex].key}</span>
-            <span className="text-zinc-400">/</span>
-            <span className="text-zinc-500">{`0${SCENES.length}`}</span>
-            <span className="hidden md:inline font-semibold text-zinc-800 ml-1 truncate max-w-[200px]">
+            <span className="text-zinc-600">/</span>
+            <span className="text-zinc-700 font-semibold">{`0${SCENES.length}`}</span>
+            <span className="hidden md:inline font-semibold text-zinc-900 ml-1 truncate max-w-[200px]">
               [ {SCENES[activeSceneIndex].title} ]
             </span>
           </div>
 
-          {/* 7 Interactive Stage Dots */}
+          {/* Interactive Stage Dots */}
           <div className="hidden sm:flex items-center gap-1.5 px-2 border-x border-zinc-200">
             {SCENES.map((scene, idx) => (
               <button
@@ -1036,7 +1037,7 @@ function PortfolioApp() {
                 className={`h-2 rounded-full transition-all cursor-pointer ${
                   activeSceneIndex === idx
                     ? 'w-6 bg-black'
-                    : 'w-2 bg-zinc-300 hover:bg-zinc-500'
+                    : 'w-2 bg-zinc-400 hover:bg-zinc-600'
                 }`}
                 title={scene.title}
               />
@@ -1067,7 +1068,7 @@ function PortfolioApp() {
               setScrollMode((prev) => (prev === '3d-scene' ? 'continuous' : '3d-scene'));
               cyberAudio.playKeyTick();
             }}
-            className="ml-1 pl-2 sm:pl-3 border-l border-zinc-200 text-zinc-600 hover:text-black text-[11px] flex items-center gap-1 cursor-pointer font-semibold"
+            className="ml-1 pl-2 sm:pl-3 border-l border-zinc-200 text-zinc-800 hover:text-black text-[11px] flex items-center gap-1 cursor-pointer font-bold"
             title={scrollMode === '3d-scene' ? 'Switch to Continuous Scroll' : 'Switch to 3D Rotating Scenes'}
           >
             <Layers className="w-3.5 h-3.5" />

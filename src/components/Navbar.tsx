@@ -216,7 +216,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     {
       id: 'external-site',
       key: 'nav.otherSite',
-      fallback: '다른 왭사이트',
+      fallback: '다른 웹사이트',
       englishLabel: 'OTHER SITES',
       icon: Globe,
       count: counts.websites,
@@ -276,7 +276,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header
       id="navbar-header"
-      className="sticky top-0 z-50 w-full transition-all duration-200 bg-transparent border-none border-0 shadow-none pointer-events-auto"
+      className={`sticky top-0 z-50 w-full transition-all duration-200 backdrop-blur-xl pointer-events-auto border-b ${
+        isScrolled || mobileMenuOpen
+          ? 'bg-white/95 border-zinc-200/90 shadow-xs'
+          : 'bg-white/85 border-zinc-200/50'
+      }`}
     >
       {/* Top Workspace Header Row */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -308,7 +312,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Center (Desktop/Tablet): Category Navigation Bar */}
           <nav
             ref={desktopNavRef}
-            className="hidden lg:flex items-center gap-6 xl:gap-8 bg-transparent py-1 overflow-x-auto no-scrollbar max-w-3xl scroll-smooth"
+            className="hidden lg:flex items-center justify-center min-w-0 flex-1 gap-3.5 xl:gap-5 px-2 bg-transparent py-1 overflow-x-auto no-scrollbar scroll-smooth"
           >
             {categories.map((cat) => {
               const isActive = activeSection === cat.id;
@@ -319,9 +323,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   id={`top-cat-${cat.id}`}
                   data-category-id={cat.id}
                   onClick={() => handleSelectTab(cat.id)}
-                  className={`relative py-1.5 px-0.5 text-xs font-mono uppercase tracking-wider transition-colors duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 bg-transparent flex items-center gap-1.5 ${
+                  className={`relative py-1.5 px-0.5 text-[11px] xl:text-xs font-mono uppercase tracking-wider transition-colors duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 bg-transparent flex items-center gap-1.5 ${
                     isActive
-                      ? 'text-zinc-950 dark:text-white font-black scale-105'
+                      ? 'text-zinc-950 dark:text-white font-black'
                       : 'text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white font-bold'
                   }`}
                 >
@@ -381,20 +385,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                 title="Select language"
                 aria-label="Select language"
               >
-                <Globe className="w-3.5 h-3.5 text-zinc-500 hidden xs:block" />
+                <Globe className="w-3.5 h-3.5 text-zinc-700 hidden xs:block" />
                 <span className="text-xs font-mono font-medium flex items-center gap-1">
                   <span>{currentLangObj.flag}</span>
                   <span className="font-semibold text-[11px] sm:text-xs">
                     {currentLangObj.code.toUpperCase()}
                   </span>
                 </span>
-                <ChevronDown className="w-3 h-3 text-zinc-500" />
+                <ChevronDown className="w-3 h-3 text-zinc-700" />
               </button>
 
               {/* Language Dropdown Menu */}
               {langDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-xl py-1 z-50 text-zinc-900 dark:text-zinc-100 animate-in fade-in-50 zoom-in-95 duration-100">
-                  <div className="px-3 py-1 text-[10px] font-mono text-zinc-400 dark:text-zinc-500 border-b border-zinc-100 dark:border-zinc-800 uppercase tracking-wider">
+                  <div className="px-3 py-1 text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 uppercase tracking-wider">
                     SELECT LANGUAGE
                   </div>
                   {SUPPORTED_LANGUAGES.map((item) => {
@@ -495,7 +499,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="max-w-[70px] sm:max-w-[100px] truncate font-semibold">
                   {visitorName}
                 </span>
-                <span className="text-[10px] text-zinc-500 hidden sm:inline font-normal">
+                <span className="text-[10px] text-zinc-700 hidden sm:inline font-medium">
                   {t('nav.checkedInBadge', '님')}
                 </span>
               </button>
@@ -538,7 +542,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Responsive Mobile / Tablet Sub-strip Category Navigation */}
         <div
           ref={mobileNavRef}
-          className="lg:hidden -mx-4 px-4 py-2 border-t border-zinc-100 dark:border-white/5 flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth overscroll-x-contain touch-pan-x bg-zinc-50/60 dark:bg-black/20"
+          className="lg:hidden -mx-4 px-4 py-2 border-t border-zinc-200/80 dark:border-white/5 flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth overscroll-x-contain touch-pan-x bg-white/90 dark:bg-black/20"
         >
           {categories.map((cat) => {
             const isActive = activeSection === cat.id;
@@ -551,7 +555,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`relative py-1 px-1.5 text-xs font-mono uppercase tracking-wider shrink-0 transition-colors cursor-pointer whitespace-nowrap bg-transparent flex items-center gap-1.5 ${
                   isActive
                     ? 'text-zinc-950 dark:text-white font-bold'
-                    : 'text-zinc-500 hover:text-black dark:hover:text-white font-medium'
+                    : 'text-zinc-700 hover:text-black dark:hover:text-white font-semibold'
                 }`}
               >
                 <span>{cat.englishLabel}</span>
@@ -572,7 +576,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && (
         <div
           id="mobile-menu-drawer"
-          className="lg:hidden px-4 pt-3 pb-5 bg-white/98 backdrop-blur-2xl shadow-xl animate-in slide-in-from-top duration-200 text-zinc-900 border-b-0"
+          className="lg:hidden px-4 pt-3 pb-5 bg-white backdrop-blur-2xl shadow-xl animate-in slide-in-from-top duration-200 text-zinc-900 border-b border-zinc-200 max-h-[75vh] overflow-y-auto"
         >
           <div className="flex flex-col gap-1.5">
             {categories.map((item) => {
@@ -586,16 +590,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-mono flex items-center justify-between cursor-pointer transition-colors ${
                     isActive
                       ? 'text-white bg-black font-bold shadow-xs'
-                      : 'text-zinc-700 hover:bg-zinc-100'
+                      : 'text-zinc-800 hover:bg-zinc-100'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className="w-4 h-4 text-zinc-500" />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-zinc-200' : 'text-zinc-600'}`} />
                     <span className="font-bold tracking-wide">{item.englishLabel}</span>
-                    <span className="text-[10px] text-zinc-400 font-sans">({label})</span>
+                    <span className={`text-[10px] font-sans ${isActive ? 'text-zinc-200' : 'text-zinc-600'}`}>
+                      ({label})
+                    </span>
                   </span>
                   {item.count !== undefined && (
-                    <span className="text-xs font-mono text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded-full">
+                    <span
+                      className={`text-xs font-mono px-1.5 py-0.5 rounded-full font-semibold ${
+                        isActive ? 'bg-white/20 text-white' : 'text-zinc-700 bg-zinc-100'
+                      }`}
+                    >
                       {item.count}
                     </span>
                   )}
@@ -604,8 +614,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
 
             {/* Mobile Language Selector */}
-            <div className="pt-3 mt-2 border-t border-zinc-100">
-              <div className="text-[11px] font-mono text-zinc-400 uppercase mb-2">
+            <div className="pt-3 mt-2 border-t border-zinc-200">
+              <div className="text-[11px] font-mono font-bold text-zinc-600 uppercase mb-2">
                 // LANGUAGE
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -621,7 +631,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className={`px-2 py-1.5 rounded-lg text-xs font-mono flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-black text-white border-black font-bold'
-                          : 'bg-zinc-100 text-zinc-700 border-transparent hover:bg-zinc-200'
+                          : 'bg-zinc-100 text-zinc-800 border-transparent hover:bg-zinc-200'
                       }`}
                     >
                       <span>{item.flag}</span>
@@ -632,7 +642,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            <div className="pt-3 mt-2 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500 font-mono">
+            <div className="pt-3 mt-2 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-700 font-mono">
               <button
                 type="button"
                 onClick={() => {

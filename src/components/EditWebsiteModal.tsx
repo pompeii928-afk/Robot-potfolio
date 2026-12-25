@@ -102,14 +102,14 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               <h3 className="text-base font-bold text-[#37352f] leading-tight">
                 {initialData ? '웹사이트 정보 수정' : '새 웹사이트 추가'}
               </h3>
-              <p className="text-xs text-[#787774]">
-                '다른 왭사이트' 카테고리에 표시될 웹사이트 링크 관리
+              <p className="text-xs text-zinc-700">
+                '다른 웹사이트' 카테고리에 표시될 웹사이트 링크 관리
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#787774] hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-zinc-700 hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -152,7 +152,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               placeholder="https://wro-2026-selling-site.vercel.app/"
               className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-mono outline-none transition-all text-[#37352f]"
             />
-            <p className="text-[11px] text-[#787774] flex items-center gap-1">
+            <p className="text-[11px] text-zinc-700 flex items-center gap-1">
               <span>💡 Vercel이나 외부 사이트의 보안 정책(X-Frame-Options)이 있을 경우 자동으로 프록시 우회 모드가 적용됩니다.</span>
             </p>
           </div>
@@ -183,7 +183,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               placeholder="예: /kfc_clubhouse_logo.png"
               className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-mono outline-none transition-all text-[#37352f]"
             />
-            <p className="text-[11px] text-[#787774]">
+            <p className="text-[11px] text-zinc-700">
               외부 임베드가 차단된 사이트는 입력된 이미지가 화면에 표시되며, 클릭 시 새 창으로 연결됩니다.
             </p>
           </div>
@@ -202,7 +202,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
                   className={`px-3 py-1 rounded-lg text-xs font-mono font-medium transition-colors cursor-pointer border ${
                     category === cat
                       ? 'bg-[#1a1a18] text-white border-[#1a1a18]'
-                      : 'bg-[#f7f6f3] text-[#787774] border-[#e3e2de] hover:bg-[#efefed]'
+                      : 'bg-[#f7f6f3] text-zinc-700 border-[#e3e2de] hover:bg-[#efefed]'
                   }`}
                 >
                   {cat}
@@ -243,7 +243,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#787774] hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-700 hover:text-[#37352f] hover:bg-[#f1f0ee] transition-colors cursor-pointer"
               >
                 취소
               </button>

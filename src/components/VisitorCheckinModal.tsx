@@ -244,18 +244,18 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
             <div>
               <h2 className="text-sm font-sans font-bold text-[#37352f] tracking-tight flex items-center gap-1.5">
                 <span>{t('checkin.title', '방문자 체크인')}</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#edf6ec] text-emerald-700 border border-[#d2ebd0] font-semibold">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#edf6ec] text-emerald-800 border border-[#d2ebd0] font-semibold">
                   {t('checkin.tag', 'Visitor Check-in')}
                 </span>
               </h2>
-              <p className="text-[11px] font-sans text-[#787774] line-clamp-1">
+              <p className="text-[11px] font-sans text-zinc-700 line-clamp-1">
                 {t('checkin.subtitle', '복잡한 로그인 없이 이름만 남기고 자유롭게 관람하세요')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-[#787774] hover:text-[#37352f] hover:bg-[#efefed] transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-700 hover:text-zinc-950 hover:bg-[#efefed] transition-colors cursor-pointer shrink-0"
             title={t('modal.close', '닫기')}
           >
             <X className="w-4 h-4" />
@@ -318,7 +318,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
                   onClick={() => setIsEditing(true)}
                   className="py-2.5 px-3 rounded-lg bg-[#f7f6f3] hover:bg-[#efefed] text-[#37352f] border border-[#e3e2de] font-sans font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[42px]"
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-[#787774]" />
+                  <Edit3 className="w-3.5 h-3.5 text-zinc-700" />
                   <span>{t('checkin.reenter', '수정 / 다시 입력')}</span>
                 </button>
 
@@ -358,7 +358,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
               <div className="space-y-1.5">
                 <label className="block text-xs font-sans font-semibold text-[#37352f] flex items-center justify-between">
                   <span className="flex items-center gap-1">
-                    <User className="w-3.5 h-3.5 text-[#787774]" />
+                    <User className="w-3.5 h-3.5 text-zinc-700" />
                     <span>{t('checkin.nameLabel', '이름 또는 닉네임')}</span>
                   </span>
                   <span className="text-[10px] text-rose-600 font-mono">
@@ -372,7 +372,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('checkin.namePlaceholder', '예: 홍길동, WRO 심사위원, 로봇동아리')}
-                  className="w-full px-3.5 py-2.5 sm:py-2 bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/15 rounded-xl text-base sm:text-xs font-sans text-[#37352f] placeholder-[#9b9a97] outline-none shadow-2xs transition-all"
+                  className="w-full px-3.5 py-2.5 sm:py-2 bg-white border border-zinc-300 focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/15 rounded-xl text-base sm:text-xs font-sans text-zinc-900 placeholder-zinc-500 outline-none shadow-2xs transition-all"
                 />
               </div>
 
@@ -380,10 +380,10 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
               <div className="space-y-1.5">
                 <label className="block text-xs font-sans font-semibold text-[#37352f] flex items-center justify-between">
                   <span className="flex items-center gap-1">
-                    <Building className="w-3.5 h-3.5 text-[#787774]" />
+                    <Building className="w-3.5 h-3.5 text-zinc-700" />
                     <span>{t('checkin.orgLabel', '소속 / 학교 / 기관')}</span>
                   </span>
-                  <span className="text-[10px] text-[#787774] font-mono">
+                  <span className="text-[10px] text-zinc-600 font-mono">
                     {t('checkin.optional', '(선택)')}
                   </span>
                 </label>
@@ -393,14 +393,14 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
                   placeholder={t('checkin.orgPlaceholder', '예: WRO Korea, 한국디지털미디어고, KAIST, 지인')}
-                  className="w-full px-3.5 py-2.5 sm:py-2 bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/15 rounded-xl text-base sm:text-xs font-sans text-[#37352f] placeholder-[#9b9a97] outline-none shadow-2xs transition-all"
+                  className="w-full px-3.5 py-2.5 sm:py-2 bg-white border border-zinc-300 focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/15 rounded-xl text-base sm:text-xs font-sans text-zinc-900 placeholder-zinc-500 outline-none shadow-2xs transition-all"
                 />
               </div>
 
               {/* 3. Role / Relation Preset Chips */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-sans font-semibold text-[#37352f] flex items-center gap-1">
-                  <Tag className="w-3.5 h-3.5 text-[#787774]" />
+                  <Tag className="w-3.5 h-3.5 text-zinc-700" />
                   <span>{t('checkin.relationLabel', '방문 구분 / 관계')}</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -415,7 +415,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
                         className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-[11px] font-sans transition-all cursor-pointer border select-none ${
                           isSelected
                             ? 'bg-[#37352f] text-white border-[#37352f] font-medium shadow-2xs'
-                            : 'bg-[#f7f6f3] text-[#787774] hover:text-[#37352f] hover:bg-[#efefed] border-[#e3e2de]'
+                            : 'bg-zinc-100 text-zinc-700 hover:text-zinc-950 hover:bg-zinc-200 border-zinc-300 font-medium'
                         }`}
                       >
                         {label}
@@ -429,10 +429,10 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
               <div className="space-y-1.5">
                 <label className="block text-xs font-sans font-semibold text-[#37352f] flex items-center justify-between">
                   <span className="flex items-center gap-1">
-                    <MessageSquare className="w-3.5 h-3.5 text-[#787774]" />
+                    <MessageSquare className="w-3.5 h-3.5 text-zinc-700" />
                     <span>{t('checkin.msgLabel', '방문 한마디 / 응원 메시지')}</span>
                   </span>
-                  <span className="text-[10px] text-[#787774] font-mono">
+                  <span className="text-[10px] text-zinc-600 font-mono">
                     {t('checkin.optional', '(선택)')}
                   </span>
                 </label>
@@ -445,7 +445,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
                     'checkin.msgPlaceholder',
                     '예: 포트폴리오 잘 둘러보고 갑니다! WRO 2026 대회 응원해요!'
                   )}
-                  className="w-full px-3.5 py-2.5 sm:py-2 bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/15 rounded-xl text-base sm:text-xs font-sans text-[#37352f] placeholder-[#9b9a97] outline-none shadow-2xs resize-none transition-all"
+                  className="w-full px-3.5 py-2.5 sm:py-2 bg-white border border-zinc-300 focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/15 rounded-xl text-base sm:text-xs font-sans text-zinc-900 placeholder-zinc-500 outline-none shadow-2xs resize-none transition-all"
                 />
               </div>
 
@@ -474,7 +474,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="w-full py-2 text-xs text-[#787774] hover:text-[#37352f] font-sans transition-colors cursor-pointer text-center"
+                    className="w-full py-2 text-xs text-zinc-700 hover:text-zinc-950 font-sans font-medium transition-colors cursor-pointer text-center"
                   >
                     {t('common.cancel', '취소')}
                   </button>
@@ -482,7 +482,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="w-full py-2.5 px-3 rounded-lg text-xs font-sans text-[#787774] hover:text-[#37352f] hover:bg-[#f7f6f3] transition-colors cursor-pointer text-center"
+                    className="w-full py-2.5 px-3 rounded-lg text-xs font-sans font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors cursor-pointer text-center"
                   >
                     {t('checkin.skipAndExplore', '체크인 없이 포트폴리오 바로 둘러보기')}
                   </button>
@@ -493,7 +493,7 @@ export const VisitorCheckinModal: React.FC<VisitorCheckinModalProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="px-5 sm:px-6 py-2.5 sm:py-3 bg-[#fbfbfa] border-t border-[#e3e2de] text-center flex items-center justify-center gap-1.5 text-[11px] font-sans text-[#787774] shrink-0">
+        <div className="px-5 sm:px-6 py-2.5 sm:py-3 bg-[#fbfbfa] border-t border-[#e3e2de] text-center flex items-center justify-center gap-1.5 text-[11px] font-sans text-zinc-700 shrink-0">
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
           <span>
             {t('checkin.footer', '체크인 시 관리자 대시보드에 실시간 방문자로 기록됩니다')}

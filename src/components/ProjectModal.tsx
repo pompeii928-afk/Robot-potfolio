@@ -251,7 +251,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 <span>연구 일지 (Research Logs)</span>
                 {researchLogsCount > 0 && (
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                       activeTab === 'research-logs'
                         ? 'bg-white/25 text-white dark:bg-black/25 dark:text-black'
                         : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200'
@@ -479,19 +479,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     >
                       {project.specs.dimensions && (
                         <div>
-                          <span className="text-[#787774] mr-1">{t('modal.dimensions', 'Dimensions')}:</span>
+                          <span className="text-zinc-700 mr-1">{t('modal.dimensions', 'Dimensions')}:</span>
                           <span className="font-semibold text-zinc-900 dark:text-white">{project.specs.dimensions}</span>
                         </div>
                       )}
                       {project.specs.weight && (
                         <div>
-                          <span className="text-[#787774] mr-1">{t('modal.weight', 'Weight')}:</span>
+                          <span className="text-zinc-700 mr-1">{t('modal.weight', 'Weight')}:</span>
                           <span className="font-semibold text-zinc-900 dark:text-white">{project.specs.weight}</span>
                         </div>
                       )}
                       {project.specs.speed && (
                         <div>
-                          <span className="text-[#787774] mr-1">{t('modal.speed', 'Max Speed')}:</span>
+                          <span className="text-zinc-700 mr-1">{t('modal.speed', 'Max Speed')}:</span>
                           <span className="font-semibold text-zinc-900 dark:text-white">{project.specs.speed}</span>
                         </div>
                       )}

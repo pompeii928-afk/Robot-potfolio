@@ -213,14 +213,14 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
               <h3 className="font-sans text-base font-bold text-[#37352f] tracking-tight">
                 {isEditing ? '유튜브 영상 항목 수정' : '새 유튜브 영상 등록'}
               </h3>
-              <p className="text-[11px] font-mono text-[#787774]">
+              <p className="text-[11px] font-mono text-zinc-700">
                 YouTube URL 입력 시 고화질 썸네일과 영상 정보가 자동 연동됩니다.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-md text-[#787774] hover:text-[#37352f] hover:bg-[#efefed] transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-zinc-700 hover:text-[#37352f] hover:bg-[#efefed] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -251,7 +251,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                 >
                   {isFetchingInfo ? (
                     <>
-                      <RefreshCw className="w-3 h-3 animate-spin text-[#787774]" />
+                      <RefreshCw className="w-3 h-3 animate-spin text-zinc-700" />
                       <span>불러오는 중...</span>
                     </>
                   ) : fetchSuccess ? (
@@ -276,7 +276,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                 placeholder="https://www.youtube.com/watch?v=y4K_5A4wNrw 또는 https://youtu.be/..."
                 className="w-full px-3.5 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-1 focus:ring-[#2383e2] text-xs font-mono text-[#37352f] outline-none"
               />
-              <p className="text-[11px] text-[#787774] font-sans">
+              <p className="text-[11px] text-zinc-700 font-sans">
                 💡 일반 영상 링크, 쇼츠(Shorts), 공유 링크(youtu.be), 라이브 링크 모두 지원됩니다.
               </p>
             </div>
@@ -303,7 +303,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                     썸네일 연동 상태
                   </span>
                   {liveVideoId && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f1f1ef] text-[#787774]">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f1f1ef] text-zinc-700">
                       ID: {liveVideoId}
                     </span>
                   )}
@@ -465,7 +465,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeTag(idx)}
-                      className="text-[#787774] hover:text-rose-600 cursor-pointer"
+                      className="text-zinc-700 hover:text-rose-600 cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>

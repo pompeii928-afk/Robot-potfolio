@@ -137,7 +137,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="lg:col-span-5 space-y-3">
             <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-3.5 shadow-2xs">
               <div className="flex items-center justify-between pb-2.5 px-1 border-b border-zinc-100 dark:border-zinc-800 mb-3">
-                <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-150">
+                <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
                   <ImageIcon className="w-3.5 h-3.5 text-zinc-600" />
                   <span>ACTIVE SYSTEM VIEWPORT</span>
                 </div>
@@ -158,7 +158,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   src={aboutData.heroImage || '/src/assets/images/hero_robot_arm_1786764552106.jpg'}
                   alt="Robotic System"
                   className={`w-full h-full object-cover object-center rounded-lg transition-all duration-300 ease-out ${
-                    imageZoomed ? 'scale-105' : 'group-hover:scale-102'
+                    imageZoomed ? 'scale-105' : 'group-hover:scale-[1.02]'
                   }`}
                   referrerPolicy="no-referrer"
                 />

@@ -201,14 +201,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     onClick={() => onAddProject && onAddProject()}
                     className="rounded-2xl border border-dashed border-[#e2e0da] dark:border-white/15 bg-white/40 dark:bg-white/[0.02] p-10 flex flex-col items-center justify-center text-center space-y-3 transition-colors hover:bg-white dark:hover:bg-white/[0.04] cursor-pointer min-h-[360px]"
                   >
-                    <div className="w-10 h-10 rounded-full border border-[#e2e0da] dark:border-white/20 flex items-center justify-center text-[#6e6d6a]">
+                    <div className="w-10 h-10 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center text-zinc-700">
                       <Plus className="w-5 h-5" />
                     </div>
                     <div>
                       <h3 className="text-base font-sans font-bold text-[#0a0a0a] dark:text-[#f4f2ee] mb-1">
                         {project.title}
                       </h3>
-                      <p className="text-xs text-[#6e6d6a] dark:text-[#a3a29e]">
+                      <p className="text-xs text-zinc-700 dark:text-[#a3a29e]">
                         {project.summary}
                       </p>
                     </div>

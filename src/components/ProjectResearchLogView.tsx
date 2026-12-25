@@ -327,19 +327,19 @@ export const ProjectResearchLogView: React.FC<ProjectResearchLogViewProps> = ({
         {/* Dynamic Project Stats Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-zinc-200 dark:border-white/10 font-mono text-xs">
           <div className="p-2.5 rounded-xl bg-white/60 dark:bg-black/30 border border-zinc-200/80 dark:border-white/10">
-            <span className="text-[10px] text-zinc-500 block uppercase">총 기록된 일지</span>
+            <span className="text-[10px] text-zinc-700 font-semibold block uppercase">총 기록된 일지</span>
             <span className="text-base sm:text-lg font-black text-zinc-900 dark:text-white">
-              {logs.length} <span className="text-xs font-normal text-zinc-500">Entries</span>
+              {logs.length} <span className="text-xs font-normal text-zinc-700">Entries</span>
             </span>
           </div>
           <div className="p-2.5 rounded-xl bg-white/60 dark:bg-black/30 border border-zinc-200/80 dark:border-white/10">
-            <span className="text-[10px] text-zinc-500 block uppercase">최신 연구 일자</span>
+            <span className="text-[10px] text-zinc-700 font-semibold block uppercase">최신 연구 일자</span>
             <span className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
               {logs[0]?.date || '미작성'}
             </span>
           </div>
           <div className="p-2.5 rounded-xl bg-white/60 dark:bg-black/30 border border-zinc-200/80 dark:border-white/10">
-            <span className="text-[10px] text-zinc-500 block uppercase">프로젝트 상태</span>
+            <span className="text-[10px] text-zinc-700 font-semibold block uppercase">프로젝트 상태</span>
             <span className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400">
               {project.status || 'COMPLETED'}
             </span>
@@ -569,7 +569,7 @@ export const ProjectResearchLogView: React.FC<ProjectResearchLogViewProps> = ({
                     {/* Key Metrics Grid */}
                     {log.metrics && log.metrics.length > 0 && (
                       <div className="pt-1">
-                        <span className="text-[11px] font-mono font-bold text-zinc-500 uppercase block mb-2">
+                        <span className="text-[11px] font-mono font-bold text-zinc-700 uppercase block mb-2">
                           실험 측정 데이터 (Key Metrics):
                         </span>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -582,12 +582,12 @@ export const ProjectResearchLogView: React.FC<ProjectResearchLogViewProps> = ({
                                   : 'bg-black/40 border-cyan-500/20 text-white'
                               }`}
                             >
-                              <span className="text-[10px] text-zinc-500 block truncate">
+                              <span className="text-[10px] text-zinc-700 block truncate">
                                 {m.label}
                               </span>
                               <span className="text-base sm:text-lg font-black text-cyan-600 dark:text-cyan-400">
                                 {m.value}{' '}
-                                {m.unit && <span className="text-xs font-normal text-zinc-500">{m.unit}</span>}
+                                {m.unit && <span className="text-xs font-normal text-zinc-700">{m.unit}</span>}
                               </span>
                             </div>
                           ))}

@@ -205,7 +205,7 @@ export const EditReviewModal: React.FC<EditReviewModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-[#787774] hover:text-[#37352f] hover:bg-[#efefed] transition-colors"
+            className="p-1 rounded-md text-zinc-700 hover:text-[#37352f] hover:bg-[#efefed] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -222,7 +222,7 @@ export const EditReviewModal: React.FC<EditReviewModalProps> = ({
 
           {/* Basic Info */}
           <div className="space-y-4">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-[#787774] border-b pb-1">
+            <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-700 border-b pb-1">
               기본 정보
             </h4>
 
@@ -331,7 +331,7 @@ export const EditReviewModal: React.FC<EditReviewModalProps> = ({
 
           {/* Reflections */}
           <div className="space-y-4 pt-2">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-[#787774] border-b pb-1">
+            <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-700 border-b pb-1">
               느낀 점 & 회고
             </h4>
 
@@ -405,7 +405,7 @@ export const EditReviewModal: React.FC<EditReviewModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-[#787774] hover:bg-[#efefed] rounded-lg transition-colors"
+                className="px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-[#efefed] rounded-lg transition-colors"
               >
                 취소
               </button>

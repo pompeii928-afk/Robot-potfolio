@@ -76,7 +76,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'nav.skills': '핵심 역량',
     'nav.experience': '로봇 시스템',
     'nav.youtube': '유튜브 채널',
-    'nav.otherSite': '다른 왭사이트',
+    'nav.otherSite': '다른 웹사이트',
     'nav.contact': 'CONTACT',
     'nav.subtitle': 'ROBOTICS & AUTONOMOUS SYSTEMS',
     'nav.online': 'ONLINE',

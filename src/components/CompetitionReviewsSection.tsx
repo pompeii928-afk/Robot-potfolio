@@ -163,9 +163,9 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
     return (
       <section id="reviews" className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="p-8 text-center bg-[#f7f6f3] rounded-xl border border-[#e3e2de]">
-          <BookOpen className="w-10 h-10 text-[#787774] mx-auto mb-3" />
+          <BookOpen className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
           <h3 className="text-base font-semibold text-[#37352f]">등록된 대회 후기가 없습니다</h3>
-          <p className="text-xs text-[#787774] mt-1">대회 참가 후기 및 회고를 확인하세요.</p>
+          <p className="text-xs text-zinc-700 mt-1">대회 참가 후기 및 회고를 확인하세요.</p>
         </div>
       </section>
     );
@@ -331,7 +331,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                 </h1>
 
                 {/* Metadata badges row */}
-                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#787774]">
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-700">
                   <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f7f6f3] border border-[#e3e2de]">
                     <MapPin className="w-3.5 h-3.5 text-rose-500" />
                     <span>{rev.location || 'GMR Arena, Aerocity, Hyderabad, India'}</span>
@@ -385,7 +385,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                     onClick={() => toggleItem('team-info')}
                     className="flex items-center gap-2 text-left w-full p-2.5 hover:bg-[#f1f1ef] transition-colors cursor-pointer group"
                   >
-                    <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] transition-colors">
+                    <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] transition-colors">
                       {openToggles['team-info'] ? (
                         <ChevronDown className="w-4 h-4" />
                       ) : (
@@ -416,7 +416,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                     onClick={() => toggleItem('site-info')}
                     className="flex items-center gap-2 text-left w-full p-2.5 hover:bg-[#f1f1ef] transition-colors cursor-pointer group"
                   >
-                    <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] transition-colors">
+                    <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] transition-colors">
                       {openToggles['site-info'] ? (
                         <ChevronDown className="w-4 h-4" />
                       ) : (
@@ -446,11 +446,11 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* Notion Table of Contents (목차) Block */}
               <div className="p-4 rounded-xl border border-[#e3e2de] bg-[#fbfbfa] my-4 shadow-2xs">
                 <div className="flex items-center justify-between mb-2.5 pb-1.5 border-b border-[#ecebe8]">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#787774] uppercase tracking-wider">
-                    <ListOrdered className="w-4 h-4 text-zinc-500" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 uppercase tracking-wider">
+                    <ListOrdered className="w-4 h-4 text-zinc-700" />
                     <span>목차 (Table of Contents)</span>
                   </div>
-                  <span className="text-[10px] text-[#9b9a97] font-mono">Notion Index</span>
+                  <span className="text-[10px] text-zinc-600 font-mono">Notion Index</span>
                 </div>
                 <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#5f5e5b]">
                   <a
@@ -529,7 +529,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day1-problems')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day1-problems'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -580,7 +580,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day1-strategy')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day1-strategy'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -676,7 +676,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day2-scores')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day2-scores'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -741,7 +741,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day2-surprise')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day2-surprise'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -808,7 +808,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                               alt="서프라이즈 미션 1"
                               className="w-full h-44 object-cover object-center group-hover:scale-105 transition-transform"
                             />
-                            <div className="p-2 text-center text-xs font-mono text-[#787774] bg-white border-t border-[#e3e2de]">
+                            <div className="p-2 text-center text-xs font-mono text-zinc-700 bg-white border-t border-[#e3e2de]">
                               서프라이즈 미션.jpg
                             </div>
                           </div>
@@ -818,7 +818,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                               alt="서프라이즈 미션 2"
                               className="w-full h-44 object-cover object-center group-hover:scale-105 transition-transform"
                             />
-                            <div className="p-2 text-center text-xs font-mono text-[#787774] bg-white border-t border-[#e3e2de]">
+                            <div className="p-2 text-center text-xs font-mono text-zinc-700 bg-white border-t border-[#e3e2de]">
                               서프라이즈 미션_2.jpg
                             </div>
                           </div>
@@ -833,7 +833,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day2-strategy')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day2-strategy'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -862,7 +862,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day2-code')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day2-code'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -887,7 +887,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                             <Lock className="w-2.5 h-2.5" />
                             관리자 인증
                           </span>
-                          <Download className="w-3.5 h-3.5 text-[#787774] group-hover:text-[#37352f]" />
+                          <Download className="w-3.5 h-3.5 text-zinc-700 group-hover:text-[#37352f]" />
                         </button>
                       </div>
                     )}
@@ -899,7 +899,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day2-problems')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day2-problems'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -930,7 +930,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day2-mustfix')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day2-mustfix'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -983,7 +983,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day3-scores')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day3-scores'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1034,7 +1034,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day3-challenge')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day3-challenge'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1107,7 +1107,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                               alt="챌린지 미션 1"
                               className="w-full h-44 object-cover object-center group-hover:scale-105 transition-transform"
                             />
-                            <div className="p-2 text-center text-xs font-mono text-[#787774] bg-white border-t border-[#e3e2de]">
+                            <div className="p-2 text-center text-xs font-mono text-zinc-700 bg-white border-t border-[#e3e2de]">
                               챌린지 미션.png
                             </div>
                           </div>
@@ -1117,7 +1117,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                               alt="챌린지 미션 2"
                               className="w-full h-44 object-cover object-center group-hover:scale-105 transition-transform"
                             />
-                            <div className="p-2 text-center text-xs font-mono text-[#787774] bg-white border-t border-[#e3e2de]">
+                            <div className="p-2 text-center text-xs font-mono text-zinc-700 bg-white border-t border-[#e3e2de]">
                               챌린지 미션_2.jpg
                             </div>
                           </div>
@@ -1132,7 +1132,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day3-strategy')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day3-strategy'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1171,7 +1171,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day3-code')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day3-code'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1196,7 +1196,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                             <Lock className="w-2.5 h-2.5" />
                             관리자 인증
                           </span>
-                          <Download className="w-3.5 h-3.5 text-[#787774] group-hover:text-[#37352f]" />
+                          <Download className="w-3.5 h-3.5 text-zinc-700 group-hover:text-[#37352f]" />
                         </button>
                       </div>
                     )}
@@ -1208,7 +1208,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day3-problems')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day3-problems'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1239,7 +1239,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('day3-mustfix')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['day3-mustfix'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1300,7 +1300,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                         <Lock className="w-2.5 h-2.5" />
                         관리자 인증
                       </span>
-                      <Download className="w-3.5 h-3.5 text-[#787774] group-hover:text-pink-700" />
+                      <Download className="w-3.5 h-3.5 text-zinc-700 group-hover:text-pink-700" />
                     </button>
                   </div>
                 )}
@@ -1325,7 +1325,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('feelings-good')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['feelings-good'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1352,7 +1352,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('feelings-regret')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['feelings-regret'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1379,7 +1379,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('feelings-lack')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['feelings-lack'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1406,7 +1406,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('feelings-mistakes')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['feelings-mistakes'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1450,7 +1450,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('rules-place')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['rules-place'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1481,7 +1481,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('rules-key')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['rules-key'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1507,7 +1507,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('rules-damage')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['rules-damage'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1533,7 +1533,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                       onClick={() => toggleItem('rules-diff')}
                       className="flex items-center gap-2 text-left w-full font-medium text-sm sm:text-base text-[#37352f] cursor-pointer group"
                     >
-                      <span className="p-0.5 rounded text-[#787774] group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
+                      <span className="p-0.5 rounded text-zinc-700 group-hover:text-[#37352f] group-hover:bg-[#efefed] transition-colors">
                         {openToggles['rules-diff'] ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
@@ -1556,7 +1556,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               </div>
 
               {/* Bottom Notion Page Source Footer */}
-              <div className="pt-6 mt-6 border-t border-[#f1f0ee] flex flex-col sm:flex-row items-center justify-between text-xs text-[#787774] gap-2">
+              <div className="pt-6 mt-6 border-t border-[#f1f0ee] flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-700 gap-2">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   <span>노션 실시간 연동 문서 · Verified Match Debrief</span>

@@ -47,13 +47,13 @@ export const AdminBar: React.FC<AdminBarProps> = ({
           </div>
 
           {displayEmail && (
-            <span className="text-[11px] font-mono text-[#787774] flex items-center gap-1">
-              <Mail className="w-3 h-3 text-[#9b9a97]" />
+            <span className="text-[11px] font-mono text-zinc-700 flex items-center gap-1">
+              <Mail className="w-3 h-3 text-zinc-600" />
               <span>{displayEmail}</span>
             </span>
           )}
 
-          <span className="hidden md:inline text-[#787774] text-xs">
+          <span className="hidden md:inline text-zinc-700 text-xs">
             • 포트폴리오 내용 실시간 편집 및 방문자 체크인 명단 확인이 가능합니다.
           </span>
         </div>
@@ -78,10 +78,10 @@ export const AdminBar: React.FC<AdminBarProps> = ({
             <button
               onClick={onOpenWebsites}
               className="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#efefed] border border-[#e3e2de] text-[#37352f] font-sans font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-              title="다른 왭사이트 섹션으로 이동"
+              title="다른 웹사이트 섹션으로 이동"
             >
               <Globe className="w-3.5 h-3.5 text-blue-600" />
-              <span>다른 왭사이트</span>
+              <span>다른 웹사이트</span>
             </button>
           )}
 
@@ -101,7 +101,7 @@ export const AdminBar: React.FC<AdminBarProps> = ({
           {onViewPublic && (
             <button
               onClick={onViewPublic}
-              className="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#efefed] border border-[#e3e2de] text-[#787774] hover:text-[#37352f] font-sans font-medium text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
+              className="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#efefed] border border-[#e3e2de] text-zinc-700 hover:text-[#37352f] font-sans font-medium text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>방문자 모드로 전환</span>
@@ -111,7 +111,7 @@ export const AdminBar: React.FC<AdminBarProps> = ({
           <button
             onClick={handleLogout}
             id="admin-logout-btn"
-            className="px-2.5 py-1.5 rounded-md bg-white hover:bg-rose-50 border border-[#e3e2de] hover:border-rose-200 text-[#787774] hover:text-rose-600 font-sans font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            className="px-2.5 py-1.5 rounded-md bg-white hover:bg-rose-50 border border-[#e3e2de] hover:border-rose-200 text-zinc-700 hover:text-rose-600 font-sans font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
             title="End Admin Session"
           >
             <LogOut className="w-3.5 h-3.5" />

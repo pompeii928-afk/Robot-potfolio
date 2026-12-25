@@ -48,7 +48,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <h2 className="text-lg font-bold font-sans text-[#37352f]">
               화면을 불러오는 중 문제가 발생했습니다
             </h2>
-            <p className="text-xs text-[#787774] leading-relaxed">
+            <p className="text-xs text-zinc-700 leading-relaxed">
               일시적인 로컬 브라우저 상태 충돌일 수 있습니다. 아래 버튼을 눌러 초기화하고 다시 접속하세요.
             </p>
             {error && (

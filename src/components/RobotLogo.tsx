@@ -32,7 +32,7 @@ export const RobotLogo: React.FC<RobotLogoProps> = ({
           <span className="font-sans text-[#37352f] font-bold tracking-tight text-sm sm:text-base">
             K.F.C. Code Chaser
           </span>
-          <span className="text-[10px] text-[#787774] font-mono tracking-tight uppercase">
+          <span className="text-[10px] text-zinc-700 font-mono tracking-tight uppercase">
             Autonomous Robotics Team
           </span>
         </div>

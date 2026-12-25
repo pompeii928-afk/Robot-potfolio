@@ -23,6 +23,7 @@ import { parseLdrParts } from '../utils/studioHelper';
 import { formatFileSize } from '../utils/codeFileHelper';
 import {
   downloadStudioFile,
+  fetchStudioCandidateLdrTexts,
   fetchStudioLdrText,
   fetchStudioPreview,
 } from '../utils/studioStorage';
@@ -589,54 +590,86 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       setLoadingProgress(12);
       setLoadingStatus('부품 라이브러리 인덱스 확인 중...');
 
-      const assembly = parseLdrAssembly(ldrText);
-      if (assembly.placements.length === 0) {
-        setRenderError('표시할 수 있는 3D 부품 데이터를 찾지 못했습니다.');
-        setLoading3d(false);
-        return;
-      }
-
       const [colorsMap, catalog] = await Promise.all([loadLdrawColors(), loadLdrawCatalog()]);
       if (disposed) return;
       colorsMapRef = colorsMap;
       catalog.descriptions.forEach((v, k) => partDescriptions.set(k, v));
 
-      // Resolve part IDs through alias table — zero 404 requests!
-      const missingSet = new Set<string>();
-      const resolvedPlacements: Array<{
-        resolvedId: string;
-        colorCode: number;
-        step: number;
-        sceneMatrix: THREE.Matrix4;
-        origin: THREE.Vector3;
-      }> = [];
-      const uniqueResolved = new Set<string>();
+      const resolveAssemblyFromText = (sourceText: string) => {
+        const parsed = parseLdrAssembly(sourceText);
+        const missing = new Set<string>();
+        const sampleUnmatched: string[] = [];
+        const resolved: Array<{
+          resolvedId: string;
+          colorCode: number;
+          step: number;
+          sceneMatrix: THREE.Matrix4;
+          origin: THREE.Vector3;
+        }> = [];
+        const unique = new Set<string>();
 
-      for (const p of assembly.placements) {
-        const resolvedId = resolvePartId(p.rawPartName, catalog);
-        if (!resolvedId) {
-          missingSet.add(p.partId);
-          continue;
+        for (const p of parsed.placements) {
+          const resolvedId = resolvePartId(p.rawPartName, catalog);
+          if (!resolvedId) {
+            missing.add(p.partId);
+            if (sampleUnmatched.length < 5 && !sampleUnmatched.includes(p.rawPartName)) {
+              sampleUnmatched.push(p.rawPartName);
+            }
+            continue;
+          }
+          const sceneMatrix = ldrawMatrixToSceneMatrix(p.matrix);
+          const origin = new THREE.Vector3(
+            sceneMatrix.elements[12],
+            sceneMatrix.elements[13],
+            sceneMatrix.elements[14]
+          );
+          unique.add(resolvedId);
+          resolved.push({
+            resolvedId,
+            colorCode: p.colorCode,
+            step: p.step,
+            sceneMatrix,
+            origin,
+          });
         }
-        const sceneMatrix = ldrawMatrixToSceneMatrix(p.matrix);
-        const origin = new THREE.Vector3(
-          sceneMatrix.elements[12],
-          sceneMatrix.elements[13],
-          sceneMatrix.elements[14]
-        );
-        uniqueResolved.add(resolvedId);
-        resolvedPlacements.push({
-          resolvedId,
-          colorCode: p.colorCode,
-          step: p.step,
-          sceneMatrix,
-          origin,
-        });
+        return { parsed, missing, sampleUnmatched, resolved, unique };
+      };
+
+      let match = resolveAssemblyFromText(ldrText);
+
+      // If cached LDR (e.g. legacy model2.ldr/modelv2.ldr from an earlier upload) yielded 0 parts,
+      // automatically extract and try standard model.ldr directly from the original .io archive.
+      if (match.unique.size === 0 && file.name.toLowerCase().endsWith('.io')) {
+        setLoadingStatus('원본 .io에서 표준 model.ldr 확인 중...');
+        const candidates = await fetchStudioCandidateLdrTexts(file);
+        if (disposed) return;
+        for (const cand of candidates) {
+          const candMatch = resolveAssemblyFromText(cand.text);
+          if (candMatch.unique.size > match.unique.size) {
+            match = candMatch;
+            if (candMatch.unique.size > 0) break;
+          }
+        }
       }
 
-      const uniqueList = Array.from(uniqueResolved);
+      const assembly = match.parsed;
+      const missingSet = match.missing;
+      const resolvedPlacements = match.resolved;
+      const uniqueList = Array.from(match.unique);
+
       if (uniqueList.length === 0) {
-        setRenderError('지원되는 표준 LEGO 부품을 찾지 못했습니다.');
+        console.warn('[StudioViewer] No parts resolved.', {
+          placementCount: assembly.placements.length,
+          catalogSize: catalog.partSet.size,
+          samples: match.sampleUnmatched,
+        });
+        const sampleText =
+          match.sampleUnmatched.length > 0
+            ? ` (감지된 부품: ${match.sampleUnmatched.slice(0, 3).join(', ')})`
+            : '';
+        setRenderError(
+          `지원되는 표준 LEGO 부품을 찾지 못했습니다.${sampleText}`
+        );
         setMissingPartsCount(missingSet.size);
         setLoading3d(false);
         return;

@@ -200,6 +200,73 @@ export async function fetchStudioLdrText(file: ProjectStudioFile): Promise<strin
 }
 
 /**
+ * Extracts all candidate .ldr/.mpd texts (prioritizing standard model.ldr) directly from
+ * the original .io zip archive stored in Firestore chunks. Used as an automatic fallback
+ * for previously uploaded files whose cached LDR came from proprietary model2.ldr/modelv2.ldr.
+ */
+export async function fetchStudioCandidateLdrTexts(
+  file: ProjectStudioFile
+): Promise<Array<{ entryName: string; text: string }>> {
+  const results: Array<{ entryName: string; text: string }> = [];
+  if (!file.name.toLowerCase().endsWith('.io')) return results;
+
+  try {
+    let buffer: ArrayBuffer | null = null;
+    if (!isFirestoreStudioFile(file)) {
+      const res = await fetch(file.fileUrl);
+      if (res.ok) buffer = await res.arrayBuffer();
+    } else {
+      const docId = getStudioDocId(file);
+      const metaSnap = await getDoc(doc(db, STUDIO_COLLECTION, docId));
+      if (!metaSnap.exists()) return results;
+      const fileChunkCount = Number(metaSnap.data()?.fileChunkCount || 0);
+      if (fileChunkCount <= 0) return results;
+
+      const parts: string[] = [];
+      for (let i = 0; i < fileChunkCount; i++) {
+        const chunkSnap = await getDoc(
+          doc(db, STUDIO_COLLECTION, docId, CHUNKS_SUBCOLLECTION, `f_${i}`)
+        );
+        if (chunkSnap.exists()) {
+          parts.push(String(chunkSnap.data()?.data || ''));
+        }
+      }
+      const bytes = base64ToUint8Array(parts.join(''));
+      buffer = bytes.buffer as ArrayBuffer;
+    }
+
+    if (!buffer) return results;
+    const { default: JSZip } = await import('jszip');
+    const zip = await JSZip.loadAsync(buffer);
+    const ldrKeys = Object.keys(zip.files)
+      .filter((k) => {
+        const lower = k.toLowerCase();
+        return !zip.files[k].dir && (lower.endsWith('.ldr') || lower.endsWith('.mpd'));
+      })
+      .sort((a, b) => {
+        const score = (n: string) => {
+          const l = n.toLowerCase();
+          if (l === 'model.ldr') return 0;
+          if (l === 'model2.ldr') return 1;
+          if (l === 'modelv2.ldr') return 2;
+          return 3;
+        };
+        return score(a) - score(b);
+      });
+
+    for (const key of ldrKeys) {
+      const text = await zip.files[key].async('string');
+      if (text && text.trim().length > 0) {
+        results.push({ entryName: key, text });
+      }
+    }
+  } catch (err) {
+    console.warn('[StudioStorage] Archive LDR extraction failed:', err);
+  }
+  return results;
+}
+
+/**
  * Downloads the original .io / .ldr / .mpd file cleanly in the browser.
  */
 export async function downloadStudioFile(file: ProjectStudioFile): Promise<void> {

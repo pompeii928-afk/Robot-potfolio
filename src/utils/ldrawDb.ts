@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const LDRAW_DB_BASE = 'https://ldrawjs.github.io/ldrawjs-db/';
+const LDRAW_DB_MIRROR = 'https://raw.githubusercontent.com/ldrawjs/ldrawjs-db/main/';
 // 1 LDU = 0.0004 m; multiplying glTF metres by 250 gives 1 LDU = 0.1 scene units (1 stud = 2.0 units)
 export const LDU_TO_SCENE = 0.1;
 export const GLB_METRES_TO_SCENE = 250;
@@ -137,8 +138,23 @@ export const DEFAULT_COLOR: LdrawColorDef = {
   finish: 'solid',
 };
 
+async function fetchJsonWithMirror<T>(relPath: string): Promise<T | null> {
+  const bases = [LDRAW_DB_BASE, LDRAW_DB_MIRROR];
+  for (const base of bases) {
+    try {
+      const res = await fetch(`${base}${relPath}`);
+      if (res.ok) {
+        return (await res.json()) as T;
+      }
+    } catch {
+      // Try next mirror
+    }
+  }
+  return null;
+}
+
 export async function loadLdrawColors(): Promise<Map<number, LdrawColorDef>> {
-  if (colorsMapCache) return colorsMapCache;
+  if (colorsMapCache && colorsMapCache.size > 0) return colorsMapCache;
   if (colorsPromise) return colorsPromise;
 
   colorsPromise = (async () => {
@@ -147,13 +163,17 @@ export async function loadLdrawColors(): Promise<Map<number, LdrawColorDef>> {
       'colors_v1'
     );
     let colors: LdrawColorDef[] | null =
-      cached && Date.now() - cached.savedAt < META_TTL_MS ? cached.colors : null;
+      cached &&
+      Array.isArray(cached.colors) &&
+      cached.colors.length > 0 &&
+      Date.now() - cached.savedAt < META_TTL_MS
+        ? cached.colors
+        : null;
 
     if (!colors) {
-      const res = await fetch(`${LDRAW_DB_BASE}colors.json`);
-      if (res.ok) {
-        const data = (await res.json()) as { colors: LdrawColorDef[] };
-        colors = data.colors || [];
+      const data = await fetchJsonWithMirror<{ colors: LdrawColorDef[] }>('colors.json');
+      if (data?.colors && data.colors.length > 0) {
+        colors = data.colors;
         void idbPut(STORE_META, 'colors_v1', { savedAt: Date.now(), colors });
       }
     }
@@ -162,7 +182,7 @@ export async function loadLdrawColors(): Promise<Map<number, LdrawColorDef>> {
     for (const c of colors || []) {
       map.set(c.code, c);
     }
-    colorsMapCache = map;
+    if (map.size > 0) colorsMapCache = map;
     return map;
   })();
 
@@ -183,7 +203,7 @@ interface RawCatalogJson {
 }
 
 export async function loadLdrawCatalog(): Promise<LdrawCatalog> {
-  if (catalogCache) return catalogCache;
+  if (catalogCache && catalogCache.partSet.size > 0) return catalogCache;
   if (catalogPromise) return catalogPromise;
 
   catalogPromise = (async () => {
@@ -192,12 +212,17 @@ export async function loadLdrawCatalog(): Promise<LdrawCatalog> {
       'catalog_v1'
     );
     let raw: RawCatalogJson | null =
-      cached && Date.now() - cached.savedAt < META_TTL_MS ? cached.raw : null;
+      cached &&
+      cached.raw?.parts?.id &&
+      cached.raw.parts.id.length > 0 &&
+      Date.now() - cached.savedAt < META_TTL_MS
+        ? cached.raw
+        : null;
 
     if (!raw) {
-      const res = await fetch(`${LDRAW_DB_BASE}catalog.json`);
-      if (res.ok) {
-        raw = (await res.json()) as RawCatalogJson;
+      const fetched = await fetchJsonWithMirror<RawCatalogJson>('catalog.json');
+      if (fetched?.parts?.id && fetched.parts.id.length > 0) {
+        raw = fetched;
         void idbPut(STORE_META, 'catalog_v1', { savedAt: Date.now(), raw });
       }
     }
@@ -207,7 +232,7 @@ export async function loadLdrawCatalog(): Promise<LdrawCatalog> {
     const ids = raw?.parts?.id || [];
     const descs = raw?.parts?.description || [];
     for (let i = 0; i < ids.length; i++) {
-      const id = ids[i].toLowerCase();
+      const id = String(ids[i]).toLowerCase();
       partSet.add(id);
       if (descs[i]) descriptions.set(id, descs[i]);
     }
@@ -215,7 +240,7 @@ export async function loadLdrawCatalog(): Promise<LdrawCatalog> {
     const aliases: Record<string, string> = {};
     if (raw?.aliases) {
       for (const [k, v] of Object.entries(raw.aliases)) {
-        aliases[k.toLowerCase()] = v.toLowerCase();
+        aliases[k.toLowerCase()] = String(v).toLowerCase();
       }
     }
 
@@ -225,7 +250,7 @@ export async function loadLdrawCatalog(): Promise<LdrawCatalog> {
       aliases,
       libraryUpdate: raw?.libraryUpdate || '',
     };
-    catalogCache = catalog;
+    if (partSet.size > 0) catalogCache = catalog;
     return catalog;
   })();
 
@@ -237,35 +262,81 @@ export async function loadLdrawCatalog(): Promise<LdrawCatalog> {
 }
 
 export function normalizePartId(rawName: string): string {
-  return rawName
+  let s = rawName
     .trim()
+    .replace(/^["']+|["']+$/g, '')
     .replace(/\\/g, '/')
+    .toLowerCase();
+
+  // Extract the first .dat/.ldr/.mpd token if Studio appended trailing metadata
+  const extMatch = s.match(/([a-z0-9_./-]+\.(?:dat|ldr|mpd))/i);
+  if (extMatch) {
+    s = extMatch[1];
+  } else {
+    // Otherwise keep only the first whitespace token
+    s = s.split(/\s+/)[0] || s;
+  }
+
+  return s
     .replace(/^(parts|p|models)\//i, '')
-    .toLowerCase()
     .replace(/\.(dat|ldr|mpd)$/i, '');
 }
 
-export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | null {
-  let id = normalizePartId(rawName);
-  if (!id) return null;
+function checkCatalogWithAliases(id: string, catalog: LdrawCatalog): string | null {
+  let cur = id;
+  for (let i = 0; i < 5; i++) {
+    if (catalog.partSet.has(cur)) return cur;
+    const next = catalog.aliases[cur];
+    if (!next || next === cur) break;
+    cur = next;
+  }
+  return null;
+}
 
-  // Follow alias chain up to 4 hops (e.g. 54696 -> 54696p01)
-  for (let i = 0; i < 4; i++) {
-    if (catalog.partSet.has(id)) return id;
-    const next = catalog.aliases[id];
-    if (!next || next === id) break;
-    id = next;
+export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | null {
+  const normalized = normalizePartId(rawName);
+  if (!normalized) return null;
+
+  // If catalog failed to load transiently, pass through normalized id so .glb fetch can still succeed
+  if (catalog.partSet.size === 0) {
+    if (/\.(ldr|mpd)$/i.test(rawName.trim())) return null;
+    return normalized.split('/').pop() || normalized;
   }
 
-  // Strip common BrickLink Studio print/sub-suffix fallbacks only if exact id missing
-  const trimmed = id.replace(/\.dat$/i, '');
-  if (catalog.partSet.has(trimmed)) return trimmed;
+  // 1. Exact & alias chain lookup
+  const exact = checkCatalogWithAliases(normalized, catalog);
+  if (exact) return exact;
 
-  // Handle "s/" prefix or leading "parts/" residue
-  const baseOnly = trimmed.split('/').pop() || trimmed;
-  if (catalog.partSet.has(baseOnly)) return baseOnly;
-  const aliasBase = catalog.aliases[baseOnly];
-  if (aliasBase && catalog.partSet.has(aliasBase)) return aliasBase;
+  // 2. Basename without folder prefix
+  const baseOnly = normalized.split('/').pop() || normalized;
+  const baseHit = checkCatalogWithAliases(baseOnly, catalog);
+  if (baseHit) return baseHit;
+
+  // 3. Common Studio 2.0 / BrickLink suffix fallbacks (e.g. 3001_0 -> 3001, 54696pb01 -> 54696p01, 32278a -> 32278)
+  const candidates: string[] = [];
+  const push = (v: string) => {
+    if (v && v !== baseOnly && !candidates.includes(v)) candidates.push(v);
+  };
+  push(baseOnly.replace(/^bl_?/i, ''));
+  push(baseOnly.replace(/pb(\d+)/i, 'p$1'));
+  push(baseOnly.replace(/pr(\d+)/i, 'p$1'));
+  push(baseOnly.replace(/c\d+$/i, ''));
+  push(baseOnly.replace(/p\d+[a-z0-9]*$/i, ''));
+  push(baseOnly.replace(/d\d+[a-z0-9]*$/i, ''));
+  push(baseOnly.replace(/[a-z]$/i, ''));
+  push(baseOnly.replace(/[_-]\d+$/i, ''));
+
+  const digitsPrefix = baseOnly.match(/^(\d{3,6})/);
+  if (digitsPrefix) {
+    push(digitsPrefix[1]);
+    push(`${digitsPrefix[1]}p01`);
+    push(`${digitsPrefix[1]}c01`);
+  }
+
+  for (const cand of candidates) {
+    const hit = checkCatalogWithAliases(cand, catalog);
+    if (hit) return hit;
+  }
 
   return null;
 }
@@ -319,7 +390,10 @@ async function fetchSinglePart(partId: string): Promise<LoadedPartAsset | null> 
   let buffer = await idbGet<ArrayBuffer>(STORE_PARTS, partId);
   if (!buffer) {
     try {
-      const res = await fetch(`${LDRAW_DB_BASE}parts/${encodeURIComponent(partId)}.glb`);
+      let res = await fetch(`${LDRAW_DB_BASE}parts/${encodeURIComponent(partId)}.glb`);
+      if (!res.ok) {
+        res = await fetch(`${LDRAW_DB_MIRROR}parts/${encodeURIComponent(partId)}.glb`);
+      }
       if (!res.ok) {
         partAssetCache.set(partId, null);
         return null;
@@ -507,6 +581,21 @@ export function parseLdrAssembly(rawText: string): ParsedAssembly {
   const visiting = new Set<string>();
   let maxStep = 1;
 
+  const findSubmodel = (rawRef: string): ParsedSubmodel | undefined => {
+    const clean = rawRef.trim().replace(/^["']+|["']+$/g, '').toLowerCase().replace(/\\/g, '/');
+    const base = clean.split('/').pop() || clean;
+    const stripped = base.replace(/\.(ldr|mpd|dat)$/i, '');
+    const direct = submodels.get(clean) || submodels.get(base);
+    if (direct) return direct;
+    for (const [k, v] of submodels.entries()) {
+      const kb = k.split('/').pop() || k;
+      if (kb.replace(/\.(ldr|mpd|dat)$/i, '') === stripped) {
+        return v;
+      }
+    }
+    return undefined;
+  };
+
   const walk = (
     model: ParsedSubmodel,
     parentMatrix: THREE.Matrix4,
@@ -524,9 +613,7 @@ export function parseLdrAssembly(rawText: string): ParsedAssembly {
       const worldMat = parentMatrix.clone().multiply(ref.matrix);
       const step = inheritedStep !== null ? inheritedStep : ref.step;
 
-      const refKey = ref.fileName.trim().toLowerCase().replace(/\\/g, '/');
-      const refBase = refKey.split('/').pop() || refKey;
-      const sub = submodels.get(refKey) || submodels.get(refBase);
+      const sub = findSubmodel(ref.fileName);
 
       if (sub) {
         walk(sub, worldMat, resolvedColor, step, depth + 1);
@@ -549,6 +636,18 @@ export function parseLdrAssembly(rawText: string): ParsedAssembly {
   };
 
   walk(root, new THREE.Matrix4(), 71, null, 0);
+
+  // Fallback: if the first 0 FILE block held no direct parts (e.g. Studio header block),
+  // pick the submodel with the most lines and walk from there.
+  if (placements.length === 0 && submodels.size > 1) {
+    let richest = root;
+    submodels.forEach((m) => {
+      if (m.lines.length > richest.lines.length) richest = m;
+    });
+    if (richest !== root) {
+      walk(richest, new THREE.Matrix4(), 71, null, 0);
+    }
+  }
 
   return {
     placements,

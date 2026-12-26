@@ -1,6 +1,7 @@
 import { Language } from '../context/ThemeContext';
 import { PROMO_TRANSLATIONS } from './promoTranslations';
 import { PromoThreeModel } from './promoThreeRenderer';
+import { samplePromoAudioMotion } from './promoBeatData';
 
 export const PROMO_DURATION_SEC = 28.5;
 
@@ -485,8 +486,22 @@ export function renderPromoFrame(
   const fontDisplay = '"Outfit", "Noto Sans KR", "Plus Jakarta Sans", sans-serif';
   const fontMono = '"JetBrains Mono", monospace';
 
+  // Real 30fps bass energy & transient hit envelope extracted from /audio/intro_phonk.mp3
+  const beat = samplePromoAudioMotion(t);
+  const dropActive = t >= 9.0 && t < 26.2;
+  const zoomPulse =
+    1 + beat.hit * (dropActive ? 0.036 : 0.012) + beat.energy * (dropActive ? 0.013 : 0.004);
+  const shakeAmp = dropActive ? Math.max(0, beat.hit - 0.34) * unit * 0.013 : 0;
+  const shakeX = Math.sin(t * 97.3) * shakeAmp;
+  const shakeY = Math.cos(t * 113.7) * shakeAmp;
+
   ctx.save();
   ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#09090b';
+  ctx.fillRect(0, 0, w, h);
+  ctx.translate(w / 2 + shakeX, h / 2 + shakeY);
+  ctx.scale(zoomPulse, zoomPulse);
+  ctx.translate(-w / 2, -h / 2);
 
   // SCENE 1 — HOOK (0.0 – 4.0s)
   if (t < 4.0) {
@@ -1114,121 +1129,121 @@ export function renderPromoFrame(
   }
 
   ctx.restore();
+
+  // Beat-reactive monochrome hit flash & crisp drop strobe synced to actual 808 hits
+  if (dropActive && beat.hit > 0.48) {
+    const flashAlpha = Math.min(0.16, (beat.hit - 0.48) * 0.32);
+    ctx.save();
+    ctx.fillStyle = `rgba(255,255,255,${flashAlpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+  // Sharp drop impact flash right at Scene 3 drop (9.00s – 9.35s)
+  if (t >= 9.0 && t < 9.45) {
+    const p = 1 - seg(t, 9.0, 9.45);
+    ctx.save();
+    ctx.fillStyle = `rgba(255,255,255,${(p * p * 0.45).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Minimalist 124 BPM Electronic Soundtrack (Web Audio API, routed to export!)
+// Real CC BY 3.0 Drift Phonk Soundtrack (/audio/intro_phonk.mp3)
+// Track: Alexi Action — "Ghost (Abstract Electronic Drift)" [CC BY 3.0]
+// Zero synthesized beeps! Trimmed so the exact track drop locks onto 9.0s,
+// normalized to -15 LUFS, and routed directly into MediaRecorder for export.
 // ---------------------------------------------------------------------------
+export const PROMO_AUDIO_URL = '/audio/intro_phonk.mp3';
+export const PROMO_AUDIO_CREDIT =
+  'Music: Alexi Action — Ghost (Abstract Electronic Drift) [CC BY 3.0]';
+
 export interface PromoAudioHandle {
   destination: MediaStreamAudioDestinationNode;
   stop: () => void;
 }
 
+let cachedArrayBufferPromise: Promise<ArrayBuffer | null> | null = null;
+const decodedBufferCache = new WeakMap<AudioContext, AudioBuffer>();
+
+function loadRawAudioBytes(): Promise<ArrayBuffer | null> {
+  if (!cachedArrayBufferPromise) {
+    cachedArrayBufferPromise = fetch(PROMO_AUDIO_URL)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .catch(() => null);
+  }
+  return cachedArrayBufferPromise;
+}
+
+/** Pre-fetches the phonk MP3 so Admin export starts sample-accurately on frame 0. */
+export async function preloadPromoAudio(): Promise<boolean> {
+  const bytes = await loadRawAudioBytes();
+  return Boolean(bytes && bytes.byteLength > 0);
+}
+
 export function startPromoAudio(startOffsetSec: number, muted: boolean): PromoAudioHandle | null {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
     const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      void ctx.resume().catch(() => undefined);
+    }
+
     const master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.34;
+    master.gain.value = muted ? 0 : 0.92;
     const dest = ctx.createMediaStreamDestination();
     master.connect(ctx.destination);
     master.connect(dest);
 
-    const now = ctx.currentTime + 0.04;
-    const beatDur = 60 / 124; // ~0.484s per beat
-    const totalDur = Math.max(0.5, PROMO_DURATION_SEC - startOffsetSec);
-    const endTime = now + totalDur;
+    let stopped = false;
+    let activeSrc: AudioBufferSourceNode | null = null;
+    const playStartedAtPerf = performance.now();
 
-    // Kick & hi-hat grid
-    const firstBeat = Math.ceil(startOffsetSec / beatDur);
-    const arpFreqs = [130.81, 155.56, 196.0, 233.08, 261.63, 196.0, 155.56, 146.83];
+    const startPlaybackFromBuffer = (audioBuf: AudioBuffer) => {
+      if (stopped || ctx.state === 'closed') return;
+      const elapsedSec = (performance.now() - playStartedAtPerf) / 1000;
+      const exactOffset = Math.max(0, startOffsetSec + elapsedSec);
+      if (exactOffset >= audioBuf.duration) return;
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(master);
+      src.start(0, exactOffset);
+      activeSrc = src;
+    };
 
-    for (let b = firstBeat; b * beatDur < PROMO_DURATION_SEC - 0.5; b++) {
-      const songT = b * beatDur;
-      const t = now + (songT - startOffsetSec);
-      if (t >= endTime) break;
-
-      // Energy lift starts at Scene 2 (4.0s) and drops slightly at Outro (24.5s)
-      const isIntro = songT < 4.0;
-      const isOutro = songT >= 24.5;
-
-      // Sub kick on beats
-      if (!isIntro || b % 2 === 0) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(isOutro ? 105 : 138, t);
-        osc.frequency.exponentialRampToValueAtTime(38, t + 0.14);
-        gain.gain.setValueAtTime(isIntro ? 0.25 : isOutro ? 0.35 : 0.52, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-        osc.connect(gain).connect(master);
-        osc.start(t);
-        osc.stop(t + 0.25);
-      }
-
-      // Crisp off-beat metallic tick
-      if (!isIntro && !isOutro) {
-        const tickT = t + beatDur * 0.5;
-        if (tickT < endTime) {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(5200, tickT);
-          gain.gain.setValueAtTime(0.032, tickT);
-          gain.gain.exponentialRampToValueAtTime(0.001, tickT + 0.035);
-          osc.connect(gain).connect(master);
-          osc.start(tickT);
-          osc.stop(tickT + 0.04);
+    const existing = decodedBufferCache.get(ctx);
+    if (existing) {
+      startPlaybackFromBuffer(existing);
+    } else {
+      void loadRawAudioBytes().then(async (bytes) => {
+        if (!bytes || stopped) return;
+        try {
+          const decoded = await ctx.decodeAudioData(bytes.slice(0));
+          decodedBufferCache.set(ctx, decoded);
+          startPlaybackFromBuffer(decoded);
+        } catch {
+          // Ignore decode errors
         }
-      }
-
-      // Minimalist synth arpeggio pulse (8th notes)
-      if (!isIntro && !isOutro) {
-        for (let sub = 0; sub < 2; sub++) {
-          const nt = t + sub * (beatDur * 0.5);
-          if (nt >= endTime) break;
-          const freq = arpFreqs[(b * 2 + sub) % arpFreqs.length];
-          const osc = ctx.createOscillator();
-          const filter = ctx.createBiquadFilter();
-          const gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(songT >= 9 && songT < 16 ? freq * 2 : freq, nt);
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(songT >= 9 && songT < 16 ? 1500 : 950, nt);
-          gain.gain.setValueAtTime(0.085, nt);
-          gain.gain.exponentialRampToValueAtTime(0.001, nt + 0.19);
-          osc.connect(filter).connect(gain).connect(master);
-          osc.start(nt);
-          osc.stop(nt + 0.2);
-        }
-      }
+      });
     }
-
-    // Scene transition impact hits
-    [0.1, 4.0, 6.0, 9.0, 16.0, 20.5, 24.5].forEach((hitSec) => {
-      if (hitSec < startOffsetSec) return;
-      const ht = now + (hitSec - startOffsetSec);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(hitSec === 24.5 ? 220 : 180, ht);
-      osc.frequency.exponentialRampToValueAtTime(42, ht + 0.45);
-      gain.gain.setValueAtTime(0.28, ht);
-      gain.gain.exponentialRampToValueAtTime(0.001, ht + 0.55);
-      osc.connect(gain).connect(master);
-      osc.start(ht);
-      osc.stop(ht + 0.58);
-    });
 
     return {
       destination: dest,
       stop: () => {
+        stopped = true;
         try {
           master.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
           setTimeout(() => {
+            try {
+              activeSrc?.stop();
+            } catch {
+              // ignore
+            }
             void ctx.close().catch(() => undefined);
-          }, 120);
+          }, 90);
         } catch {
           void ctx.close().catch(() => undefined);
         }

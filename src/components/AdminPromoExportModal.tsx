@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, X, Square, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Download, X, Square, Loader2, CheckCircle2, AlertCircle, Music } from 'lucide-react';
 import { CompetitionReviewItem, ProjectItem } from '../types';
 import { fetchStudioPreview } from '../utils/studioStorage';
 import { loadPromoThreeModel } from '../utils/promoThreeRenderer';
 import { PROMO_TRANSLATIONS } from '../utils/promoTranslations';
 import {
+  PROMO_AUDIO_CREDIT,
   PROMO_DURATION_SEC,
   PromoAssets,
   PromoAudioHandle,
   PromoCardAsset,
+  preloadPromoAudio,
   renderPromoFrame,
   startPromoAudio,
 } from '../utils/promoVideoRenderer';
@@ -73,6 +75,8 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [savedFileName, setSavedFileName] = useState<string>('');
+  const [customAudioFile, setCustomAudioFile] = useState<File | null>(null);
+  const customAudioRef = useRef<{ stop: () => void } | null>(null);
 
   const width = resolution === '1080p' ? 1920 : 1280;
   const height = resolution === '1080p' ? 1080 : 720;
@@ -206,6 +210,8 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
     cancelAnimationFrame(rafRef.current);
     audioRef.current?.stop();
     audioRef.current = null;
+    customAudioRef.current?.stop();
+    customAudioRef.current = null;
     const rec = recorderRef.current;
     if (rec && rec.state !== 'inactive') {
       try {
@@ -230,7 +236,7 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
     };
   }, [isOpen]);
 
-  const handleStartExport = () => {
+  const handleStartExport = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -251,13 +257,61 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
     const videoStream = canvas.captureStream(30);
 
     audioRef.current?.stop();
-    const audio = startPromoAudio(0, false);
-    audioRef.current = audio;
+    audioRef.current = null;
+    customAudioRef.current?.stop();
+    customAudioRef.current = null;
 
     const tracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()];
-    if (audio?.destination?.stream) {
-      tracks.push(...audio.destination.stream.getAudioTracks());
+
+    if (customAudioFile) {
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume().catch(() => undefined);
+        }
+        const arrayBuf = await customAudioFile.arrayBuffer();
+        const decoded = await audioCtx.decodeAudioData(arrayBuf);
+        const src = audioCtx.createBufferSource();
+        src.buffer = decoded;
+        const gain = audioCtx.createGain();
+        const startAt = audioCtx.currentTime + 0.04;
+        gain.gain.setValueAtTime(0.01, startAt);
+        gain.gain.linearRampToValueAtTime(0.9, startAt + 0.25);
+        gain.gain.setValueAtTime(0.9, startAt + Math.max(0.5, PROMO_DURATION_SEC - 1.2));
+        gain.gain.linearRampToValueAtTime(0.001, startAt + PROMO_DURATION_SEC);
+        const dest = audioCtx.createMediaStreamDestination();
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.connect(dest);
+        src.start(startAt);
+        src.stop(startAt + PROMO_DURATION_SEC + 0.05);
+        tracks.push(...dest.stream.getAudioTracks());
+        customAudioRef.current = {
+          stop: () => {
+            try {
+              src.stop();
+            } catch {
+              // ignore
+            }
+            void audioCtx.close().catch(() => undefined);
+          },
+        };
+      } catch {
+        setErrorMessage('Could not decode that audio file. Please try MP3/WAV/M4A.');
+        return;
+      }
+    } else {
+      await preloadPromoAudio();
+      const audio = startPromoAudio(0, false);
+      audioRef.current = audio;
+      if (audio?.destination?.stream) {
+        tracks.push(...audio.destination.stream.getAudioTracks());
+      }
     }
+
     const combinedStream = new MediaStream(tracks);
 
     let recorder: MediaRecorder;
@@ -267,8 +321,10 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
         videoBitsPerSecond: resolution === '1080p' ? 6_000_000 : 3_500_000,
       });
     } catch {
-      audio?.stop();
+      audioRef.current?.stop();
       audioRef.current = null;
+      customAudioRef.current?.stop();
+      customAudioRef.current = null;
       setErrorMessage('Failed to initialize MediaRecorder in this browser.');
       return;
     }
@@ -281,6 +337,8 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
     recorder.onstop = () => {
       audioRef.current?.stop();
       audioRef.current = null;
+      customAudioRef.current?.stop();
+      customAudioRef.current = null;
       cancelAnimationFrame(rafRef.current);
       setRecording(false);
 
@@ -428,6 +486,33 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
                   </select>
                 </label>
               )}
+
+              <label className="flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded text-zinc-200 font-mono text-[11px] cursor-pointer">
+                <Music className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                <span className="max-w-[140px] truncate">
+                  {customAudioFile ? customAudioFile.name : 'Custom BGM (Optional)'}
+                </span>
+                <input
+                  type="file"
+                  accept="audio/*"
+                  disabled={recording}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setCustomAudioFile(file);
+                  }}
+                />
+              </label>
+              {customAudioFile && !recording && (
+                <button
+                  type="button"
+                  onClick={() => setCustomAudioFile(null)}
+                  className="text-[11px] font-mono text-zinc-400 hover:text-white cursor-pointer"
+                  title="Use built-in modern track"
+                >
+                  Reset
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -474,6 +559,12 @@ export const AdminPromoExportModal: React.FC<AdminPromoExportModalProps> = ({
               </span>
             )}
           </div>
+
+          {!customAudioFile && (
+            <p className="text-[11px] font-mono text-zinc-500">
+              YouTube description credit: {PROMO_AUDIO_CREDIT}
+            </p>
+          )}
 
           {statusMessage && !errorMessage && !savedFileName && (
             <p className="text-xs text-zinc-300">{statusMessage}</p>

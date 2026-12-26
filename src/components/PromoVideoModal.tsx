@@ -20,6 +20,7 @@ import {
   PromoAssets,
   PromoAudioHandle,
   PromoCardAsset,
+  preloadPromoAudio,
   renderPromoFrame,
   startPromoAudio,
 } from '../utils/promoVideoRenderer';
@@ -428,6 +429,7 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.body.classList.add('modal-open');
+    void preloadPromoAudio();
     currentTimeRef.current = 0;
     playStartOffsetRef.current = 0;
     playStartPerfRef.current = performance.now();

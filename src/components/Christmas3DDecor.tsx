@@ -884,8 +884,8 @@ export const Christmas3DDecor: React.FC = () => {
       const cosA = THREE.MathUtils.clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
       const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
 
-      // Pole direction bends elbows gracefully outward & slightly backward (natural hanging arms!)
-      _pole.set(-0.35, -0.25, poleHintZ).normalize();
+      // Pole direction bends elbows gracefully outward & slightly behind the right-facing chest
+      _pole.set(-0.48, -0.22, poleHintZ).normalize();
       _bendAxis.copy(_pole).addScaledVector(_dir, -_pole.dot(_dir));
       if (_bendAxis.lengthSq() < 1e-5) _bendAxis.set(0, 0, poleHintZ >= 0 ? 1 : -1);
       _bendAxis.normalize();
@@ -935,8 +935,8 @@ export const Christmas3DDecor: React.FC = () => {
     let lastTime = performance.now();
     let elapsed = 0;
 
-    // Continuous angular velocity (~0.78s per grab, silky smooth!)
-    const OMEGA = 3.9;
+    // Relaxed, natural climbing tempo (~1.03s per grab)
+    const OMEGA = 3.05;
     // Start Santa visibly around 22% across viewport right on load
     const baseStartOffsetPx = vpW * 0.22;
 
@@ -1019,36 +1019,35 @@ export const Christmas3DDecor: React.FC = () => {
       );
       const comXWorld = pxToWorldX(comPx);
 
-      // Continuous sinusoidal body sway & 3D yaw twist (ZERO discontinuities!)
-      const swayZ = Math.sin(phiR) * 0.22;
-      const twistY = -0.3 + Math.sin(phiR) * 0.44;
-      const pitchX = 0.08 + Math.sin(phiR * 2) * 0.055;
+      // Natural right-facing (+X) 3/4 view with smooth subtle reach twist & gentle forward lean
+      const swayZ = -0.11 - Math.sin(phiR) * 0.13;
+      const twistY = 0.72 + Math.sin(phiR) * 0.18;
+      const pitchX = 0.04 + Math.sin(phiR * 2) * 0.04;
 
       santaRig.bodyRoot.position.set(comXWorld, comYWorld, 0);
       santaRig.bodyRoot.rotation.set(pitchX, 0, swayZ);
       santaRig.torsoTwist.rotation.y = twistY;
       santaRig.bodyRoot.updateMatrixWorld(true);
 
-      // Real spring-damper secondary motion for floppy Santa hat & gift sack!
-      const hatTarget = 0.2 + swayZ * 1.1 + Math.cos(phiR) * 0.14;
-      hatVel += ((hatTarget - hatAngle) * 58 - hatVel * 7.5) * dt;
+      // Soft plush spring-damper inertia for floppy Santa hat & trailing gift sack
+      const hatTarget = 0.18 + swayZ * 0.9 + Math.cos(phiR) * 0.12;
+      hatVel += ((hatTarget - hatAngle) * 42 - hatVel * 7.2) * dt;
       hatAngle += hatVel * dt;
       santaRig.hatPivot.rotation.z = hatAngle;
-      santaRig.hatPivot.rotation.x = -0.08 + Math.sin(phiR * 2) * 0.09;
+      santaRig.hatPivot.rotation.x = -0.08 + Math.sin(phiR * 2) * 0.07;
 
-      const sackTarget = -swayZ * 0.7;
-      sackVel += ((sackTarget - sackAngle) * 44 - sackVel * 6.5) * dt;
+      const sackTarget = -swayZ * 0.65;
+      sackVel += ((sackTarget - sackAngle) * 34 - sackVel * 6.5) * dt;
       sackAngle += sackVel * dt;
       santaRig.sackPivot.rotation.z = sackAngle;
 
-      // Smooth contralateral hip/knee swing (opposite phase to arms!)
-      santaRig.legL.hipPivot.rotation.x = Math.sin(phiR) * 0.34 - 0.12;
-      santaRig.legR.hipPivot.rotation.x = Math.sin(phiL) * 0.34 - 0.12;
-      santaRig.legL.hipPivot.rotation.z = 0.08 + Math.cos(phiR) * 0.12;
-      santaRig.legR.hipPivot.rotation.z = -0.08 + Math.cos(phiL) * 0.12;
-      // Knees bend backward gently (positive X rotation bends lower leg back!)
-      santaRig.legL.kneePivot.rotation.x = 0.22 + (0.5 + 0.5 * Math.cos(phiR)) * 0.55;
-      santaRig.legR.kneePivot.rotation.x = 0.22 + (0.5 + 0.5 * Math.cos(phiL)) * 0.55;
+      // Smooth contralateral hip/knee swing matching natural right-facing stride
+      santaRig.legL.hipPivot.rotation.x = Math.sin(phiR) * 0.36 - 0.06;
+      santaRig.legR.hipPivot.rotation.x = Math.sin(phiL) * 0.36 - 0.06;
+      santaRig.legL.hipPivot.rotation.z = 0.06 + Math.cos(phiR) * 0.08;
+      santaRig.legR.hipPivot.rotation.z = -0.06 + Math.cos(phiL) * 0.08;
+      santaRig.legL.kneePivot.rotation.x = 0.26 + (0.5 + 0.5 * Math.cos(phiR)) * 0.42;
+      santaRig.legR.kneePivot.rotation.x = 0.26 + (0.5 + 0.5 * Math.cos(phiL)) * 0.42;
 
       // Compute exact 3D world shoulder sockets via matrixWorld
       _shL.set(-0.27, -0.03, 0);
@@ -1056,23 +1055,23 @@ export const Christmas3DDecor: React.FC = () => {
       santaRig.torsoTwist.localToWorld(_shL);
       santaRig.torsoTwist.localToWorld(_shR);
 
-      // Right hand target (locked to 3D cable tube during stance, smooth C2 arc during swing)
+      // Right hand target (far shoulder when facing right => pole bends outward away from viewer)
       const rWireY = getWireYSvg(rPx, vpW);
       _handVec.set(
         pxToWorldX(rPx),
         pxToWorldY(vpH - rWireY - handStateR.ySvgDip),
-        handStateR.zSign * 0.35 * santaScaleWorld
+        -0.06 * santaScaleWorld - handStateR.zSign * 0.16 * santaScaleWorld
       );
-      solveTwoBoneArm(santaRig.armR, _shR, _handVec, 0.85);
+      solveTwoBoneArm(santaRig.armR, _shR, _handVec, -0.75);
 
-      // Left hand target (shifted exactly 180° opposite phase)
+      // Left hand target (near shoulder when facing right => pole bends outward toward viewer)
       const lWireY = getWireYSvg(lPx, vpW);
       _handVec.set(
         pxToWorldX(lPx),
         pxToWorldY(vpH - lWireY - handStateL.ySvgDip),
-        -handStateL.zSign * 0.35 * santaScaleWorld
+        0.06 * santaScaleWorld + handStateL.zSign * 0.16 * santaScaleWorld
       );
-      solveTwoBoneArm(santaRig.armL, _shL, _handVec, -0.85);
+      solveTwoBoneArm(santaRig.armL, _shL, _handVec, 0.75);
 
       // 3. Update 3D sparkles
       for (let i = 0; i < SPARK_COUNT; i++) {

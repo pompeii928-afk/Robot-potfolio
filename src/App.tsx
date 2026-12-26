@@ -17,6 +17,7 @@ import { AdminBar } from './components/AdminBar';
 import { AdminLoginView } from './components/AdminLoginView';
 import { Hero3DLogo } from './components/Hero3DLogo';
 import { SceneStageShowcase } from './components/SceneStageShowcase';
+import { PromoVideoModal } from './components/PromoVideoModal';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { AuthProvider, useAuth } from './firebase/AuthContext';
 import { ToastProvider, useToast } from './components/Toast';
@@ -101,6 +102,9 @@ function PortfolioApp() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
     return checkIsAdminPath() ? '/admin' : '/';
   });
+
+  // Show the full-screen WRO 2026 intro video immediately when the public site loads
+  const [showIntroVideo, setShowIntroVideo] = useState<boolean>(() => !checkIsAdminPath());
 
   const navigateTo = (path: string) => {
     setCurrentPath(path);
@@ -305,6 +309,7 @@ function PortfolioApp() {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.body.classList.contains('modal-open')) return;
       if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
         e.preventDefault();
         setScrollDirection(1);
@@ -842,6 +847,8 @@ function PortfolioApp() {
               {(activeSection === 'all' || activeSection === 'about') && (
                 <HeroSection
                   aboutData={aboutData}
+                  projects={projects}
+                  reviews={reviews}
                   isAdmin={isEditingEnabled}
                   onEditAbout={() => setIsEditAboutOpen(true)}
                   onExploreProjects={() => handleNavigate('experience')}
@@ -1075,6 +1082,15 @@ function PortfolioApp() {
           </div>
         </div>
       )}
+
+      {/* Full-Screen WRO 2026 Intro Film on Site Entry */}
+      <PromoVideoModal
+        isOpen={showIntroVideo && currentPath !== '/admin'}
+        onClose={() => setShowIntroVideo(false)}
+        projects={projects}
+        aboutData={aboutData}
+        reviews={reviews}
+      />
     </div>
   );
 }

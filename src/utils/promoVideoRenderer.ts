@@ -1,3 +1,7 @@
+import { Language } from '../context/ThemeContext';
+import { PROMO_TRANSLATIONS } from './promoTranslations';
+import { PromoThreeModel } from './promoThreeRenderer';
+
 export const PROMO_DURATION_SEC = 28.5;
 
 export type PromoAspect = '16:9' | '9:16';
@@ -18,11 +22,18 @@ export const PROMO_SCENES: PromoSceneMeta[] = [
   { index: 5, label: 'OUTRO', start: 24.5, end: PROMO_DURATION_SEC },
 ];
 
+export interface PromoCardAsset {
+  img: HTMLImageElement | null;
+  label: string;
+}
+
 export interface PromoAssets {
   logoImg: HTMLImageElement | null;
-  heroImg: HTMLImageElement | null;
-  blueprintImg: HTMLImageElement | null;
-  deliveryImg: HTMLImageElement | null;
+  cards: PromoCardAsset[];
+  studioPreviewImg: HTMLImageElement | null;
+  threeModel: PromoThreeModel | null;
+  studioFileName: string;
+  studioLoadingLabel?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -355,14 +366,28 @@ function drawBrandLogo(
   const r = size * 0.22;
   ctx.save();
   drawRoundedRect(ctx, cx - size / 2, cy - size / 2, size, size, r);
-  ctx.fillStyle = inverted ? '#ffffff' : '#000000';
+  // The official logo PNG is white with an orange accent diamond, so always render it
+  // on a dark #1a1a18 rounded square (matching /public/favicon.svg).
+  ctx.fillStyle = '#1a1a18';
   ctx.fill();
-  ctx.clip();
+  ctx.strokeStyle = inverted ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.22)';
+  ctx.lineWidth = Math.max(1.5, size * 0.015);
+  ctx.stroke();
+
   if (img && img.complete && img.naturalWidth > 0) {
-    const pad = size * 0.1;
-    ctx.drawImage(img, cx - size / 2 + pad, cy - size / 2 + pad, size - pad * 2, size - pad * 2);
+    // Preserve natural aspect ratio (503 x 383) with clean padding (object-contain)
+    const maxW = size * 0.78;
+    const maxH = size * 0.78;
+    const natRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
+    let dw = maxW;
+    let dh = dw / natRatio;
+    if (dh > maxH) {
+      dh = maxH;
+      dw = dh * natRatio;
+    }
+    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
   } else {
-    ctx.strokeStyle = inverted ? '#000000' : '#ffffff';
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = size * 0.08;
     ctx.beginPath();
     ctx.moveTo(cx - size * 0.24, cy + size * 0.22);
@@ -425,13 +450,35 @@ function drawCoverImage(
 // ---------------------------------------------------------------------------
 // Main Frame Renderer (6 choreographed keynote scenes)
 // ---------------------------------------------------------------------------
+function drawFitText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  weight: number,
+  baseSize: number,
+  fontFamily: string
+) {
+  let size = Math.max(12, Math.round(baseSize));
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  const measured = ctx.measureText(text).width;
+  if (measured > maxWidth && measured > 0) {
+    size = Math.max(12, Math.floor((size * maxWidth) / measured));
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+  }
+  ctx.fillText(text, x, y);
+}
+
 export function renderPromoFrame(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   tRaw: number,
-  assets: PromoAssets
+  assets: PromoAssets,
+  lang: Language = 'en'
 ) {
+  const copy = PROMO_TRANSLATIONS[lang] || PROMO_TRANSLATIONS.en;
   const t = Math.max(0, Math.min(PROMO_DURATION_SEC, tRaw));
   const portrait = h > w;
   const unit = Math.min(w, h);
@@ -469,8 +516,16 @@ export function renderPromoFrame(
     ctx.globalAlpha = titleP;
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.font = `900 ${Math.round(unit * (portrait ? 0.088 : 0.092))}px ${fontDisplay}`;
-    ctx.fillText('로봇 설계,', w / 2, (portrait ? h * 0.49 : h * 0.56) + (1 - titleP) * 28);
+    drawFitText(
+      ctx,
+      copy.scene1.line1,
+      w / 2,
+      (portrait ? h * 0.49 : h * 0.56) + (1 - titleP) * 28,
+      w * 0.86,
+      900,
+      unit * (portrait ? 0.088 : 0.092),
+      fontDisplay
+    );
     ctx.restore();
 
     const title2P = easeOutExpo(seg(t, 1.25, 2.05));
@@ -478,8 +533,16 @@ export function renderPromoFrame(
     ctx.globalAlpha = title2P;
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.font = `900 ${Math.round(unit * (portrait ? 0.088 : 0.092))}px ${fontDisplay}`;
-    ctx.fillText('이제 브라우저에서.', w / 2, (portrait ? h * 0.57 : h * 0.69) + (1 - title2P) * 28);
+    drawFitText(
+      ctx,
+      copy.scene1.line2,
+      w / 2,
+      (portrait ? h * 0.57 : h * 0.69) + (1 - title2P) * 28,
+      w * 0.86,
+      900,
+      unit * (portrait ? 0.088 : 0.092),
+      fontDisplay
+    );
     ctx.restore();
 
     // Kicker
@@ -488,8 +551,16 @@ export function renderPromoFrame(
     ctx.globalAlpha = kickP;
     ctx.fillStyle = '#a1a1aa';
     ctx.textAlign = 'center';
-    ctx.font = `600 ${Math.round(unit * 0.028)}px ${fontMono}`;
-    ctx.fillText('K.F.C. CODE CHASER  ·  STUDIO 2.0 3D VIEWER', w / 2, h * (portrait ? 0.68 : 0.83));
+    drawFitText(
+      ctx,
+      copy.scene1.kicker,
+      w / 2,
+      h * (portrait ? 0.68 : 0.83),
+      w * 0.86,
+      600,
+      unit * 0.028,
+      fontMono
+    );
     ctx.restore();
 
     // White wipe out into Scene 2
@@ -509,18 +580,17 @@ export function renderPromoFrame(
       ctx.fillRect(0, 0, w, h);
       drawHairlineGrid(ctx, w, h, false, 0.045);
 
-      const problems = ['느린 .dat 로딩', '404 끊김 현상', '브라우저 멈춤'];
+      const problems = copy.scene2.problems;
       ctx.textAlign = 'center';
       problems.forEach((label, i) => {
         const appear = easeOutExpo(seg(local, i * 0.25, i * 0.25 + 0.45));
         const strike = easeOutCubic(seg(local, 0.65 + i * 0.22, 1.05 + i * 0.22));
         const y = h * (0.34 + i * 0.16);
-        const fs = Math.round(unit * (portrait ? 0.085 : 0.082));
+        const fs = Math.round(unit * (portrait ? 0.082 : 0.078));
         ctx.save();
         ctx.globalAlpha = appear;
         ctx.fillStyle = strike > 0.5 ? '#a1a1aa' : '#09090b';
-        ctx.font = `800 ${fs}px ${fontDisplay}`;
-        ctx.fillText(label, w / 2, y + (1 - appear) * 20);
+        drawFitText(ctx, label, w / 2, y + (1 - appear) * 20, w * 0.84, 800, fs, fontDisplay);
 
         if (strike > 0) {
           const tw = ctx.measureText(label).width + 24;
@@ -550,22 +620,38 @@ export function renderPromoFrame(
       const countVal = Math.round(23894 * numP).toLocaleString();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${Math.round(unit * (portrait ? 0.16 : 0.21))}px ${fontDisplay}`;
-      ctx.fillText(`${countVal}+`, w / 2, h * (portrait ? 0.36 : 0.39));
+      drawFitText(
+        ctx,
+        `${countVal}+`,
+        w / 2,
+        h * (portrait ? 0.36 : 0.39),
+        w * 0.88,
+        900,
+        unit * (portrait ? 0.16 : 0.21),
+        fontDisplay
+      );
 
       const subP = easeOutCubic(seg(b, 0.35, 1.0));
       ctx.save();
       ctx.globalAlpha = subP;
       ctx.fillStyle = '#e4e4e7';
-      ctx.font = `700 ${Math.round(unit * (portrait ? 0.052 : 0.052))}px ${fontDisplay}`;
-      ctx.fillText('사전 컴파일된 표준 LDraw / SPIKE 부품', w / 2, h * (portrait ? 0.49 : 0.57));
+      drawFitText(
+        ctx,
+        copy.scene2.statSubtitle,
+        w / 2,
+        h * (portrait ? 0.49 : 0.57),
+        w * 0.86,
+        700,
+        unit * (portrait ? 0.048 : 0.05),
+        fontDisplay
+      );
       ctx.restore();
 
       // 3 crisp stat strips
       const stats = [
-        { k: 'FORMAT', v: 'Binary .glb' },
-        { k: 'CACHE', v: 'IndexedDB' },
-        { k: 'STREAM', v: '16× Parallel' },
+        { k: copy.scene2.statKeys[0], v: 'Binary .glb' },
+        { k: copy.scene2.statKeys[1], v: 'IndexedDB' },
+        { k: copy.scene2.statKeys[2], v: '16× Parallel' },
       ];
       const boxW = portrait ? w * 0.78 : w * 0.23;
       const boxH = portrait ? h * 0.095 : h * 0.15;
@@ -608,76 +694,141 @@ export function renderPromoFrame(
     const pitch = lerp(0.46, 0.34, Math.sin((local / 7.0) * Math.PI));
     const scale = unit * (portrait ? 0.068 : 0.064);
 
-    // Beat 1: Step-by-step assembly (0.0 -> 2.4s)
+    // Beat 1: Step-by-step assembly (0.0 -> 2.45s)
+    const displaySteps = assets.threeModel?.meta.stepCount || 8;
+    let maxStepRatio = 1;
     let maxStep = 8;
     let explode = 0;
-    let badgeText = 'STEP 8 / 8';
-    let caption = '조립 단계 슬라이더';
+    let badgeText = `STEP ${displaySteps} / ${displaySteps}`;
+    let caption = copy.scene3.captionBuild;
     if (local < 2.45) {
-      maxStep = 1 + easeOutCubic(seg(local, 0, 2.2)) * 7.0;
-      badgeText = `STEP ${Math.min(8, Math.max(1, Math.ceil(maxStep)))} / 8`;
-      caption = '단계별 조립 · 화살표 키 지원';
+      const p = easeOutCubic(seg(local, 0, 2.2));
+      maxStepRatio = Math.max(1 / displaySteps, p);
+      maxStep = 1 + p * 7.0;
+      const curStep = Math.min(displaySteps, Math.max(1, Math.ceil(maxStepRatio * displaySteps)));
+      badgeText = `STEP ${curStep} / ${displaySteps}`;
+      caption = copy.scene3.captionBuild;
     }
     // Beat 2: Exploded 3D view (2.45 -> 4.75s)
     else if (local < 4.75) {
       const eIn = easeOutExpo(seg(local, 2.45, 3.35));
       const eOut = easeInOutCubic(seg(local, 3.95, 4.7));
       explode = eIn * (1 - eOut);
-      badgeText = `분해 ${Math.round(explode * 100)}%`;
-      caption = '실시간 3D 분해 뷰 (Exploded View)';
+      badgeText = copy.scene3.explodeLabel(Math.round(explode * 100));
+      caption = copy.scene3.captionExplode;
     }
     // Beat 3: Color -> Monochrome -> Wireframe CAD
     else {
       if (isWire) {
         badgeText = 'CAD WIREFRAME';
-        caption = '외곽선 · 컬러 · 흑백 즉시 전환';
+        caption = copy.scene3.captionWire;
       } else if (isMono) {
         badgeText = 'MONOCHROME';
-        caption = '깔끔한 흑백 엔지니어링 모드';
+        caption = copy.scene3.captionMono;
       } else {
         badgeText = 'STUDIO COLOR';
-        caption = 'ABS 재질 · 반사광 렌더링';
+        caption = copy.scene3.captionColor;
       }
     }
 
-    drawRobot3D(
-      ctx,
-      w / 2,
-      h * (portrait ? 0.50 : 0.53),
-      scale,
+    const activeMode: 'color' | 'mono' | 'wire' = isWire ? 'wire' : isMono ? 'mono' : 'color';
+    const threeCanvas = assets.threeModel?.renderFrame({
+      width: w,
+      height: h,
       yaw,
       pitch,
-      maxStep,
+      maxStepRatio,
       explode,
-      isWire ? 'wire' : isMono ? 'mono' : 'color',
-      true,
-      local,
-      lightBg
-    );
+      mode: activeMode,
+      lightBg,
+    });
 
-    // Top minimal header strip (mirrors actual StudioViewerModal)
-    const barH = Math.max(46, Math.round(h * 0.085));
-    ctx.fillStyle = lightBg ? '#ffffff' : '#18181b';
-    ctx.fillRect(0, 0, w, barH);
-    ctx.fillStyle = lightBg ? '#e4e4e7' : '#3f3f46';
-    ctx.fillRect(0, barH - 1, w, 1);
+    if (threeCanvas) {
+      ctx.drawImage(threeCanvas, 0, 0, w, h);
+    } else if (
+      assets.studioPreviewImg &&
+      assets.studioPreviewImg.complete &&
+      assets.studioPreviewImg.naturalWidth > 0
+    ) {
+      // Fallback to real project Studio 2.0 preview image while WebGL model finishes loading
+      const img = assets.studioPreviewImg;
+      const zoom = 1 + Math.sin((local / 7.0) * Math.PI) * 0.08 + explode * 0.08;
+      const maxW = w * 0.8 * zoom;
+      const maxH = h * 0.66 * zoom;
+      const natRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
+      let dw = maxW;
+      let dh = dw / natRatio;
+      if (dh > maxH) {
+        dh = maxH;
+        dw = dh * natRatio;
+      }
+      ctx.save();
+      if (isMono) ctx.filter = 'grayscale(100%) contrast(1.08)';
+      else if (isWire) ctx.filter = 'grayscale(100%) contrast(1.8) invert(100%)';
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2 + h * 0.02, dw, dh);
+      ctx.restore();
+
+      if (assets.studioLoadingLabel) {
+        ctx.save();
+        ctx.fillStyle = lightBg ? 'rgba(9,9,11,0.82)' : 'rgba(255,255,255,0.9)';
+        ctx.font = `600 ${Math.round(unit * 0.02)}px ${fontMono}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(assets.studioLoadingLabel, w / 2, h * 0.14);
+        ctx.restore();
+      }
+    } else {
+      drawRobot3D(
+        ctx,
+        w / 2,
+        h * (portrait ? 0.50 : 0.53),
+        scale,
+        yaw,
+        pitch,
+        maxStep,
+        explode,
+        activeMode,
+        true,
+        local,
+        lightBg
+      );
+    }
+
+    // Top subtle badge strip positioned below the floating modal header
+    const barTop = Math.max(54, Math.round(h * 0.085));
+    const barH = Math.max(36, Math.round(unit * 0.055));
+    const headerFile =
+      assets.threeModel?.meta.fileName || assets.studioFileName || copy.scene3.defaultFileLabel;
+    const partSuffix = assets.threeModel?.meta.partCount
+      ? copy.scene3.partsSuffix(assets.threeModel.meta.partCount)
+      : '';
+    ctx.save();
+    ctx.fillStyle = lightBg ? 'rgba(255,255,255,0.86)' : 'rgba(24,24,27,0.82)';
+    ctx.fillRect(0, barTop, w, barH);
+    ctx.fillStyle = lightBg ? 'rgba(212,212,216,0.9)' : 'rgba(63,63,70,0.9)';
+    ctx.fillRect(0, barTop + barH - 1, w, 1);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = lightBg ? '#000000' : '#ffffff';
-    ctx.font = `700 ${Math.round(unit * 0.028)}px ${fontMono}`;
-    ctx.fillText('WRO_2026_BOT.io  ·  3D 구조 보기', w * 0.04, barH / 2);
+    ctx.font = `700 ${Math.round(unit * 0.022)}px ${fontMono}`;
+    const maxTitleW = w * 0.62;
+    let headerLabel = `${headerFile}${partSuffix}`;
+    if (ctx.measureText(headerLabel).width > maxTitleW) {
+      headerLabel = headerFile.length > 26 ? `${headerFile.slice(0, 24)}…` : headerFile;
+    }
+    ctx.fillText(headerLabel, w * 0.04, barTop + barH / 2);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = lightBg ? '#000000' : '#ffffff';
-    ctx.font = `700 ${Math.round(unit * 0.024)}px ${fontMono}`;
-    ctx.fillText(badgeText, w * 0.96, barH / 2);
+    ctx.font = `700 ${Math.round(unit * 0.021)}px ${fontMono}`;
+    ctx.fillText(badgeText, w * 0.96, barTop + barH / 2);
+    ctx.restore();
 
-    // Bottom dock bar
-    const dockW = portrait ? w * 0.88 : w * 0.56;
-    const dockH = Math.max(48, Math.round(unit * 0.075));
+    // Caption bar placed cleanly above the floating bottom player controls
+    const dockW = portrait ? w * 0.9 : Math.min(w * 0.62, 760);
+    const dockH = Math.max(44, Math.round(unit * 0.068));
     const dockX = (w - dockW) / 2;
-    const dockY = h - dockH - h * 0.05;
-    ctx.fillStyle = lightBg ? '#ffffff' : '#18181b';
+    const dockY = h - dockH - Math.max(92, h * 0.14);
+    ctx.fillStyle = lightBg ? 'rgba(255,255,255,0.94)' : 'rgba(24,24,27,0.94)';
     ctx.strokeStyle = lightBg ? '#d4d4d8' : '#52525b';
     ctx.lineWidth = 1.5;
     ctx.fillRect(dockX, dockY, dockW, dockH);
@@ -695,8 +846,7 @@ export function renderPromoFrame(
 
     ctx.textAlign = 'center';
     ctx.fillStyle = lightBg ? '#09090b' : '#ffffff';
-    ctx.font = `700 ${Math.round(unit * 0.032)}px ${fontDisplay}`;
-    ctx.fillText(caption, w / 2, dockY + dockH / 2 - 1);
+    drawFitText(ctx, caption, w / 2, dockY + dockH / 2 - 1, dockW - 28, 700, unit * 0.028, fontDisplay);
   }
 
   // SCENE 4 — FEATURE CUTS (16.0 – 20.5s)
@@ -704,24 +854,28 @@ export function renderPromoFrame(
     const local = t - 16.0;
     const cut = Math.min(2, Math.floor(local / 1.5));
     const ct = local - cut * 1.5;
+    const realBomPills =
+      assets.threeModel?.meta.bomPills && assets.threeModel.meta.bomPills.length > 0
+        ? assets.threeModel.meta.bomPills
+        : ['67718 · Hub ×1', '54696 · Motor ×2', '37308 · Sensor ×2'];
     const slides = [
       {
         num: '01',
-        title: '부품 클릭 & BOM 목록',
-        desc: '부품 번호 · 색상 · 수량 · 썸네일 자동 집계',
-        pills: ['67718 · Hub ×1', '54696 · Motor ×2', '37308 · Sensor ×2'],
+        title: copy.scene4.slides[0].title,
+        desc: copy.scene4.slides[0].desc,
+        pills: realBomPills,
       },
       {
         num: '02',
-        title: '원클릭 카메라 프리셋',
-        desc: 'ISO · FRONT · TOP · SIDE 부드러운 3D 전환',
+        title: copy.scene4.slides[1].title,
+        desc: copy.scene4.slides[1].desc,
         pills: ['ISO', 'FRONT', 'TOP', 'SIDE'],
       },
       {
         num: '03',
-        title: 'Studio 2.0 원본 업로드',
-        desc: '.io 압축에서 model.ldr 자동 추출 · 최대 20MB',
-        pills: ['DROP .io', 'AUTO EXTRACT', 'INSTANT 3D'],
+        title: copy.scene4.slides[2].title,
+        desc: copy.scene4.slides[2].desc,
+        pills: copy.scene4.slide3Tags,
       },
     ];
     const s = slides[cut];
@@ -732,21 +886,38 @@ export function renderPromoFrame(
 
     const p = easeOutExpo(seg(ct, 0, 0.5));
     ctx.textAlign = 'left';
-    const leftX = portrait ? w * 0.1 : w * 0.11;
+    const leftX = portrait ? w * 0.09 : w * 0.11;
+    const maxTextW = w - leftX * 2;
 
     ctx.save();
     ctx.globalAlpha = p;
     ctx.fillStyle = dark ? '#71717a' : '#a1a1aa';
-    ctx.font = `700 ${Math.round(unit * 0.048)}px ${fontMono}`;
+    ctx.font = `700 ${Math.round(unit * 0.045)}px ${fontMono}`;
     ctx.fillText(s.num, leftX, h * 0.28 + (1 - p) * 20);
 
     ctx.fillStyle = dark ? '#ffffff' : '#09090b';
-    ctx.font = `900 ${Math.round(unit * (portrait ? 0.082 : 0.095))}px ${fontDisplay}`;
-    ctx.fillText(s.title, leftX, h * 0.42 + (1 - p) * 26);
+    drawFitText(
+      ctx,
+      s.title,
+      leftX,
+      h * 0.41 + (1 - p) * 26,
+      maxTextW,
+      900,
+      unit * (portrait ? 0.078 : 0.088),
+      fontDisplay
+    );
 
     ctx.fillStyle = dark ? '#d4d4d8' : '#52525b';
-    ctx.font = `500 ${Math.round(unit * (portrait ? 0.036 : 0.04))}px ${fontDisplay}`;
-    ctx.fillText(s.desc, leftX, h * 0.54 + (1 - p) * 18);
+    drawFitText(
+      ctx,
+      s.desc,
+      leftX,
+      h * 0.52 + (1 - p) * 18,
+      maxTextW,
+      500,
+      unit * (portrait ? 0.036 : 0.038),
+      fontDisplay
+    );
     ctx.restore();
 
     // Clean boxed tags (sharp monochrome rectangles, no pill gradients)
@@ -782,17 +953,23 @@ export function renderPromoFrame(
     ctx.fillStyle = '#09090b';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle grayscale photo cards collage
-    const cards: Array<{ img: HTMLImageElement | null; label: string }> = [
-      { img: assets.heroImg, label: 'WRO 2026 PROJECT' },
-      { img: assets.blueprintImg, label: '3D CAD & RESEARCH LOG' },
-      { img: assets.deliveryImg, label: 'CODE & COMPETITION' },
-    ];
-    const cw = portrait ? w * 0.8 : w * 0.27;
+    // Real WRO 2026 project photos collage
+    const cards: PromoCardAsset[] =
+      assets.cards.length > 0
+        ? assets.cards.slice(0, 3)
+        : [
+            { img: null, label: copy.scene5.defaultLabels[0] },
+            { img: null, label: copy.scene5.defaultLabels[1] },
+            { img: null, label: copy.scene5.defaultLabels[2] },
+          ];
+    const cardCount = cards.length;
+    const cw = portrait ? w * 0.8 : w * (cardCount === 1 ? 0.56 : cardCount === 2 ? 0.40 : 0.27);
     const ch = portrait ? h * 0.16 : h * 0.34;
+    const totalRowW = cardCount * cw + Math.max(0, cardCount - 1) * (w * 0.02);
+    const startX = (w - totalRowW) / 2;
     cards.forEach((c, i) => {
       const cp = easeOutExpo(seg(local, i * 0.16, 0.75 + i * 0.16));
-      const x = portrait ? (w - cw) / 2 : w * 0.075 + i * (cw + w * 0.02);
+      const x = portrait ? (w - cw) / 2 : startX + i * (cw + w * 0.02);
       const y = portrait ? h * 0.30 + i * (ch + h * 0.022) : h * 0.36;
       ctx.save();
       ctx.globalAlpha = cp;
@@ -804,10 +981,13 @@ export function renderPromoFrame(
         ctx.beginPath();
         ctx.rect(x, y + offsetY, cw, ch);
         ctx.clip();
-        ctx.filter = 'grayscale(100%) contrast(1.1)';
+        ctx.filter = 'grayscale(100%) contrast(1.08)';
         drawCoverImage(ctx, c.img, x, y + offsetY, cw, ch);
         ctx.restore();
-        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        const grad = ctx.createLinearGradient(0, y + offsetY + ch * 0.45, 0, y + offsetY + ch);
+        grad.addColorStop(0, 'rgba(0,0,0,0.08)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.78)');
+        ctx.fillStyle = grad;
         ctx.fillRect(x, y + offsetY, cw, ch);
       } else {
         ctx.fillStyle = '#18181b';
@@ -816,8 +996,13 @@ export function renderPromoFrame(
       ctx.strokeRect(x, y + offsetY, cw, ch);
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'left';
-      ctx.font = `700 ${Math.round(unit * 0.024)}px ${fontMono}`;
-      ctx.fillText(c.label, x + 16, y + offsetY + ch - 22);
+      ctx.font = `700 ${Math.round(unit * 0.023)}px ${fontMono}`;
+      const maxLabelW = cw - 32;
+      let labelText = c.label.toUpperCase();
+      while (labelText.length > 4 && ctx.measureText(labelText).width > maxLabelW) {
+        labelText = `${labelText.slice(0, -2)}…`;
+      }
+      ctx.fillText(labelText, x + 16, y + offsetY + ch - 22);
       ctx.restore();
     });
 
@@ -827,22 +1012,33 @@ export function renderPromoFrame(
     ctx.globalAlpha = hp;
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${Math.round(unit * (portrait ? 0.072 : 0.072))}px ${fontDisplay}`;
-    ctx.fillText('설계부터 대회 기록까지 한곳에.', w / 2, h * (portrait ? 0.16 : 0.21));
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = `600 ${Math.round(unit * 0.028)}px ${fontMono}`;
-    ctx.fillText(
-      '프로젝트 · 연구 일지 · 대회 여정 · 후기 · 한/영 전환',
+    drawFitText(
+      ctx,
+      copy.scene5.headline,
       w / 2,
-      h * (portrait ? 0.23 : 0.29)
+      h * (portrait ? 0.16 : 0.21),
+      w * 0.88,
+      900,
+      unit * (portrait ? 0.068 : 0.068),
+      fontDisplay
+    );
+    ctx.fillStyle = '#a1a1aa';
+    drawFitText(
+      ctx,
+      copy.scene5.subline,
+      w / 2,
+      h * (portrait ? 0.23 : 0.29),
+      w * 0.88,
+      600,
+      unit * 0.026,
+      fontMono
     );
     ctx.restore();
 
-    // Footer ticker
+    // Footer ticker placed comfortably above bottom controls
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e4e4e7';
-    ctx.font = `600 ${Math.round(unit * 0.028)}px ${fontDisplay}`;
-    ctx.fillText('K.F.C. Code Chaser — WRO Robotics Engineering Archive', w / 2, h * 0.86);
+    drawFitText(ctx, copy.scene5.footer, w / 2, h * (portrait ? 0.83 : 0.79), w * 0.88, 600, unit * 0.024, fontDisplay);
   }
 
   // SCENE 6 — OUTRO / CALL TO ACTION (24.5 – 28.5s)
@@ -871,11 +1067,27 @@ export function renderPromoFrame(
     ctx.globalAlpha = tp;
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${Math.round(unit * (portrait ? 0.088 : 0.096))}px ${fontDisplay}`;
-    ctx.fillText('지금 직접 돌려보세요.', w / 2, h * (portrait ? 0.50 : 0.55) + (1 - tp) * 24);
+    drawFitText(
+      ctx,
+      copy.scene6.headline,
+      w / 2,
+      h * (portrait ? 0.50 : 0.55) + (1 - tp) * 24,
+      w * 0.88,
+      900,
+      unit * (portrait ? 0.078 : 0.088),
+      fontDisplay
+    );
     ctx.fillStyle = '#a1a1aa';
-    ctx.font = `600 ${Math.round(unit * 0.032)}px ${fontMono}`;
-    ctx.fillText('K.F.C. CODE CHASER', w / 2, h * (portrait ? 0.60 : 0.67));
+    drawFitText(
+      ctx,
+      copy.scene6.subline,
+      w / 2,
+      h * (portrait ? 0.59 : 0.65),
+      w * 0.86,
+      600,
+      unit * 0.03,
+      fontMono
+    );
     ctx.restore();
 
     // Sharp white CTA bar
@@ -883,15 +1095,14 @@ export function renderPromoFrame(
     ctx.save();
     ctx.globalAlpha = bp;
     const btnW = portrait ? w * 0.72 : Math.round(unit * 0.58);
-    const btnH = Math.round(unit * 0.088);
+    const btnH = Math.round(unit * 0.082);
     const bx = (w - btnW) / 2;
-    const by = h * (portrait ? 0.68 : 0.75);
+    const by = h * (portrait ? 0.67 : 0.73);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(bx, by, btnW, btnH);
     ctx.fillStyle = '#000000';
     ctx.textAlign = 'center';
-    ctx.font = `800 ${Math.round(unit * 0.032)}px ${fontMono}`;
-    ctx.fillText('3D VIEWER  ·  PORTFOLIO', w / 2, by + btnH / 2);
+    drawFitText(ctx, copy.scene6.cta, w / 2, by + btnH / 2, btnW - 24, 800, unit * 0.03, fontMono);
     ctx.restore();
 
     // Clean fade-to-black tail

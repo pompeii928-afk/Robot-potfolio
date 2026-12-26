@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Edit3, ChevronRight, Play } from 'lucide-react';
-import { AboutConfig } from '../types';
+import { Edit3, ChevronRight } from 'lucide-react';
+import { AboutConfig, CompetitionReviewItem, ProjectItem } from '../types';
 import { useLanguage } from '../context/ThemeContext';
 import { getLocalizedAbout } from '../utils/translationHelper';
 import { BUNDLED_ASSETS, resolveAssetUrl } from '../utils/assetHelper';
-import { PromoVideoModal } from './PromoVideoModal';
 
 interface HeroSectionProps {
   aboutData: AboutConfig;
+  projects?: ProjectItem[];
+  reviews?: CompetitionReviewItem[];
   isAdmin?: boolean;
   onEditAbout?: () => void;
   onExploreProjects?: () => void;
@@ -16,13 +17,14 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   aboutData,
+  projects = [],
+  reviews = [],
   isAdmin = false,
   onEditAbout,
   onExploreProjects,
 }) => {
   const { lang, t } = useLanguage();
   const [imageZoomed, setImageZoomed] = useState(false);
-  const [showPromoModal, setShowPromoModal] = useState(false);
 
   const localizedAbout = getLocalizedAbout(aboutData, lang);
   const displayQuote = localizedAbout.quote;
@@ -99,14 +101,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <ChevronRight className="w-4 h-4" />
                 </button>
               )}
-              <button
-                onClick={() => setShowPromoModal(true)}
-                id="open-promo-video-btn"
-                className="px-5 py-2.5 rounded-md text-xs font-sans font-semibold flex items-center gap-2 bg-white text-black border border-black hover:bg-zinc-100 transition-colors cursor-pointer"
-              >
-                <Play className="w-3.5 h-3.5 fill-black" />
-                <span>홍보 영상</span>
-              </button>
             </div>
           </div>
 
@@ -131,11 +125,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
       </div>
-
-      <PromoVideoModal
-        isOpen={showPromoModal}
-        onClose={() => setShowPromoModal(false)}
-      />
     </section>
   );
 };

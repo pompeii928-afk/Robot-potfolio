@@ -1023,9 +1023,9 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
               {file.name}
             </h3>
             <p className="text-[11px] text-zinc-600 font-mono mt-0.5">
-              {parsedCount > 0 ? `${parsedCount.toLocaleString()}개 부품 · ` : ''}
+              {parsedCount > 0 ? `${parsedCount.toLocaleString()} ${t('studio.partsUnit', 'parts')} · ` : ''}
               {formatFileSize(file.size)}
-              {stepCount > 1 && viewMode === '3d' ? ` · ${stepCount}단계` : ''}
+              {stepCount > 1 && viewMode === '3d' ? ` · ${stepCount} ${t('studio.stepsUnit', 'steps')}` : ''}
             </p>
           </div>
 
@@ -1041,7 +1041,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                 }`}
               >
                 <List className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">부품 목록</span>
+                <span className="hidden sm:inline">{t('studio.partsList', 'Parts List')}</span>
               </button>
             )}
             <button
@@ -1111,11 +1111,11 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
 
           {viewMode === '3d' && file.ldrUrl && !loading3d && !renderError && (
             <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono text-zinc-500">
-              <span>드래그: 회전</span>
+              <span>{t('studio.hintDrag', 'Drag: Rotate')}</span>
               <span>·</span>
-              <span>휠: 확대</span>
+              <span>{t('studio.hintWheel', 'Scroll: Zoom')}</span>
               <span>·</span>
-              <span>클릭: 부품 정보</span>
+              <span>{t('studio.hintClick', 'Click: Part Info')}</span>
             </div>
           )}
         </div>
@@ -1215,7 +1215,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
               {/* Missing custom parts note */}
               {!loading3d && !renderError && missingPartsCount > 0 && (
                 <div className="absolute top-3 right-3 px-2 py-1 bg-white border border-zinc-300 text-[10px] font-mono text-zinc-600">
-                  커스텀 부품 {missingPartsCount}개 제외
+                  {t('studio.customExcluded', 'Custom parts skipped:')} {missingPartsCount}
                 </div>
               )}
 
@@ -1224,7 +1224,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                 <div className="absolute top-0 right-0 bottom-0 w-72 max-w-[85%] bg-white border-l border-zinc-300 flex flex-col z-20">
                   <div className="px-3 py-2.5 border-b border-zinc-200 flex items-center justify-between">
                     <span className="text-xs font-bold font-mono text-black">
-                      부품 목록 ({bomEntries.length}종)
+                      {t('studio.partsList', 'Parts List')} ({bomEntries.length} {t('studio.typesUnit', 'types')})
                     </span>
                     <button
                       type="button"
@@ -1279,17 +1279,17 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                     type="button"
                     onClick={() => setDockOpen((v) => !v)}
                     className="px-2.5 py-0.5 bg-white border border-b-0 border-zinc-300 text-[10px] font-mono text-zinc-600 hover:text-black flex items-center gap-1 cursor-pointer"
-                    title="단축키: H"
+                    title={t('studio.shortcutH', 'Shortcut: H')}
                   >
                     {dockOpen ? (
                       <>
                         <ChevronDown className="w-3 h-3" />
-                        <span>도구 숨기기</span>
+                        <span>{t('studio.hideTools', 'Hide Tools')}</span>
                       </>
                     ) : (
                       <>
                         <ChevronUp className="w-3 h-3" />
-                        <span>도구 열기</span>
+                        <span>{t('studio.showTools', 'Show Tools')}</span>
                       </>
                     )}
                   </button>
@@ -1334,7 +1334,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
 
                       {/* Explode slider */}
                       <div className="flex items-center gap-1.5 pr-3 border-r border-zinc-200">
-                        <span className="text-[11px] text-zinc-600">분해</span>
+                        <span className="text-[11px] text-zinc-600">{t('studio.explode', 'Explode')}</span>
                         <input
                           type="range"
                           min={0}
@@ -1362,7 +1362,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                           type="button"
                           onClick={() => applyPresetRef.current?.('iso')}
                           className="p-1 text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
-                          title={t('studio.resetCamera', '시점 초기화')}
+                          title={t('studio.resetCamera', 'Reset view')}
                         >
                           <RotateCcw className="w-3 h-3" />
                         </button>
@@ -1379,7 +1379,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                               : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
                           }`}
                         >
-                          {monochrome ? '흑백' : '컬러'}
+                          {monochrome ? t('studio.mono', 'Mono') : t('studio.color', 'Color')}
                         </button>
                         <button
                           type="button"
@@ -1390,7 +1390,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                               : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
                           }`}
                         >
-                          외곽선
+                          {t('studio.edges', 'Edges')}
                         </button>
                       </div>
                     </div>

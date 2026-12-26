@@ -510,15 +510,15 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                       <FlaskConical className="w-4 h-4 text-black shrink-0" />
                       <div>
                         <h4 className="text-xs sm:text-sm font-bold text-black">
-                          {researchLogsCount}개의 연구 일지가 등록되어 있습니다.
+                          {researchLogsCount} {t('modal.researchLogsSummary', '개의 연구 일지가 등록되어 있습니다.')}
                         </h4>
                         <p className="text-[11px] text-zinc-600 font-mono">
-                          실험 과정, 측정 수치 및 분석 일지 확인
+                          {t('modal.researchLogsHint', '실험 과정, 측정 수치 및 분석 일지 확인')}
                         </p>
                       </div>
                     </div>
                     <span className="text-xs font-mono font-bold text-black shrink-0">
-                      보기 →
+                      {t('modal.viewAction', '보기')} →
                     </span>
                   </div>
                 )}
@@ -532,10 +532,10 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                       <Box className="w-4 h-4 text-black shrink-0" />
                       <div>
                         <h4 className="text-xs sm:text-sm font-bold text-black">
-                          Studio 2.0 설계 파일 ({effectiveStudioFiles.length})
+                          {t('modal.studioFilesTitle', 'Studio 2.0 설계 파일')} ({effectiveStudioFiles.length})
                         </h4>
                         <p className="text-[11px] text-zinc-600 font-mono">
-                          클릭하여 미리보기 및 3D 구조 확인
+                          {t('modal.studioFilesHint', '클릭하여 미리보기 및 3D 구조 확인')}
                         </p>
                       </div>
                     </div>

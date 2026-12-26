@@ -102,9 +102,9 @@ Cordialement,`,
 };
 
 export const openGmailCompose = (langParam?: Language) => {
-  let activeLang: Language = langParam || 'ko';
+  let activeLang: Language = langParam || 'en';
   if (!langParam && typeof window !== 'undefined') {
-    const stored = localStorage.getItem('kfc_language') as Language;
+    const stored = localStorage.getItem('kfc_language_v2') as Language;
     if (stored && TEMPLATES[stored]) {
       activeLang = stored;
     }

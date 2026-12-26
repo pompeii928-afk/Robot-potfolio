@@ -19,6 +19,7 @@ import { Hero3DLogo } from './components/Hero3DLogo';
 import { SceneStageShowcase } from './components/SceneStageShowcase';
 import { PromoVideoModal } from './components/PromoVideoModal';
 import { AdminPromoExportModal } from './components/AdminPromoExportModal';
+import { ChristmasOverlay } from './components/ChristmasOverlay';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { AuthProvider, useAuth } from './firebase/AuthContext';
 import { ToastProvider, useToast } from './components/Toast';
@@ -1101,6 +1102,9 @@ function PortfolioApp() {
         aboutData={aboutData}
         reviews={reviews}
       />
+
+      {/* Tasteful Christmas Special Snowfall & Fairy Lights */}
+      <ChristmasOverlay />
     </div>
   );
 }

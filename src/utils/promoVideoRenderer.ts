@@ -1130,6 +1130,56 @@ export function renderPromoFrame(
 
   ctx.restore();
 
+  // Christmas Special: crisp deterministic falling snow + subtle holiday top lights
+  const isLightScene = t >= 9.0 && t < 14.75;
+  const snowCount = 58;
+  ctx.save();
+  for (let i = 0; i < snowCount; i++) {
+    const seed = (i * 9301 + 49297) % 233280;
+    const rn = seed / 233280;
+    const speedY = 0.08 + ((i * 37) % 100) / 720; // normalized screen heights / sec
+    const xBase = (rn + (i * 0.6180339)) % 1;
+    const yNorm = ((t * speedY) + ((i * 0.271828) % 1)) % 1.06 - 0.03;
+    const sway = Math.sin(t * (0.9 + (i % 5) * 0.22) + i * 1.7) * 0.018;
+    const fx = ((xBase + sway + 1) % 1) * w;
+    const fy = yNorm * h;
+    const r = (1.6 + (i % 4) * 0.95) * (unit / 900);
+    const alpha = 0.35 + (i % 5) * 0.12;
+
+    if (isLightScene) {
+      ctx.beginPath();
+      ctx.arc(fx, fy, r + 0.9, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(100,116,139,${(alpha * 0.28).toFixed(3)})`;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(fx, fy, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+    ctx.fill();
+  }
+
+  // Subtle festive micro-garland glow along the very top edge during intro/outro
+  if (t < 4.0 || t >= 24.5) {
+    const garlandColors = ['#fbbf24', '#ef4444', '#10b981', '#fef3c7'];
+    const bulbCount = 12;
+    for (let i = 0; i < bulbCount; i++) {
+      const bx = ((i + 0.5) / bulbCount) * w;
+      const by = (i % 2 === 0 ? 0.018 : 0.032) * h;
+      const pulse = 0.45 + 0.55 * Math.sin(t * 3.1 + i * 1.15);
+      const col = garlandColors[i % garlandColors.length];
+      ctx.globalAlpha = 0.26 * pulse;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(bx, by, unit * 0.014, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.85 * pulse;
+      ctx.beginPath();
+      ctx.arc(bx, by, unit * 0.004, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
   // Beat-reactive monochrome hit flash & crisp drop strobe synced to actual 808 hits
   if (dropActive && beat.hit > 0.48) {
     const flashAlpha = Math.min(0.16, (beat.hit - 0.48) * 0.32);

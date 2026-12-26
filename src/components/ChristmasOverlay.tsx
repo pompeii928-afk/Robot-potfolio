@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Snowflake } from 'lucide-react';
+import { Christmas3DDecor } from './Christmas3DDecor';
+import { MerryChristmasIntro } from './MerryChristmasIntro';
+import {
+  WIRE_HEIGHT_PX,
+  WIRE_PATH_D,
+  WIRE_VIEWBOX_W,
+  getWireYSvg,
+} from '../utils/christmasWire';
 
 interface Flake {
   x: number;
@@ -13,17 +21,23 @@ interface Flake {
   isStar: boolean;
 }
 
+interface ChristmasOverlayProps {
+  showIntro?: boolean;
+}
+
 const STORAGE_KEY = 'kfc_christmas_enabled';
 
 const LIGHT_COLORS = ['#fbbf24', '#ef4444', '#10b981', '#fef3c7', '#f87171', '#34d399'];
+const BULB_COUNT = 16;
 
-export const ChristmasOverlay: React.FC = () => {
+export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = true }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [enabled, setEnabled] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved === null ? true : saved === '1';
   });
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -105,7 +119,6 @@ export const ChristmasOverlay: React.FC = () => {
         if (f.isStar) {
           drawCrystal(f.x, f.y, f.r, f.opacity);
         } else {
-          // Subtle slate-ice rim so flakes read clearly on BOTH light white & dark surfaces
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r + 0.8, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(148, 163, 184, ${(f.opacity * 0.34).toFixed(3)})`;
@@ -131,42 +144,62 @@ export const ChristmasOverlay: React.FC = () => {
 
   return (
     <>
+      {/* Large Opening Cursive "Merry Christmas" Handwriting Intro */}
+      {showIntro && enabled && !introDone && (
+        <MerryChristmasIntro onDone={() => setIntroDone(true)} />
+      )}
+
       {enabled && (
         <>
-          {/* Minimal Festive Top Fairy-Light Wire */}
+          {/* Continuous Visible Scalloped Fairy-Light Cord (Exact Match for 3D Santa Grip Path) */}
           <div
-            className="fixed top-0 inset-x-0 pointer-events-none z-[55] h-7 overflow-hidden flex items-start justify-around px-2"
+            className="fixed top-0 inset-x-0 pointer-events-none z-[55]"
+            style={{ height: `${WIRE_HEIGHT_PX}px` }}
             aria-hidden="true"
           >
             <svg
-              className="absolute top-0 left-0 w-full h-7 text-zinc-400/50"
-              viewBox="0 0 1200 28"
+              className="absolute top-0 left-0 w-full h-full text-zinc-600/75"
+              viewBox={`0 0 ${WIRE_VIEWBOX_W} ${WIRE_HEIGHT_PX}`}
               preserveAspectRatio="none"
             >
               <path
-                d="M0,4 Q150,22 300,4 T600,4 T900,4 T1200,4"
+                d={WIRE_PATH_D}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1"
+                strokeWidth="1.8"
+                vectorEffect="non-scaling-stroke"
               />
             </svg>
-            {Array.from({ length: 16 }).map((_, idx) => {
+            {Array.from({ length: BULB_COUNT }).map((_, idx) => {
+              const frac = (idx + 0.5) / BULB_COUNT;
+              const wireY = getWireYSvg(frac * WIRE_VIEWBOX_W, WIRE_VIEWBOX_W);
               const color = LIGHT_COLORS[idx % LIGHT_COLORS.length];
-              const yOffset = idx % 2 === 0 ? 'mt-2' : 'mt-3.5';
               return (
-                <span
+                <div
                   key={idx}
-                  className={`${yOffset} relative w-1.5 h-1.5 rounded-full animate-pulse`}
+                  className="absolute -translate-x-1/2 flex flex-col items-center"
                   style={{
-                    backgroundColor: color,
-                    boxShadow: `0 0 8px ${color}`,
-                    animationDuration: `${1.8 + (idx % 4) * 0.45}s`,
-                    animationDelay: `${(idx % 5) * 0.25}s`,
+                    left: `${frac * 100}%`,
+                    top: `${wireY - 1}px`,
                   }}
-                />
+                >
+                  <span className="w-[3px] h-[3px] bg-zinc-700 rounded-t-[1px]" />
+                  <span
+                    className="w-2 h-2 rounded-full animate-pulse"
+                    style={{
+                      backgroundColor: color,
+                      boxShadow: `0 0 9px ${color}`,
+                      animationDuration: `${1.8 + (idx % 4) * 0.45}s`,
+                      animationDelay: `${(idx % 5) * 0.25}s`,
+                    }}
+                  />
+                </div>
               );
             })}
           </div>
+
+          {/* Compact 3D Christmas Tree & Wire-Swinging Monkey Santa */}
+          <Christmas3DDecor />
 
           {/* Crisp Falling Snowfall Canvas */}
           <canvas
@@ -177,20 +210,23 @@ export const ChristmasOverlay: React.FC = () => {
         </>
       )}
 
-      {/* Subtle Floating Snow Toggle Chip */}
+      {/* Subtle Floating Holiday Toggle Chip */}
       <button
         type="button"
         onClick={() => setEnabled((v) => !v)}
         id="christmas-snow-toggle-btn"
-        title={enabled ? 'Hide snow' : 'Show snow'}
-        aria-label={enabled ? 'Hide snow' : 'Show snow'}
+        title={enabled ? 'Hide Christmas theme' : 'Show Christmas theme'}
+        aria-label={enabled ? 'Hide Christmas theme' : 'Show Christmas theme'}
         className={`fixed bottom-4 right-4 z-[65] w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-sm ${
           enabled
             ? 'bg-zinc-950 text-white border-zinc-800 hover:bg-zinc-800'
             : 'bg-white/90 text-zinc-500 border-zinc-300 hover:text-black hover:border-zinc-500'
         }`}
       >
-        <Snowflake className={`w-4 h-4 ${enabled ? 'animate-spin' : ''}`} style={enabled ? { animationDuration: '12s' } : undefined} />
+        <Snowflake
+          className={`w-4 h-4 ${enabled ? 'animate-spin' : ''}`}
+          style={enabled ? { animationDuration: '12s' } : undefined}
+        />
       </button>
     </>
   );

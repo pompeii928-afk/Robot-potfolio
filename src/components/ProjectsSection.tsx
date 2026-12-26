@@ -10,8 +10,9 @@ import {
   FlaskConical,
   Box,
 } from 'lucide-react';
-import { ProjectItem } from '../types';
+import { ProjectItem, ProjectStudioFile } from '../types';
 import { ProjectModal } from './ProjectModal';
+import { StudioViewerModal } from './StudioViewerModal';
 import { ConfirmModal } from './modals/ConfirmModal';
 import { useLanguage } from '../context/ThemeContext';
 import { getLocalizedProject } from '../utils/translationHelper';
@@ -40,6 +41,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const localizedProjects = projects.map((p) => getLocalizedProject(p, lang));
 
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [directStudioFile, setDirectStudioFile] = useState<ProjectStudioFile | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<ProjectItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -293,9 +295,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </div>
                       )}
                       {studioFiles.length > 0 && (
-                        <div className="font-mono text-[11px] text-white font-semibold bg-black/90 px-2 py-0.5 rounded border border-black flex items-center gap-1">
-                          <Box className="w-3 h-3" />
-                          <span>{studioFiles.length} Studio 2.0</span>
+                        <div className="font-mono text-[11px] text-white font-bold bg-zinc-950/95 px-2.5 py-1 rounded border border-sky-400/80 shadow-[0_0_14px_rgba(56,189,248,0.3)] flex items-center gap-1.5">
+                          <Box className="w-3.5 h-3.5 text-sky-400" />
+                          <span>
+                            {lang === 'ko' ? '3D 모델 포함' : '3D Model'}
+                          </span>
                         </div>
                       )}
                       {codeFiles.length > 0 && (
@@ -307,6 +311,23 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </div>
                       )}
                     </div>
+
+                    {/* Prominent One-Click 3D Launch Button directly on project card */}
+                    {studioFiles.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDirectStudioFile(studioFiles[0]);
+                        }}
+                        className="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-sky-500 text-white border border-sky-400/80 shadow-[0_6px_20px_rgba(0,0,0,0.32)] flex items-center gap-1.5 text-xs font-sans font-bold transition-all cursor-pointer group/btn3d"
+                        aria-label={lang === 'ko' ? '3D 모델 바로 열기' : 'Open 3D Viewer'}
+                      >
+                        <Box className="w-3.5 h-3.5 text-sky-300 group-hover/btn3d:text-white transition-colors" />
+                        <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 opacity-80" />
+                      </button>
+                    )}
                   </div>
 
                   {/* Card Details */}
@@ -330,11 +351,26 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-zinc-200 flex items-center justify-between text-xs font-sans">
-                      <span className="text-zinc-600 font-mono">{project.status}</span>
-                      <span className="font-semibold text-black flex items-center gap-1 group-hover:underline underline-offset-4">
-                        {t('projects.details', '상세 보기')}
-                      </span>
+                    <div className="pt-4 border-t border-zinc-200 flex items-center justify-between text-xs font-sans gap-2">
+                      <span className="text-zinc-600 font-mono truncate">{project.status}</span>
+                      <div className="flex items-center gap-3 shrink-0">
+                        {studioFiles.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDirectStudioFile(studioFiles[0]);
+                            }}
+                            className="inline-flex items-center gap-1 text-sky-700 hover:text-sky-900 font-bold cursor-pointer"
+                          >
+                            <Box className="w-3.5 h-3.5" />
+                            <span>{lang === 'ko' ? '3D 열기' : 'Open 3D'}</span>
+                          </button>
+                        )}
+                        <span className="font-semibold text-black flex items-center gap-1 group-hover:underline underline-offset-4">
+                          {t('projects.details', '상세 보기')}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -382,10 +418,17 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <div className="flex flex-wrap items-center gap-4 sm:gap-6 self-end md:self-auto shrink-0 font-sans text-xs">
                     <span className="text-zinc-600 font-mono">{project.status}</span>
                     {studioFiles.length > 0 && (
-                      <span className="flex items-center gap-1 text-black font-semibold font-mono">
-                        <Box className="w-3.5 h-3.5" />
-                        <span>{studioFiles.length} Studio 2.0</span>
-                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDirectStudioFile(studioFiles[0]);
+                        }}
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-950 hover:bg-sky-500 text-white border border-sky-400/70 font-bold font-sans transition-colors cursor-pointer"
+                      >
+                        <Box className="w-3.5 h-3.5 text-sky-300" />
+                        <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
+                      </button>
                     )}
                     {(project.projectType === 'research-log' ||
                       project.title?.toUpperCase().includes('ODOM')) && (
@@ -429,6 +472,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           }
           setSelectedProject(updated);
         }}
+      />
+
+      {/* Direct One-Click 3D CAD Viewer Modal */}
+      <StudioViewerModal
+        file={directStudioFile}
+        initialMode="3d"
+        onClose={() => setDirectStudioFile(null)}
       />
 
       {/* Delete Confirmation Modal */}

@@ -1103,8 +1103,8 @@ function PortfolioApp() {
         reviews={reviews}
       />
 
-      {/* Tasteful Christmas Special Snowfall & Fairy Lights */}
-      <ChristmasOverlay />
+      {/* Tasteful Christmas Special Snowfall, Fairy Lights, 3D Decor & Post-Video Cursive Intro */}
+      <ChristmasOverlay showIntro={currentPath !== '/admin' && !showIntroVideo} />
     </div>
   );
 }

@@ -43,6 +43,7 @@ import {
 
 interface StudioViewerModalProps {
   file: ProjectStudioFile | null;
+  initialMode?: 'preview' | '3d';
   onClose: () => void;
 }
 
@@ -50,11 +51,20 @@ type CameraPreset = 'iso' | 'front' | 'top' | 'side';
 
 interface SelectedPartInfo {
   partId: string;
+  colorCode: number;
   name: string;
   colorName: string;
   colorHex: string;
   count: number;
   step: number;
+  instanceKey?: string;
+}
+
+interface HighlightTarget {
+  partId: string;
+  colorCode: number;
+  mesh?: THREE.InstancedMesh;
+  instanceId?: number;
 }
 
 interface InstancedMeta {
@@ -168,9 +178,13 @@ function upperBound(arr: Int32Array, target: number): number {
   return lo;
 }
 
-export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onClose }) => {
+export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
+  file,
+  initialMode,
+  onClose,
+}) => {
   const { t } = useLanguage();
-  const [viewMode, setViewMode] = useState<'preview' | '3d'>('preview');
+  const [viewMode, setViewMode] = useState<'preview' | '3d'>(initialMode || 'preview');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [ldrText, setLdrText] = useState<string | null>(null);
@@ -196,6 +210,8 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
   const requestRenderRef = useRef<(() => void) | null>(null);
   const applyPresetRef = useRef<((preset: CameraPreset) => void) | null>(null);
   const applySceneStateRef = useRef<(() => void) | null>(null);
+  const rebuildHighlightRef = useRef<(() => void) | null>(null);
+  const selectedTargetRef = useRef<HighlightTarget | null>(null);
   const materialsRef = useRef<Map<string, THREE.MeshStandardMaterial>>(new Map());
 
   const monochromeRef = useRef(monochrome);
@@ -227,10 +243,21 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     requestRenderRef.current?.();
   }, [currentStep]);
 
+  useEffect(() => {
+    if (!selectedPart) {
+      selectedTargetRef.current = null;
+      rebuildHighlightRef.current?.();
+      requestRenderRef.current?.();
+    }
+  }, [selectedPart]);
+
   // Reset state when opening a new file
   useEffect(() => {
     if (!file) return;
-    if (file.thumbnailUrl) {
+    if (initialMode === '3d' && (file.ldrUrl || file.fileUrl)) {
+      setViewMode('3d');
+      setPreviewUrl(file.thumbnailUrl || null);
+    } else if (file.thumbnailUrl) {
       setViewMode('preview');
       setPreviewUrl(file.thumbnailUrl);
     } else if (file.ldrUrl) {
@@ -253,6 +280,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     setBomEntries([]);
     setBomOpen(false);
     setSelectedPart(null);
+    selectedTargetRef.current = null;
     setParsedCount(file.partCount || 0);
 
     let active = true;
@@ -370,6 +398,125 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
     scene.add(modelGroup);
     const edgesGroup = new THREE.Group();
     modelGroup.add(edgesGroup);
+    const highlightGroup = new THREE.Group();
+    highlightGroup.renderOrder = 20;
+    modelGroup.add(highlightGroup);
+
+    // Shared luminous highlight materials for selected 3D parts
+    const highlightShellMat = new THREE.MeshStandardMaterial({
+      color: 0x7dd3fc,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 2.0,
+      roughness: 0.15,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    const highlightHaloMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.FrontSide,
+    });
+    const highlightEdgeMat = new THREE.LineBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.96,
+      depthTest: true,
+    });
+    const highlightTempGeos: THREE.BufferGeometry[] = [];
+    const edgesGeoCache = new Map<THREE.BufferGeometry, THREE.EdgesGeometry>();
+
+    const clearHighlight = () => {
+      while (highlightGroup.children.length > 0) {
+        highlightGroup.remove(highlightGroup.children[0]);
+      }
+    };
+
+    const rebuildHighlight = () => {
+      clearHighlight();
+      const target = selectedTargetRef.current;
+      if (!target) return;
+
+      const stepLimit = currentStepRef.current;
+      const explodeVal = explodeCurrentRef.current;
+      const _hlMat = new THREE.Matrix4();
+      const _hlPos = new THREE.Vector3();
+      const _hlQuat = new THREE.Quaternion();
+      const _hlScale = new THREE.Vector3();
+      const _hlBump = new THREE.Vector3();
+
+      for (const rec of instancedRecords) {
+        const visibleCount = upperBound(rec.steps, stepLimit);
+        for (let i = 0; i < visibleCount; i++) {
+          const matchesInstance =
+            target.instanceId !== undefined && target.mesh
+              ? rec.mesh === target.mesh && i === target.instanceId
+              : false;
+          const matchesBom =
+            target.instanceId === undefined
+              ? rec.partIds[i] === target.partId && rec.colorCodes[i] === target.colorCode
+              : false;
+          // When user clicks an instance in 3D, highlight all primitives of THAT exact physical brick
+          let isMatch = matchesInstance || matchesBom;
+          if (!isMatch && target.instanceId !== undefined && target.mesh) {
+            const targetMeta = target.mesh.userData.__instancedMeta as InstancedMeta | undefined;
+            if (
+              targetMeta &&
+              rec.partIds[i] === target.partId &&
+              rec.colorCodes[i] === target.colorCode &&
+              rec.steps[i] === targetMeta.steps[target.instanceId] &&
+              rec.baseMatrices[i].equals(targetMeta.baseMatrices[target.instanceId])
+            ) {
+              isMatch = true;
+            }
+          }
+          if (!isMatch) continue;
+
+          rec.baseMatrices[i].decompose(_hlPos, _hlQuat, _hlScale);
+          if (explodeVal > 0.0005) {
+            _hlPos.addScaledVector(rec.explodeOffsets[i], explodeVal);
+          }
+
+          // 1. Luminous inner glowing shell
+          _hlBump.copy(_hlScale).multiplyScalar(1.018);
+          _hlMat.compose(_hlPos, _hlQuat, _hlBump);
+          const shell = new THREE.Mesh(rec.mesh.geometry, highlightShellMat);
+          shell.applyMatrix4(_hlMat);
+          shell.renderOrder = 21;
+          highlightGroup.add(shell);
+
+          // 2. Soft additive outer halo aura
+          _hlBump.copy(_hlScale).multiplyScalar(1.055);
+          _hlMat.compose(_hlPos, _hlQuat, _hlBump);
+          const halo = new THREE.Mesh(rec.mesh.geometry, highlightHaloMat);
+          halo.applyMatrix4(_hlMat);
+          halo.renderOrder = 22;
+          highlightGroup.add(halo);
+
+          // 3. Sharp cyan glowing wireframe edges (visible even on dark bricks)
+          let edgeGeo = edgesGeoCache.get(rec.mesh.geometry);
+          if (!edgeGeo) {
+            edgeGeo = new THREE.EdgesGeometry(rec.mesh.geometry, 24);
+            edgesGeoCache.set(rec.mesh.geometry, edgeGeo);
+            highlightTempGeos.push(edgeGeo);
+          }
+          _hlBump.copy(_hlScale).multiplyScalar(1.02);
+          _hlMat.compose(_hlPos, _hlQuat, _hlBump);
+          const wire = new THREE.LineSegments(edgeGeo, highlightEdgeMat);
+          wire.applyMatrix4(_hlMat);
+          wire.renderOrder = 23;
+          highlightGroup.add(wire);
+        }
+      }
+    };
+    rebuildHighlightRef.current = rebuildHighlight;
 
     const instancedRecords: InstancedMeta[] = [];
     const edgeRecords: EdgeLineRecord[] = [];
@@ -438,6 +585,10 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
         for (const e of edgeRecords) {
           e.line.visible = e.step <= stepLimit;
         }
+      }
+
+      if (selectedTargetRef.current) {
+        rebuildHighlight();
       }
     };
 
@@ -511,6 +662,17 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
           }
         }
 
+        // Gentle breathing glow pulse on selected 3D part (hardware GPU only)
+        if (selectedTargetRef.current && highlightGroup.children.length > 0) {
+          const pulse = 0.5 + 0.5 * Math.sin(now * 0.0052);
+          highlightShellMat.emissiveIntensity = 1.55 + pulse * 0.85;
+          highlightShellMat.opacity = 0.42 + pulse * 0.22;
+          highlightHaloMat.opacity = 0.22 + pulse * 0.22;
+          if (!isSoftwareGl) {
+            renderDirty = true;
+          }
+        }
+
         controls.update();
         renderer.render(scene, camera);
 
@@ -550,7 +712,10 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       raycaster.setFromCamera(pointerNdc, camera);
       const hits = raycaster.intersectObjects(clickableMeshes, false);
       if (hits.length === 0) {
+        selectedTargetRef.current = null;
+        rebuildHighlight();
         setSelectedPart(null);
+        requestRender();
         return;
       }
       const hit = hits[0];
@@ -560,13 +725,23 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       const cCode = rec.colorCodes[hit.instanceId];
       const step = rec.steps[hit.instanceId];
       const cDef = resolveColorDef(cCode, colorsMapRef);
+      selectedTargetRef.current = {
+        partId: pid,
+        colorCode: cCode,
+        mesh: rec.mesh,
+        instanceId: hit.instanceId,
+      };
+      rebuildHighlight();
+      requestRender();
       setSelectedPart({
         partId: pid,
+        colorCode: cCode,
         name: partDescriptions.get(pid) || pid,
         colorName: cDef.name,
         colorHex: cDef.value,
         count: bomCountMap.get(`${pid}:${cCode}`) || 1,
         step,
+        instanceKey: `${hit.object.uuid}:${hit.instanceId}`,
       });
     };
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
@@ -962,6 +1137,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
       requestRenderRef.current = null;
       applyPresetRef.current = null;
       applySceneStateRef.current = null;
+      rebuildHighlightRef.current = null;
+      clearHighlight();
+      highlightTempGeos.forEach((g) => g.dispose());
+      highlightShellMat.dispose();
+      highlightHaloMat.dispose();
+      highlightEdgeMat.dispose();
       envTexture.dispose();
       allocatedEdgeGeometries.forEach((g) => g.dispose());
       allocatedLineMaterials.forEach((m) => m.dispose());
@@ -1236,38 +1417,72 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({ file, onCl
                     </button>
                   </div>
                   <div className="flex-1 overflow-y-auto divide-y divide-zinc-100">
-                    {bomEntries.map((entry) => (
-                      <div
-                        key={`${entry.partId}:${entry.colorCode}`}
-                        className="px-3 py-2 flex items-center gap-2.5 hover:bg-zinc-50"
-                      >
-                        <img
-                          src={entry.thumbnailUrl}
-                          alt={entry.partId}
-                          loading="lazy"
-                          className="w-9 h-9 object-contain bg-zinc-50 border border-zinc-200 shrink-0"
-                          onError={(e) => {
-                            e.currentTarget.style.visibility = 'hidden';
+                    {bomEntries.map((entry) => {
+                      const isEntrySelected =
+                        selectedPart?.partId === entry.partId &&
+                        selectedPart?.colorCode === entry.colorCode &&
+                        !selectedPart.instanceKey;
+                      return (
+                        <button
+                          type="button"
+                          key={`${entry.partId}:${entry.colorCode}`}
+                          onClick={() => {
+                            if (isEntrySelected) {
+                              selectedTargetRef.current = null;
+                              rebuildHighlightRef.current?.();
+                              setSelectedPart(null);
+                            } else {
+                              selectedTargetRef.current = {
+                                partId: entry.partId,
+                                colorCode: entry.colorCode,
+                              };
+                              rebuildHighlightRef.current?.();
+                              setSelectedPart({
+                                partId: entry.partId,
+                                colorCode: entry.colorCode,
+                                name: entry.name,
+                                colorName: entry.colorName,
+                                colorHex: entry.colorHex,
+                                count: entry.count,
+                                step: 1,
+                              });
+                            }
+                            requestRenderRef.current?.();
                           }}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[11px] text-zinc-900 font-medium truncate">
-                            {entry.name}
+                          className={`w-full text-left px-3 py-2 flex items-center gap-2.5 cursor-pointer transition-colors ${
+                            isEntrySelected
+                              ? 'bg-sky-50 ring-1 ring-inset ring-sky-400'
+                              : 'hover:bg-zinc-50'
+                          }`}
+                        >
+                          <img
+                            src={entry.thumbnailUrl}
+                            alt={entry.partId}
+                            loading="lazy"
+                            className="w-9 h-9 object-contain bg-zinc-50 border border-zinc-200 shrink-0"
+                            onError={(e) => {
+                              e.currentTarget.style.visibility = 'hidden';
+                            }}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] text-zinc-900 font-medium truncate">
+                              {entry.name}
+                            </div>
+                            <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-500">
+                              <span
+                                className="inline-block w-2 h-2 border border-zinc-400 shrink-0"
+                                style={{ backgroundColor: entry.colorHex }}
+                              />
+                              <span>{entry.partId}</span>
+                              <span>· {entry.colorName}</span>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-500">
-                            <span
-                              className="inline-block w-2 h-2 border border-zinc-400 shrink-0"
-                              style={{ backgroundColor: entry.colorHex }}
-                            />
-                            <span>{entry.partId}</span>
-                            <span>· {entry.colorName}</span>
-                          </div>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-black shrink-0">
-                          ×{entry.count}
-                        </span>
-                      </div>
-                    ))}
+                          <span className="text-xs font-mono font-bold text-black shrink-0">
+                            ×{entry.count}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}

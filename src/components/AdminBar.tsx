@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, LogOut, Eye, Plus, Settings } from 'lucide-react';
+import { ShieldCheck, LogOut, Eye, Plus, Settings, Download } from 'lucide-react';
 import { useAuth, ADMIN_USERNAME } from '../firebase/AuthContext';
 import { useToast } from './Toast';
 import { useLanguage } from '../context/ThemeContext';
@@ -9,12 +9,14 @@ interface AdminBarProps {
   onOpenUsersView?: () => void;
   onAddWebsite?: () => void;
   onOpenWebsites?: () => void;
+  onOpenPromoExport?: () => void;
 }
 
 export const AdminBar: React.FC<AdminBarProps> = ({
   onViewPublic,
   onOpenUsersView,
   onAddWebsite,
+  onOpenPromoExport,
 }) => {
   const { adminUser, currentUser, userProfile, logout } = useAuth();
   const { showToast } = useToast();
@@ -39,6 +41,17 @@ export const AdminBar: React.FC<AdminBarProps> = ({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          {onOpenPromoExport && (
+            <button
+              onClick={onOpenPromoExport}
+              id="admin-open-promo-export-btn"
+              className="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-black text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export EN Video</span>
+            </button>
+          )}
+
           {onAddWebsite && (
             <button
               onClick={onAddWebsite}

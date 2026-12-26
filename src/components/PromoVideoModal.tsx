@@ -32,7 +32,7 @@ interface PromoVideoModalProps {
   reviews?: CompetitionReviewItem[];
 }
 
-interface StudioOption {
+export interface StudioOption {
   projectTitle: string;
   file: ProjectStudioFile;
 }
@@ -65,7 +65,7 @@ function isWro2026Review(r: CompetitionReviewItem): boolean {
   return isWro2026Text(hay);
 }
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
+export function loadPromoImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     if (!src) {
       resolve(null);
@@ -107,7 +107,27 @@ function computeCanvasSize(): { width: number; height: number } {
  * Strictly collects WRO 2026 images only (project cover, Studio 2.0 thumbnail,
  * WRO 2026 competition photos, and the official WRO 2026 image).
  */
-function collectWro2026Cards(
+export function getWro2026StudioOptions(projects: ProjectItem[]): StudioOption[] {
+  const wroProjects = projects.filter(isWro2026Project);
+  const list: StudioOption[] = [];
+  for (const p of wroProjects) {
+    for (const sf of p.studioFiles || []) {
+      list.push({ projectTitle: p.title || p.projectId, file: sf });
+    }
+  }
+  if (list.length === 0) {
+    for (const p of projects) {
+      for (const sf of p.studioFiles || []) {
+        if (isWro2026Text(sf.name)) {
+          list.push({ projectTitle: p.title || p.projectId, file: sf });
+        }
+      }
+    }
+  }
+  return list;
+}
+
+export function collectWro2026Cards(
   projects: ProjectItem[],
   reviews: CompetitionReviewItem[],
   defaultLabels: [string, string, string]
@@ -219,26 +239,10 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
   const [modelProgress, setModelProgress] = useState<number>(0);
 
   // Strictly select Studio 2.0 3D files belonging to WRO 2026
-  const studioOptions = useMemo<StudioOption[]>(() => {
-    const wroProjects = projects.filter(isWro2026Project);
-    const list: StudioOption[] = [];
-    for (const p of wroProjects) {
-      for (const sf of p.studioFiles || []) {
-        list.push({ projectTitle: p.title || p.projectId, file: sf });
-      }
-    }
-    if (list.length === 0) {
-      // Secondary strict match: studio filename itself references WRO 2026
-      for (const p of projects) {
-        for (const sf of p.studioFiles || []) {
-          if (isWro2026Text(sf.name)) {
-            list.push({ projectTitle: p.title || p.projectId, file: sf });
-          }
-        }
-      }
-    }
-    return list;
-  }, [projects]);
+  const studioOptions = useMemo<StudioOption[]>(
+    () => getWro2026StudioOptions(projects),
+    [projects]
+  );
 
   const [selectedStudioId, setSelectedStudioId] = useState<string>('');
 
@@ -273,10 +277,10 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
     let active = true;
 
     Promise.all([
-      loadImage('/kfc_codechaser_logo.png'),
+      loadPromoImage('/kfc_codechaser_logo.png'),
       Promise.all(
         cardSpecs.map(async (c): Promise<PromoCardAsset> => ({
-          img: await loadImage(c.src),
+          img: await loadPromoImage(c.src),
           label: c.label,
         }))
       ),
@@ -335,7 +339,7 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
 
     fetchStudioPreview(activeStudioFile).then(async (previewUrl) => {
       if (cancelled || !previewUrl) return;
-      const img = await loadImage(previewUrl);
+      const img = await loadPromoImage(previewUrl);
       if (cancelled) return;
       assetsRef.current.studioPreviewImg = img;
       const ctx = canvasRef.current?.getContext('2d');

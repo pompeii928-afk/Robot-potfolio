@@ -18,6 +18,7 @@ import { AdminLoginView } from './components/AdminLoginView';
 import { Hero3DLogo } from './components/Hero3DLogo';
 import { SceneStageShowcase } from './components/SceneStageShowcase';
 import { PromoVideoModal } from './components/PromoVideoModal';
+import { AdminPromoExportModal } from './components/AdminPromoExportModal';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { AuthProvider, useAuth } from './firebase/AuthContext';
 import { ToastProvider, useToast } from './components/Toast';
@@ -197,6 +198,7 @@ function PortfolioApp() {
   }>({ isOpen: false, item: null });
 
   const [isUsersViewOpen, setIsUsersViewOpen] = useState(false);
+  const [isPromoExportOpen, setIsPromoExportOpen] = useState(false);
 
   // Real-time Firestore Subscriptions
   useEffect(() => {
@@ -766,6 +768,7 @@ function PortfolioApp() {
             onOpenUsersView={() => setIsUsersViewOpen(true)}
             onAddWebsite={() => setWebsiteModalData({ isOpen: true, item: null })}
             onOpenWebsites={() => handleNavigate('external-site')}
+            onOpenPromoExport={() => setIsPromoExportOpen(true)}
           />
         )}
         <Navbar
@@ -1058,6 +1061,13 @@ function PortfolioApp() {
             onClose={() => setWebsiteModalData({ isOpen: false, item: null })}
             onSave={handleSaveWebsite}
             onDelete={handleDeleteWebsite}
+          />
+
+          <AdminPromoExportModal
+            isOpen={isPromoExportOpen}
+            onClose={() => setIsPromoExportOpen(false)}
+            projects={projects}
+            reviews={reviews}
           />
         </>
       )}

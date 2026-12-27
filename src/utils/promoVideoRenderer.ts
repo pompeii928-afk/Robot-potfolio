@@ -486,20 +486,16 @@ export function renderPromoFrame(
   const fontDisplay = '"Outfit", "Noto Sans KR", "Plus Jakarta Sans", sans-serif';
   const fontMono = '"JetBrains Mono", monospace';
 
-  // Real 30fps bass energy & transient hit envelope extracted from /audio/intro_phonk.mp3
+  // Real 30fps bass energy envelope from /audio/intro_phonk.mp3 (subtle pulse, zero frame shake)
   const beat = samplePromoAudioMotion(t);
   const dropActive = t >= 9.0 && t < 26.2;
-  const zoomPulse =
-    1 + beat.hit * (dropActive ? 0.036 : 0.012) + beat.energy * (dropActive ? 0.013 : 0.004);
-  const shakeAmp = dropActive ? Math.max(0, beat.hit - 0.34) * unit * 0.013 : 0;
-  const shakeX = Math.sin(t * 97.3) * shakeAmp;
-  const shakeY = Math.cos(t * 113.7) * shakeAmp;
+  const zoomPulse = 1 + beat.hit * (dropActive ? 0.008 : 0.003);
 
   ctx.save();
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#09090b';
   ctx.fillRect(0, 0, w, h);
-  ctx.translate(w / 2 + shakeX, h / 2 + shakeY);
+  ctx.translate(w / 2, h / 2);
   ctx.scale(zoomPulse, zoomPulse);
   ctx.translate(-w / 2, -h / 2);
 
@@ -1130,69 +1126,33 @@ export function renderPromoFrame(
 
   ctx.restore();
 
-  // Christmas Special: crisp deterministic falling snow + subtle holiday top lights
-  const isLightScene = t >= 9.0 && t < 14.75;
-  const snowCount = 58;
+  // Subtle deterministic snowfall overlay (no top garland dots or strobing flashes)
+  const snowCount = 42;
   ctx.save();
   for (let i = 0; i < snowCount; i++) {
     const seed = (i * 9301 + 49297) % 233280;
     const rn = seed / 233280;
-    const speedY = 0.08 + ((i * 37) % 100) / 720; // normalized screen heights / sec
+    const speedY = 0.075 + ((i * 37) % 100) / 760;
     const xBase = (rn + (i * 0.6180339)) % 1;
     const yNorm = ((t * speedY) + ((i * 0.271828) % 1)) % 1.06 - 0.03;
-    const sway = Math.sin(t * (0.9 + (i % 5) * 0.22) + i * 1.7) * 0.018;
+    const sway = Math.sin(t * (0.85 + (i % 5) * 0.2) + i * 1.7) * 0.016;
     const fx = ((xBase + sway + 1) % 1) * w;
     const fy = yNorm * h;
-    const r = (1.6 + (i % 4) * 0.95) * (unit / 900);
-    const alpha = 0.35 + (i % 5) * 0.12;
+    const r = (1.4 + (i % 4) * 0.75) * (unit / 900);
+    const alpha = 0.22 + (i % 5) * 0.08;
 
-    if (isLightScene) {
-      ctx.beginPath();
-      ctx.arc(fx, fy, r + 0.9, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(100,116,139,${(alpha * 0.28).toFixed(3)})`;
-      ctx.fill();
-    }
     ctx.beginPath();
     ctx.arc(fx, fy, r, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
     ctx.fill();
   }
-
-  // Subtle festive micro-garland glow along the very top edge during intro/outro
-  if (t < 4.0 || t >= 24.5) {
-    const garlandColors = ['#fbbf24', '#ef4444', '#10b981', '#fef3c7'];
-    const bulbCount = 12;
-    for (let i = 0; i < bulbCount; i++) {
-      const bx = ((i + 0.5) / bulbCount) * w;
-      const by = (i % 2 === 0 ? 0.018 : 0.032) * h;
-      const pulse = 0.45 + 0.55 * Math.sin(t * 3.1 + i * 1.15);
-      const col = garlandColors[i % garlandColors.length];
-      ctx.globalAlpha = 0.26 * pulse;
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.arc(bx, by, unit * 0.014, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.85 * pulse;
-      ctx.beginPath();
-      ctx.arc(bx, by, unit * 0.004, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
   ctx.restore();
 
-  // Beat-reactive monochrome hit flash & crisp drop strobe synced to actual 808 hits
-  if (dropActive && beat.hit > 0.48) {
-    const flashAlpha = Math.min(0.16, (beat.hit - 0.48) * 0.32);
+  // Gentle transition flash right at Scene 3 drop (9.00s – 9.32s)
+  if (t >= 9.0 && t < 9.32) {
+    const p = 1 - seg(t, 9.0, 9.32);
     ctx.save();
-    ctx.fillStyle = `rgba(255,255,255,${flashAlpha.toFixed(3)})`;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
-  // Sharp drop impact flash right at Scene 3 drop (9.00s – 9.35s)
-  if (t >= 9.0 && t < 9.45) {
-    const p = 1 - seg(t, 9.0, 9.45);
-    ctx.save();
-    ctx.fillStyle = `rgba(255,255,255,${(p * p * 0.45).toFixed(3)})`;
+    ctx.fillStyle = `rgba(255,255,255,${(p * p * 0.18).toFixed(3)})`;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }

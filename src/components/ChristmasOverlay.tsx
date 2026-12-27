@@ -151,7 +151,7 @@ export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = 
 
       {enabled && (
         <>
-          {/* Continuous Visible Scalloped Fairy-Light Cord (Exact Match for 3D Santa Grip Path) */}
+          {/* Continuous Visible Scalloped Fairy-Light Cord */}
           <div
             className="fixed top-0 inset-x-0 pointer-events-none z-[55]"
             style={{ height: `${WIRE_HEIGHT_PX}px` }}
@@ -198,7 +198,7 @@ export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = 
             })}
           </div>
 
-          {/* Compact 3D Christmas Tree & Wire-Swinging Monkey Santa */}
+          {/* Cozy 3D Snowy House & Flying Santa/Rudolph Gift-Drop Diorama */}
           <Christmas3DDecor />
 
           {/* Crisp Falling Snowfall Canvas */}

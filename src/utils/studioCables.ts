@@ -28,6 +28,7 @@ export interface BuiltCableRig {
   hubCount: number;
   usedVirtualHub: boolean;
   fallbackHubOrigin: THREE.Vector3 | null;
+  fallbackHubMatrix: THREE.Matrix4 | null;
   peripheralCount: number;
   geometries: THREE.BufferGeometry[];
   materials: THREE.Material[];
@@ -53,10 +54,27 @@ const HUB_ID_PREFIXES = [
   'bb0595', // EV3 Brick alt
   '28738', // Powered Up Hub body
   '28739', // Move Hub
-  '45610', // Large Hub with battery
+  '45610', // Large Hub rechargeable battery
+  '55422', // BrickLink Large Hub rechargeable battery
+  '67703', // Mindstorms / Technic Large Hub alt
   '67704', // Large Hub rechargeable battery
+  '66757', // Small Hub rechargeable battery
   'u9393', // Official LDraw draft ID for 6-port hub top
+  'u9394', // 6-port hub BT button light ring
+  'u9395', // 6-port hub power button light ring
+  'u9396', // 6-port hub power button
+  'u9397', // 6-port hub arrow button
+  'u9398', // 6-port hub BT button
+  'u9399', // 6-port hub battery top
+  'u9401', // 6-port hub micro-USB
   'u9402', // Official LDraw draft ID for 6-port hub bottom
+  'u9472', // 6-port hub battery bottom
+  'u9474', // 6-port hub internal lid
+  'u9538', // 2-port hub top
+  'u9539', // 2-port hub bottom
+  'u9556', // 2-port hub internal lid
+  'u9557', // 2-port hub battery bottom
+  'u9558', // 2-port hub battery top
 ];
 
 const COLOR_SENSOR_ID_PREFIXES = [
@@ -193,12 +211,14 @@ export function classifyElectronicPart(
 }
 
 function deduplicateNodes(nodes: ElectronicNode[], radius: number): ElectronicNode[] {
-  const isBatteryOnly = (id: string) => /^(45610|67704|66757|u9402|u9399)/.test(id.toLowerCase());
-  const isFullHub = (id: string) => /^(45601|67718|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
-  // Sort so full hub assemblies always win over battery/lid sub-parts during deduplication
+  const isSecondarySubPart = (id: string) =>
+    /^(45610|55422|67704|66757|u9394|u9395|u9396|u9397|u9398|u9399|u9401|u9472|u9474|u9556|u9557|u9558)/.test(id.toLowerCase());
+  const isFullHub = (id: string) =>
+    /^(45601|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+  // Sort so full hub assemblies always win over shell/battery/button sub-parts during deduplication
   const sorted = [...nodes].sort((a, b) => {
-    const sa = a.role === 'hub' ? (isFullHub(a.partId) ? 0 : isBatteryOnly(a.partId) ? 2 : 1) : 0;
-    const sb = b.role === 'hub' ? (isFullHub(b.partId) ? 0 : isBatteryOnly(b.partId) ? 2 : 1) : 0;
+    const sa = a.role === 'hub' ? (isFullHub(a.partId) ? 0 : isSecondarySubPart(a.partId) ? 2 : 1) : 0;
+    const sb = b.role === 'hub' ? (isFullHub(b.partId) ? 0 : isSecondarySubPart(b.partId) ? 2 : 1) : 0;
     return sa - sb;
   });
   const result: ElectronicNode[] = [];
@@ -209,6 +229,73 @@ function deduplicateNodes(nodes: ElectronicNode[], radius: number): ElectronicNo
     }
   }
   return result;
+}
+
+/**
+ * Computes a clean, upright fallback hub placement matrix when a Studio 2.0 archive
+ * contains motors/sensors without any hub part ID. Exported so StudioViewerModal
+ * can mount the real 45601c01 / 95646c01 hub mesh at the exact same coordinates
+ * where cables plug in — never leaving floating plugs in empty space.
+ */
+export function computeFallbackHubPose(
+  placements: CablePlacementInput[],
+  partDescriptions: Map<string, string>
+): { origin: THREE.Vector3; matrix: THREE.Matrix4; recommendedHubId: string } | null {
+  const peripherals: ElectronicNode[] = [];
+  let ev3Count = 0;
+  let spikeCount = 0;
+
+  for (const p of placements) {
+    const desc = partDescriptions.get(p.resolvedId) || '';
+    const role = classifyElectronicPart(p.resolvedId, p.rawPartName, desc);
+    if (!role || role === 'hub') continue;
+    const axes = extractAxes(p.sceneMatrix);
+    peripherals.push({
+      role,
+      origin: p.origin.clone(),
+      right: axes.right,
+      up: axes.up,
+      forward: axes.forward,
+      step: p.step,
+      label: desc || p.resolvedId,
+      partId: p.resolvedId,
+    });
+    if (/^(95658|99455|95650|95652|95648|95654|99380|45502|45503|45504|45506|45507|45509)/.test(p.resolvedId.toLowerCase())) {
+      ev3Count += 1;
+    } else {
+      spikeCount += 1;
+    }
+  }
+
+  const deduped = deduplicateNodes(peripherals, 5.0);
+  if (deduped.length === 0) return null;
+
+  const box = new THREE.Box3();
+  const centroid = new THREE.Vector3();
+  for (const pe of deduped) {
+    box.expandByPoint(pe.origin);
+    centroid.add(pe.origin);
+  }
+  centroid.divideScalar(deduped.length);
+
+  // Place hub centered horizontally, sitting slightly above low-mounted sensors/motors
+  const size = box.getSize(new THREE.Vector3());
+  const origin = new THREE.Vector3(
+    centroid.x,
+    Math.max(centroid.y + 1.5, box.min.y + Math.min(8.0, size.y * 0.45)),
+    centroid.z
+  );
+
+  // Orient hub upright (+Y up) with ports A-F facing outward along the narrower horizontal axis
+  const matrix = new THREE.Matrix4();
+  if (size.x > size.z * 1.15) {
+    // Robot spans wider along X -> rotate hub 90° so ports face ±Z toward left/right edges
+    matrix.makeRotationY(Math.PI / 2);
+  }
+  matrix.setPosition(origin);
+
+  const recommendedHubId = ev3Count > spikeCount ? '95646c01' : '45601c01';
+  return { origin, matrix, recommendedHubId };
 }
 
 function extractAxes(mat: THREE.Matrix4): { right: THREE.Vector3; up: THREE.Vector3; forward: THREE.Vector3 } {
@@ -472,6 +559,7 @@ export function buildRobotCables(
       hubCount: hubs.length,
       usedVirtualHub: false,
       fallbackHubOrigin: null,
+      fallbackHubMatrix: null,
       peripheralCount: 0,
       geometries,
       materials,
@@ -480,24 +568,26 @@ export function buildRobotCables(
 
   const usedVirtualHub = hubs.length === 0;
   let fallbackHubOrigin: THREE.Vector3 | null = null;
+  let fallbackHubMatrix: THREE.Matrix4 | null = null;
   const effectiveHubs: ElectronicNode[] =
     hubs.length > 0
       ? hubs
       : (() => {
-          const centroid = new THREE.Vector3();
-          for (const pe of peripherals) centroid.add(pe.origin);
-          centroid.divideScalar(peripherals.length);
-          fallbackHubOrigin = centroid.clone();
+          const pose = computeFallbackHubPose(placements, partDescriptions);
+          if (!pose) return [];
+          fallbackHubOrigin = pose.origin.clone();
+          fallbackHubMatrix = pose.matrix.clone();
+          const axes = extractAxes(pose.matrix);
           return [
             {
               role: 'hub' as const,
-              origin: centroid,
-              right: new THREE.Vector3(1, 0, 0),
-              up: new THREE.Vector3(0, 1, 0),
-              forward: new THREE.Vector3(0, 0, 1),
+              origin: pose.origin,
+              right: axes.right,
+              up: axes.up,
+              forward: axes.forward,
               step: 1,
-              label: 'SPIKE Prime Large Hub',
-              partId: '45601c01',
+              label: pose.recommendedHubId === '95646c01' ? 'EV3 Intelligent Brick' : 'SPIKE Prime Large Hub',
+              partId: pose.recommendedHubId,
             },
           ];
         })();
@@ -691,6 +781,7 @@ export function buildRobotCables(
     hubCount: effectiveHubs.length,
     usedVirtualHub,
     fallbackHubOrigin,
+    fallbackHubMatrix,
     peripheralCount: peripherals.length,
     geometries,
     materials,

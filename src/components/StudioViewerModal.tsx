@@ -29,6 +29,7 @@ import {
 } from '../utils/studioStorage';
 import {
   BomEntry,
+  GLB_METRES_TO_SCENE,
   LdrawColorDef,
   createLdrawMaterial,
   fetchSinglePart,
@@ -41,7 +42,12 @@ import {
   resolveColorDef,
   resolvePartId,
 } from '../utils/ldrawDb';
-import { BuiltCableRig, buildRobotCables, classifyElectronicPart } from '../utils/studioCables';
+import {
+  BuiltCableRig,
+  buildRobotCables,
+  classifyElectronicPart,
+  computeFallbackHubPose,
+} from '../utils/studioCables';
 
 interface StudioViewerModalProps {
   file: ProjectStudioFile | null;
@@ -847,12 +853,15 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
             origin,
           });
         }
-        const hasRealHub = resolved.some(
+        const isFullHubPlacement = (id: string) =>
+          /^(45601|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+        const hasRealHub = resolved.some((rp) => isFullHubPlacement(rp.resolvedId));
+        const hasSubHub = resolved.some(
           (rp) =>
             classifyElectronicPart(rp.resolvedId, rp.rawPartName, catalog.descriptions.get(rp.resolvedId) || '') ===
             'hub'
         );
-        return { parsed, missing, sampleUnmatched, resolved, unique, hasRealHub };
+        return { parsed, missing, sampleUnmatched, resolved, unique, hasRealHub: hasRealHub || hasSubHub };
       };
 
       let match = resolveAssemblyFromText(ldrText);
@@ -924,46 +933,141 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       );
       if (disposed) return;
 
-      // Upgrade partial hub entries (e.g. battery 45610/67704 or shell u9393/u9402) to the complete hub mesh
-      // at that EXACT Studio 2.0 placement matrix so ports A-F sit at the true CAD position and orientation.
+      // Ensure a FULL, visible hub mesh is ALWAYS loaded whenever the file contains either a hub sub-part
+      // OR any sensor/motor peripherals (never leave floating plugs plugged into thin air).
       const isFullHubId = (id: string) =>
-        /^(45601|67718|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
-      const hasFullHubLoaded = resolvedPlacements.some((rp) => assetsMap.has(rp.resolvedId) && isFullHubId(rp.resolvedId));
+        /^(45601|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+      let hubMode: 'exact' | 'upgraded-subpart' | 'auto-fitted' | 'none' = 'none';
+      let activeHubId: string | null = null;
 
-      if (!hasFullHubLoaded) {
-        const subHubEntry = resolvedPlacements.find(
+      const existingFullHub = resolvedPlacements.find(
+        (rp) => assetsMap.has(rp.resolvedId) && isFullHubId(rp.resolvedId)
+      );
+
+      if (existingFullHub) {
+        hubMode = 'exact';
+        activeHubId = existingFullHub.resolvedId;
+      } else {
+        // Check if any hub sub-part (battery, top/bottom shell, button, lid) exists at an exact Studio 2.0 matrix
+        const subHubCandidates = resolvedPlacements.filter(
           (rp) =>
             classifyElectronicPart(rp.resolvedId, rp.rawPartName, partDescriptions.get(rp.resolvedId) || '') === 'hub'
         );
-        const targetHubId =
-          subHubEntry && /67704/.test(subHubEntry.resolvedId.toLowerCase()) ? '67718c01' : '45601c01';
+        const subHubRank = (id: string) => {
+          const l = id.toLowerCase();
+          if (/^(45601|67718|67703|53444|67351|45609)/.test(l)) return 0;
+          if (/^(u9393|u9402|u9538|u9539)/.test(l)) return 1;
+          if (/^(45610|55422|67704|u9472|u9474|u9399)/.test(l)) return 2;
+          return 3;
+        };
+        subHubCandidates.sort((a, b) => subHubRank(a.resolvedId) - subHubRank(b.resolvedId));
+        const subHubEntry = subHubCandidates[0];
 
         if (subHubEntry) {
-          // Place full hub mesh at the EXACT Studio 2.0 position & rotation of the detected hub sub-part
+          const subLower = subHubEntry.resolvedId.toLowerCase();
+          const targetHubId =
+            /67704|67718|67703/.test(subLower)
+              ? '67718c01'
+              : /66757|u9538|u9539|u9556|u9557|u9558|67351|45609/.test(subLower)
+              ? '67351c01'
+              : '45601c01';
+
           const fetched = assetsMap.get(targetHubId) || (await fetchSinglePart(targetHubId));
           if (disposed) return;
           if (fetched) {
             assetsMap.set(targetHubId, fetched);
+
+            // Apply exact verified GLB local-Y offset from sub-part origin to full hub bottom (y = 0)
+            let localYOffset = 0;
+            if (/^u9393/.test(subLower)) localYOffset = -7.0;
+            else if (/^u9402/.test(subLower)) localYOffset = -3.0;
+            else if (/^u9399/.test(subLower)) localYOffset = -5.2;
+            else if (/^u9474/.test(subLower)) localYOffset = -3.7;
+            else if (/^(u9394|u9395|u9396|u9397|u9398)/.test(subLower)) localYOffset = -8.0;
+
+            const upgradedMat = subHubEntry.sceneMatrix.clone();
+            if (localYOffset !== 0) {
+              const upAxis = new THREE.Vector3();
+              const _rx = new THREE.Vector3();
+              const _fz = new THREE.Vector3();
+              upgradedMat.extractBasis(_rx, upAxis, _fz);
+              if (upAxis.lengthSq() > 1e-6) {
+                upAxis.normalize();
+                upgradedMat.elements[12] += upAxis.x * localYOffset;
+                upgradedMat.elements[13] += upAxis.y * localYOffset;
+                upgradedMat.elements[14] += upAxis.z * localYOffset;
+              }
+            }
+            const upgradedOrigin = new THREE.Vector3(
+              upgradedMat.elements[12],
+              upgradedMat.elements[13],
+              upgradedMat.elements[14]
+            );
+
             resolvedPlacements.push({
               resolvedId: targetHubId,
               rawPartName: `${targetHubId}.dat`,
               colorCode: 15,
               step: subHubEntry.step,
-              sceneMatrix: subHubEntry.sceneMatrix.clone(),
-              origin: subHubEntry.origin.clone(),
+              sceneMatrix: upgradedMat,
+              origin: upgradedOrigin,
             });
             if (!partDescriptions.has(targetHubId)) {
               partDescriptions.set(targetHubId, 'Electric Powered Up 6 Port Hub (SPIKE Prime)');
             }
+            hubMode = 'upgraded-subpart';
+            activeHubId = targetHubId;
           }
         } else {
-          // No hub ID or sub-part appeared anywhere in the Studio archive — log unmatched IDs for diagnostics
-          console.warn('[StudioViewer] Hub part ID not found in Studio 2.0 file; unmatched sample:', {
-            file: file.name,
-            unmatched: Array.from(missingSet).slice(0, 20),
-          });
+          // Last-resort guarantee: if the .io file contains motors/sensors without ANY hub part ID,
+          // mount the real SPIKE Prime / EV3 hub cleanly at the exact pose where cables connect.
+          const activeNow = resolvedPlacements.filter((rp) => assetsMap.has(rp.resolvedId));
+          const pose = computeFallbackHubPose(activeNow, partDescriptions);
+          if (pose) {
+            const targetHubId = pose.recommendedHubId;
+            const fetched = assetsMap.get(targetHubId) || (await fetchSinglePart(targetHubId));
+            if (disposed) return;
+            if (fetched) {
+              assetsMap.set(targetHubId, fetched);
+              const scaledMat = pose.matrix
+                .clone()
+                .multiply(
+                  new THREE.Matrix4().makeScale(
+                    GLB_METRES_TO_SCENE,
+                    GLB_METRES_TO_SCENE,
+                    GLB_METRES_TO_SCENE
+                  )
+                );
+              resolvedPlacements.push({
+                resolvedId: targetHubId,
+                rawPartName: `${targetHubId}.dat`,
+                colorCode: 15,
+                step: 1,
+                sceneMatrix: scaledMat,
+                origin: pose.origin.clone(),
+              });
+              if (!partDescriptions.has(targetHubId)) {
+                partDescriptions.set(
+                  targetHubId,
+                  targetHubId === '95646c01'
+                    ? 'EV3 Intelligent Brick'
+                    : 'Electric Powered Up 6 Port Hub (SPIKE Prime)'
+                );
+              }
+              hubMode = 'auto-fitted';
+              activeHubId = targetHubId;
+            }
+          }
         }
       }
+
+      console.info('[StudioViewer] Hub status:', {
+        file: file.name,
+        hubMode,
+        activeHubId,
+        resolvedCount: resolvedPlacements.length,
+        unmatchedSample: Array.from(missingSet).slice(0, 12),
+      });
 
       setLoadingProgress(92);
       setLoadingStatus(t('studio.assembling', '3D 모델 최적화 조립 중...'));
@@ -980,12 +1084,15 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       }
       const centroid = assemblyBox.getCenter(new THREE.Vector3());
 
-      // Material cache (keyed by colorCode so monochrome toggle stays O(materials))
-      const getMeshMaterial = (colorDef: LdrawColorDef): THREE.MeshStandardMaterial => {
-        const key = `${colorDef.code}:${colorDef.value}:${colorDef.finish}:${colorDef.alpha ?? 255}`;
+      // Material cache (keyed by colorCode + side so mirrored bricks/hubs never cull invisible)
+      const getMeshMaterial = (colorDef: LdrawColorDef, doubleSided = false): THREE.MeshStandardMaterial => {
+        const key = `${colorDef.code}:${colorDef.value}:${colorDef.finish}:${colorDef.alpha ?? 255}:${doubleSided ? 'D' : 'F'}`;
         let mat = allocatedMaterials.get(key);
         if (!mat) {
           mat = createLdrawMaterial(colorDef, monochromeRef.current);
+          if (doubleSided) {
+            mat.side = THREE.DoubleSide;
+          }
           allocatedMaterials.set(key, mat);
         }
         return mat;
@@ -1055,12 +1162,15 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         else explodeDir.multiplyScalar(0.85);
 
         asset.primitives.forEach((prim, primIdx) => {
-          const spec = parseMaterialSpec(prim.materialName, rp.colorCode, colorsMap);
+          const effectiveColorCode =
+            isFullHubId(rp.resolvedId) && (rp.colorCode === 16 || rp.colorCode === 47) ? 15 : rp.colorCode;
+          const spec = parseMaterialSpec(prim.materialName, effectiveColorCode, colorsMap);
           const worldMat = rp.sceneMatrix.clone().multiply(prim.localMatrix);
 
           if (prim.kind === 'mesh') {
-            const mat = getMeshMaterial(spec.colorDef);
-            const bucketKey = `${rp.resolvedId}#${primIdx}#${spec.colorDef.code}`;
+            const needsDoubleSide = isFullHubId(rp.resolvedId) || worldMat.determinant() < 0;
+            const mat = getMeshMaterial(spec.colorDef, needsDoubleSide);
+            const bucketKey = `${rp.resolvedId}#${primIdx}#${spec.colorDef.code}#${needsDoubleSide ? 'D' : 'F'}`;
             let bucket = meshBuckets.get(bucketKey);
             if (!bucket) {
               bucket = { geometry: prim.geometry, material: mat, items: [] };
@@ -1071,7 +1181,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
               matrix: worldMat,
               explodeOffset: explodeDir,
               partId: rp.resolvedId,
-              colorCode: rp.colorCode,
+              colorCode: effectiveColorCode,
             });
           } else {
             // Merge line segments by (step, edgeColorHex)

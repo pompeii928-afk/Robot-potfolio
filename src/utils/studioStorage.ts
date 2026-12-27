@@ -236,29 +236,43 @@ export async function fetchStudioCandidateLdrTexts(
     }
 
     if (!buffer) return results;
-    const { default: JSZip } = await import('jszip');
-    const zip = await JSZip.loadAsync(buffer);
-    const ldrKeys = Object.keys(zip.files)
-      .filter((k) => {
-        const lower = k.toLowerCase();
-        return !zip.files[k].dir && (lower.endsWith('.ldr') || lower.endsWith('.mpd'));
-      })
-      .sort((a, b) => {
-        const score = (n: string) => {
-          const l = n.toLowerCase();
-          if (l === 'model.ldr') return 0;
-          if (l === 'model2.ldr') return 1;
-          if (l === 'modelv2.ldr') return 2;
-          return 3;
-        };
-        return score(a) - score(b);
-      });
+    try {
+      const { default: JSZip } = await import('jszip');
+      const zip = await JSZip.loadAsync(buffer);
+      const ldrKeys = Object.keys(zip.files)
+        .filter((k) => {
+          const lower = k.toLowerCase();
+          return !zip.files[k].dir && (lower.endsWith('.ldr') || lower.endsWith('.mpd'));
+        })
+        .sort((a, b) => {
+          const score = (n: string) => {
+            const l = n.toLowerCase();
+            if (l === 'model.ldr') return 0;
+            if (l === 'model2.ldr') return 1;
+            if (l === 'modelv2.ldr') return 2;
+            return 3;
+          };
+          return score(a) - score(b);
+        });
 
-    for (const key of ldrKeys) {
-      const text = await zip.files[key].async('string');
-      if (text && text.trim().length > 0) {
-        results.push({ entryName: key, text });
+      for (const key of ldrKeys) {
+        try {
+          const text = await zip.files[key].async('string');
+          if (text && text.trim().length > 0) {
+            results.push({ entryName: key, text });
+          }
+        } catch {
+          // Entry may be ZipCrypto-encrypted; handled by fallback below
+        }
       }
+    } catch {
+      // Encrypted or non-standard zip header; fall back to ZipCrypto decoder below
+    }
+
+    if (results.length === 0) {
+      const { extractStudioLdrTextsWithPassword } = await import('./zipCrypto');
+      const decrypted = await extractStudioLdrTextsWithPassword(buffer, 'soho0909');
+      results.push(...decrypted);
     }
   } catch (err) {
     console.warn('[StudioStorage] Archive LDR extraction failed:', err);

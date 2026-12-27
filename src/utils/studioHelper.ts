@@ -119,8 +119,12 @@ export async function inspectStudioFile(file: File): Promise<StudioInspectResult
       return lower === 'thumbnail.png' || lower.endsWith('/thumbnail.png') || lower.includes('thumb');
     });
     if (thumbKey && thumbKey.toLowerCase().endsWith('.png')) {
-      const thumbBuf = await zip.files[thumbKey].async('arraybuffer');
-      thumbnailBase64 = arrayBufferToBase64(thumbBuf);
+      try {
+        const thumbBuf = await zip.files[thumbKey].async('arraybuffer');
+        thumbnailBase64 = arrayBufferToBase64(thumbBuf);
+      } catch {
+        // Encrypted entry handled by fallback below
+      }
     }
 
     // Find LDraw geometry file (standard model.ldr FIRST because model2.ldr/modelv2.ldr use proprietary Studio tokens)
@@ -131,11 +135,40 @@ export async function inspectStudioFile(file: File): Promise<StudioInspectResult
       entries.find((k) => k.toLowerCase().endsWith('.ldr') || k.toLowerCase().endsWith('.mpd'));
 
     if (ldrKey) {
-      ldrText = await zip.files[ldrKey].async('string');
-      partCount = parseLdrParts(ldrText).length;
+      try {
+        ldrText = await zip.files[ldrKey].async('string');
+        partCount = parseLdrParts(ldrText).length;
+      } catch {
+        // Encrypted entry handled by fallback below
+      }
     }
   } catch {
-    // Password-protected or non-standard .io file — still allow upload & download
+    // Password-protected or non-standard .io file — handled by ZipCrypto fallback below
+  }
+
+  if (!ldrText || !thumbnailBase64) {
+    try {
+      const { extractStudioZipEntries, extractStudioLdrTextsWithPassword } = await import('./zipCrypto');
+      if (!ldrText) {
+        const decryptedLdrs = await extractStudioLdrTextsWithPassword(buffer, 'soho0909');
+        if (decryptedLdrs.length > 0) {
+          ldrText = decryptedLdrs[0].text;
+          partCount = parseLdrParts(ldrText).length;
+        }
+      }
+      if (!thumbnailBase64) {
+        const thumbs = await extractStudioZipEntries(buffer, 'soho0909', (n) => {
+          const l = n.toLowerCase();
+          return (l === 'thumbnail.png' || l.endsWith('/thumbnail.png') || l.includes('thumb')) && l.endsWith('.png');
+        });
+        if (thumbs.length > 0) {
+          const tb = thumbs[0].bytes;
+          thumbnailBase64 = arrayBufferToBase64(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength) as ArrayBuffer);
+        }
+      }
+    } catch {
+      // Non-standard .io archive — still allow upload & download
+    }
   }
 
   return {

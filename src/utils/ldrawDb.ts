@@ -268,18 +268,25 @@ export function normalizePartId(rawName: string): string {
     .replace(/\\/g, '/')
     .toLowerCase();
 
-  // Extract the first .dat/.ldr/.mpd token if Studio appended trailing metadata
-  const extMatch = s.match(/([a-z0-9_./-]+\.(?:dat|ldr|mpd))/i);
-  if (extMatch) {
-    s = extMatch[1];
+  // Extract the first .dat/.ldr/.mpd token (even if Studio put spaces/parentheses inside the name)
+  const fullPathExt = s.match(/([a-z0-9_./()-]+\.(?:dat|ldr|mpd))/i);
+  if (fullPathExt) {
+    s = fullPathExt[1];
   } else {
-    // Otherwise keep only the first whitespace token
-    s = s.split(/\s+/)[0] || s;
+    const extIdx = s.search(/\.(?:dat|ldr|mpd)\b/i);
+    if (extIdx > 0) {
+      s = s.slice(0, extIdx);
+    } else {
+      // Otherwise keep only the first whitespace token
+      s = s.split(/\s+/)[0] || s;
+    }
   }
 
   return s
     .replace(/^(parts|p|models)\//i, '')
-    .replace(/\.(dat|ldr|mpd)$/i, '');
+    .replace(/\.(dat|ldr|mpd)$/i, '')
+    .replace(/[()]/g, '')
+    .trim();
 }
 
 function checkCatalogWithAliases(id: string, catalog: LdrawCatalog): string | null {
@@ -295,7 +302,8 @@ function checkCatalogWithAliases(id: string, catalog: LdrawCatalog): string | nu
 
 // Official BrickLink Studio 2.0 / LEGO Set / Education ID mappings to verified ldrawjs-db .glb parts
 const STUDIO_ELECTRONIC_ALIASES: Record<string, string> = {
-  // SPIKE Prime Large Hub (6-port, yellow bottom) — Studio 2.0 exports 53444 / 53444c01
+  // SPIKE Prime Large Hub (6-port, yellow bottom) — Studio 2.0 exports 53444 / 53444c01 / 45601
+  '45601': '45601c01',
   '53444': '45601c01',
   '53444c01': '45601c01',
   '53444c02': '45601c01',
@@ -305,17 +313,24 @@ const STUDIO_ELECTRONIC_ALIASES: Record<string, string> = {
   '45601c02': '45601c01',
   '45601pb01': '45601p01',
   '45601pb02': '45601p02',
-  'u9393c01': '45601',
+  '55422': '45610',
+  '55422c01': '45610',
+  'u9399c01': '45610',
+  'u9393c01': '45601c01',
   'u9393c02': '45601c01',
   'u9393p01c01': '45601p01',
   'u9393p02c01': '45601p02',
   // Mindstorms Robot Inventor Large Hub (dark turquoise bottom)
+  '67718': '67718c01',
   '67718c02': '67718c01',
   '67718pb01': '67718p01',
+  '67703': '67718c01',
+  '67703c01': '67718c01',
   '51515hub': '67718c01',
   // SPIKE Essential Small Hub (2-port, yellow bottom)
   '45609': '67351c01',
   '45609c01': '67351c01',
+  '67351': '67351c01',
   '67351c02': '67351c01',
   'bb1287': '67351c01',
   'bb1287c01': '67351c01',
@@ -416,8 +431,11 @@ function resolveElectronicFallback(rawName: string, baseOnly: string, catalog: L
   if (/\b(wheel|rim|tyre|tire|hubcap|steering|portal|axle|pin|connector|gear|turntable)\b/.test(full)) {
     return null;
   }
-  if (/(spike.*hub|large.*hub|hub.*large|6.*port.*hub|53444|67718|45601|spikehub|robot.*inventor.*hub)/.test(full)) {
-    return checkCatalogWithAliases(full.includes('67718') || full.includes('inventor') ? '67718c01' : '45601c01', catalog) || '45601c01';
+  if (/(spike.*hub|large.*hub|hub.*large|6.*port.*hub|53444|67718|67703|45601|spikehub|robot.*inventor.*hub)/.test(full)) {
+    return checkCatalogWithAliases(full.includes('67718') || full.includes('67703') || full.includes('inventor') ? '67718c01' : '45601c01', catalog) || '45601c01';
+  }
+  if (/(55422|45610|67704)/.test(full)) {
+    return checkCatalogWithAliases(full.includes('67704') ? '67704' : '45610', catalog) || '45610';
   }
   if (/(small.*hub|essential.*hub|2.*port.*hub|45609|67351)/.test(full)) {
     return checkCatalogWithAliases('67351c01', catalog) || '67351c01';
@@ -462,6 +480,12 @@ export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | 
     if (/\.(ldr|mpd)$/i.test(rawName.trim())) return null;
     if (STUDIO_ELECTRONIC_ALIASES[baseOnly]) return STUDIO_ELECTRONIC_ALIASES[baseOnly];
     return baseOnly;
+  }
+
+  // Upgrade bare hub shells without battery (45601/67718/67351) to complete hub+battery assemblies
+  if (STUDIO_ELECTRONIC_ALIASES[baseOnly] && /^(45601|67718|67351|53444|55422|67703|45609)/.test(baseOnly)) {
+    const mapped = STUDIO_ELECTRONIC_ALIASES[baseOnly];
+    return checkCatalogWithAliases(mapped, catalog) || mapped;
   }
 
   // 1. Exact & alias chain lookup
@@ -784,7 +808,7 @@ export function parseLdrAssembly(rawText: string): ParsedAssembly {
 
       const sub = findSubmodel(ref.fileName);
 
-      if (sub) {
+      if (sub && sub.lines.length > 0) {
         walk(sub, worldMat, resolvedColor, step, depth + 1);
       } else {
         const partId = normalizePartId(ref.fileName);

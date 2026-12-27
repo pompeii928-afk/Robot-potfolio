@@ -44,7 +44,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
       particleCount: 55,
       spread: 55,
       origin: { x, y },
-      colors: ['#141210', '#9b7d4c', '#c8ad7c', '#f7f5f0'],
+      colors: ['#141210', '#8b7a61', '#c8c4bc', '#f7f5f0'],
       disableForReducedMotion: true,
     });
 
@@ -73,8 +73,8 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
-                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                <span className="h-px w-8 bg-[#141312]/40" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#5c5953]">
                   Honors &amp; Distinctions
                 </p>
               </div>
@@ -90,7 +90,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
               <button
                 onClick={onAddAward}
                 id="add-award-btn"
-                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#2a2826] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('awards.addBtn', '수상 내역 추가')}</span>
@@ -109,14 +109,14 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
             {mainAward && (
               <div className="relative obsidian-surface text-[#f6f4ef] p-8 sm:p-12 lg:p-16 overflow-hidden shadow-[0_32px_70px_-32px_rgba(17,16,14,0.45)]">
                 {/* Whisper-thin brushed brass top accent rule */}
-                <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#c8ad7c]/55" aria-hidden="true" />
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#8b7a61]/55" aria-hidden="true" />
 
                 {isAdmin && rawMainAward && (
                   <div className="absolute top-6 right-6 flex items-center gap-1.5 z-10">
                     {onEditAward && (
                       <button
                         onClick={() => onEditAward(rawMainAward)}
-                        className="px-2.5 py-1 text-xs font-sans bg-white/10 hover:bg-white/20 text-[#f6f4ef] border border-[#c8ad7c]/30 flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 text-xs font-sans bg-white/10 hover:bg-white/20 text-[#f6f4ef] border border-white/20 flex items-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
                       </button>
@@ -124,7 +124,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                     {onDeleteAward && (
                       <button
                         onClick={() => setAwardToDelete(rawMainAward)}
-                        className="p-1.5 text-xs bg-white/10 hover:bg-white/20 text-[#e8e3d9] border border-[#c8ad7c]/30 cursor-pointer"
+                        className="p-1.5 text-xs bg-white/10 hover:bg-white/20 text-[#e8e3d9] border border-white/20 cursor-pointer"
                         title="Delete"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -133,9 +133,9 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                   </div>
                 )}
 
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-9 border-b border-[#c8ad7c]/20">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-9 border-b border-white/14">
                   <div className="space-y-3.5 max-w-3xl">
-                    <div className="text-[12px] font-mono text-[#c8ad7c] tabular-nums tracking-[0.12em] uppercase">
+                    <div className="text-[12px] font-mono text-[#d6d3cc] tabular-nums tracking-[0.12em] uppercase">
                       {mainAward.date}
                       {mainAward.rank ? ` · ${mainAward.rank}` : ''}
                       {mainAward.score ? ` · ${mainAward.score}` : ''}
@@ -143,14 +143,14 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                     <h3 className="text-3xl sm:text-5xl font-serif-editorial italic font-medium text-[#f6f4ef] leading-[1.08]">
                       {mainAward.title}
                     </h3>
-                    <p className="text-sm sm:text-base font-display text-[#c8ad7c]/90 tracking-[-0.01em]">
+                    <p className="text-sm sm:text-base font-display text-[#d0cdc6] tracking-[-0.01em]">
                       {mainAward.competition}
                     </p>
                   </div>
 
                   <button
                     onClick={(e) => handleTriggerCelebration(e, mainAward)}
-                    className="px-6 py-2.5 text-[12px] font-sans font-medium tracking-[0.02em] bg-[#f6f4ef] text-[#141210] hover:bg-[#c8ad7c] hover:text-[#11100e] transition-colors duration-300 cursor-pointer shrink-0 self-start lg:self-auto whitespace-nowrap"
+                    className="px-6 py-2.5 text-[12px] font-sans font-medium tracking-[0.02em] bg-[#f6f4ef] text-[#141210] hover:bg-white hover:text-[#11100e] transition-colors duration-300 cursor-pointer shrink-0 self-start lg:self-auto whitespace-nowrap"
                   >
                     {t('awards.celebrate', '축하하기')}
                   </button>
@@ -173,7 +173,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                     <div
                       key={award.id}
                       onClick={(e) => handleTriggerCelebration(e, award)}
-                      className="relative pt-6 border-t border-[#141210]/15 hover:border-[#9b7d4c] transition-colors duration-300 cursor-pointer flex flex-col justify-between group"
+                      className="relative pt-6 border-t border-[#141210]/15 hover:border-[#141312]/50 transition-colors duration-300 cursor-pointer flex flex-col justify-between group"
                     >
                       {isAdmin && (
                         <div className="absolute top-5 right-0 flex items-center gap-1 z-10">
@@ -205,12 +205,12 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                       )}
 
                       <div className="space-y-2.5">
-                        <div className="text-[12px] font-mono text-[#9b7d4c] tabular-nums pr-12 tracking-wide">
+                        <div className="text-[12px] font-mono text-[#5c5953] tabular-nums pr-12 tracking-wide">
                           {award.date}
                           {award.rank ? ` · ${award.rank}` : ''}
                         </div>
 
-                        <h4 className="text-xl font-display font-semibold tracking-[-0.025em] text-[#141210] group-hover:text-[#7a6035] transition-colors leading-snug">
+                        <h4 className="text-xl font-display font-semibold tracking-[-0.025em] text-[#141210] group-hover:text-[#4f4c47] transition-colors leading-snug">
                           {award.title}
                         </h4>
 

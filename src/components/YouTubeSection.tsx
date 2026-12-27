@@ -100,8 +100,8 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
-                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                <span className="h-px w-8 bg-[#141312]/40" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#5c5953]">
                   Film &amp; Field Tests
                 </p>
               </div>
@@ -118,7 +118,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                 <button
                   onClick={onAddVideo}
                   id="add-youtube-btn"
-                  className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#2a2826] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{t('youtube.addBtn', '영상 추가')}</span>
@@ -129,9 +129,9 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                 href={channelInfo.channelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 border border-[#141210]/20 bg-[#fdfcfa] hover:border-[#9b7d4c] hover:text-[#7a6035] text-[#141210] transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 border border-[#141210]/20 bg-[#fdfcfa] hover:border-[#141312]/50 hover:text-[#141312] text-[#141210] transition-colors whitespace-nowrap"
               >
-                <Youtube className="w-3.5 h-3.5 text-[#9b7d4c]" />
+                <Youtube className="w-3.5 h-3.5 text-[#5c5953]" />
                 <span>{t('youtube.visitChannel', '채널 방문')}</span>
                 <ExternalLink className="w-3 h-3 opacity-60" />
               </a>
@@ -142,7 +142,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
         {/* Quiet Channel Colophon Line */}
         <div className="mb-10 py-5 border-y border-[#141210]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 overflow-hidden bg-[#141210] ring-1 ring-[#9b7d4c]/35 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 overflow-hidden bg-[#141210] ring-1 ring-[#141312]/14 flex items-center justify-center shrink-0">
               <img
                 src="/favicon.svg?v=9"
                 alt={channelInfo.channelName || 'YouTube Channel'}
@@ -153,7 +153,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
             <div className="min-w-0">
               <div className="text-[14px] font-display font-semibold text-[#141210] flex items-baseline gap-2.5 flex-wrap">
                 <span>{channelInfo.channelName}</span>
-                <span className="text-[12px] font-mono text-[#9b7d4c]">{channelInfo.handle}</span>
+                <span className="text-[12px] font-mono text-[#5c5953]">{channelInfo.handle}</span>
               </div>
               <p className="text-[12px] text-[#766f64] line-clamp-1 mt-0.5">
                 {channelBio}
@@ -165,7 +165,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
             onClick={handleShareChannel}
             className="text-[12px] font-sans font-medium text-[#4a453e] hover:text-[#141210] flex items-center gap-1.5 cursor-pointer self-end sm:self-auto shrink-0 transition-colors"
           >
-            {copiedLink ? <Check className="w-3.5 h-3.5 text-[#9b7d4c]" /> : <Share2 className="w-3.5 h-3.5 opacity-60" />}
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-[#5c5953]" /> : <Share2 className="w-3.5 h-3.5 opacity-60" />}
             <span>{copiedLink ? t('youtube.copied', '복사됨!') : t('youtube.share', '공유')}</span>
           </button>
         </div>
@@ -180,7 +180,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                 onClick={() => setActiveFilter(catKey)}
                 className={`pb-3 text-[13px] font-sans transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px ${
                   isSelected
-                    ? 'border-[#9b7d4c] text-[#141210] font-semibold'
+                    ? 'border-[#141312] text-[#141210] font-semibold'
                     : 'border-transparent text-[#766f64] hover:text-[#141210] font-normal'
                 }`}
               >
@@ -245,7 +245,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                         />
 
                         <div className="absolute inset-0 bg-gradient-to-t from-[#11100e]/55 via-[#11100e]/10 to-transparent group-hover/thumb:from-[#11100e]/65 transition-colors flex items-center justify-center">
-                          <div className="w-12 h-12 rounded-full bg-[#faf9f6]/92 text-[#141210] ring-1 ring-[#c8ad7c]/60 group-hover/thumb:bg-[#c8ad7c] group-hover/thumb:text-[#11100e] flex items-center justify-center group-hover/thumb:scale-105 transition-all duration-300 shadow-[0_12px_28px_rgba(17,16,14,0.3)]">
+                          <div className="w-12 h-12 rounded-full bg-[#faf9f6]/92 text-[#141210] ring-1 ring-white/45 group-hover/thumb:bg-white group-hover/thumb:text-[#11100e] flex items-center justify-center group-hover/thumb:scale-105 transition-all duration-300 shadow-[0_12px_28px_rgba(17,16,14,0.3)]">
                             <Play className="w-4 h-4 fill-current ml-0.5" />
                           </div>
                         </div>
@@ -254,14 +254,14 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
 
                     {/* Clean Unboxed Metadata & Title */}
                     <div className="pt-5 space-y-2">
-                      <div className="text-[11px] font-mono text-[#9b7d4c] tabular-nums tracking-wide">
+                      <div className="text-[11px] font-mono text-[#5c5953] tabular-nums tracking-wide">
                         {video.category ? getCategoryLabel(video.category) : 'Film'}
                         {video.duration ? ` · ${video.duration}` : ''}
                       </div>
 
                       <h4
                         onClick={() => setActivePlayingVideo(video)}
-                        className="text-base sm:text-[17px] font-display font-semibold text-[#141210] group-hover:text-[#7a6035] transition-colors line-clamp-2 cursor-pointer leading-snug tracking-[-0.02em]"
+                        className="text-base sm:text-[17px] font-display font-semibold text-[#141210] group-hover:text-[#4f4c47] transition-colors line-clamp-2 cursor-pointer leading-snug tracking-[-0.02em]"
                       >
                         {video.title}
                       </h4>
@@ -278,7 +278,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                   <div className="mt-4 pt-3 border-t border-[#141210]/[0.08] flex items-center justify-between text-[12px] font-sans">
                     <button
                       onClick={() => setActivePlayingVideo(video)}
-                      className="text-[#141210] font-medium hover:text-[#9b7d4c] editorial-link pb-0.5 cursor-pointer transition-colors"
+                      className="text-[#141210] font-medium hover:text-[#4f4c47] editorial-link pb-0.5 cursor-pointer transition-colors"
                     >
                       {t('youtube.watchVideo', '영상 재생')}
                     </button>

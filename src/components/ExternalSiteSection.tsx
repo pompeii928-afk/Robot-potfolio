@@ -79,8 +79,8 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-5 border-b border-[#141210]/10">
           <div className="space-y-2.5 min-w-0">
             <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
-              <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+              <span className="h-px w-8 bg-[#141312]/40" aria-hidden="true" />
+              <p className="font-serif-editorial italic text-base sm:text-lg text-[#5c5953]">
                 External Archives
               </p>
             </div>
@@ -93,7 +93,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
                     onClick={() => setSelectedSiteId(site.id)}
                     className={`pb-1.5 text-lg sm:text-2xl font-display tracking-[-0.025em] transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px ${
                       isSelected
-                        ? 'text-[#141210] font-semibold border-[#9b7d4c]'
+                        ? 'text-[#141210] font-semibold border-[#141312]'
                         : 'text-[#766f64] hover:text-[#141210] font-normal border-transparent'
                     }`}
                   >
@@ -114,7 +114,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
               <button
                 onClick={onAddSite}
                 id="admin-add-website-btn"
-                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#141210] text-[#faf9f6] hover:bg-[#2a2826] transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('admin.addWebsite', '웹사이트 추가')}</span>
@@ -124,7 +124,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             {isAdmin && onEditSite && activeSite && (
               <button
                 onClick={() => onEditSite(activeSite)}
-                className="p-1.5 border border-[#141210]/15 text-[#4a453e] hover:text-[#141210] hover:border-[#9b7d4c] cursor-pointer"
+                className="p-1.5 border border-[#141210]/15 text-[#4a453e] hover:text-[#141210] hover:border-[#141312]/50 cursor-pointer"
                 title={t('journey.edit', '수정')}
               >
                 <Edit2 className="w-3.5 h-3.5" />
@@ -134,7 +134,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             {isAdmin && onDeleteSite && activeSite && siteList.length > 1 && (
               <button
                 onClick={() => onDeleteSite(activeSite.id)}
-                className="p-1.5 border border-[#141210]/15 text-[#4a453e] hover:text-[#141210] hover:border-[#9b7d4c] cursor-pointer"
+                className="p-1.5 border border-[#141210]/15 text-[#4a453e] hover:text-[#141210] hover:border-[#141312]/50 cursor-pointer"
                 title={t('projects.delete', '삭제')}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -144,7 +144,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
             {!isPreviewCard && (
               <button
                 onClick={handleReload}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#141210]/15 bg-[#fdfcfa] text-[#141210] hover:border-[#9b7d4c] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#141210]/15 bg-[#fdfcfa] text-[#141210] hover:border-[#141312]/50 transition-colors cursor-pointer"
                 title={t('external.refresh', '새로고침')}
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -156,7 +156,7 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
               href={activeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium bg-[#141210] hover:bg-[#9b7d4c] text-[#faf9f6] transition-colors"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium bg-[#141210] hover:bg-[#2a2826] text-[#faf9f6] transition-colors"
             >
               <span>{t('external.openNewTab', '새 탭에서 열기')}</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -191,11 +191,11 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
                         {activeDescription}
                       </p>
                     )}
-                    <p className="text-xs font-mono text-[#9b7d4c] mt-1.5 truncate">{activeUrl}</p>
+                    <p className="text-xs font-mono text-[#5c5953] mt-1.5 truncate">{activeUrl}</p>
                   </div>
                 </div>
 
-                <span className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#141210] text-[#faf9f6] group-hover:bg-[#9b7d4c] text-xs font-medium transition-colors">
+                <span className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#141210] text-[#faf9f6] group-hover:bg-[#2a2826] text-xs font-medium transition-colors">
                   <span>{t('external.previewHint', '새 탭에서 사이트 열기')}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>

@@ -68,8 +68,8 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
-                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                <span className="h-px w-8 bg-[#141312]/40" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#5c5953]">
                   Chronicle
                 </p>
               </div>
@@ -85,7 +85,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
               <button
                 onClick={onAddJourney}
                 id="add-journey-btn"
-                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#2a2826] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('journey.addBtn', '여정 추가')}</span>
@@ -115,13 +115,13 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                       onClick={() => setSelectedJourneyId(item.id)}
                       className={`pb-3.5 text-[13px] font-sans transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px flex items-baseline gap-2.5 ${
                         isSelected
-                          ? 'border-[#9b7d4c] text-[#141210] font-semibold'
+                          ? 'border-[#141312] text-[#141210] font-semibold'
                           : 'border-transparent text-[#766f64] hover:text-[#141210] font-normal'
                       }`}
                     >
                       <span
                         className={`font-serif-editorial italic text-lg tabular-nums ${
-                          isSelected ? 'text-[#9b7d4c]' : 'text-[#9b7d4c]/60'
+                          isSelected ? 'text-[#5c5953]' : 'text-[#8a867e]'
                         }`}
                       >
                         {String(item.step || idx + 1).padStart(2, '0')}
@@ -154,14 +154,14 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                 {/* Left Column: Title, Summary, Team, Metrics Ledger */}
                 <div className="lg:col-span-5 space-y-8">
                   <div className="space-y-3">
-                    <div className="text-[12px] font-mono text-[#9b7d4c] tabular-nums tracking-[0.12em] uppercase">
+                    <div className="text-[12px] font-mono text-[#5c5953] tabular-nums tracking-[0.12em] uppercase">
                       {selectedItem.year || selectedItem.season || ''} · Chapter{' '}
                       {String(selectedItem.step || 1).padStart(2, '0')}
                     </div>
                     <h3 className="text-2xl sm:text-4xl font-display font-semibold text-[#141210] leading-[1.1] tracking-[-0.03em]">
                       {selectedItem.competition || selectedItem.title || ''}
                     </h3>
-                    <div className="text-[15px] font-serif-editorial italic text-[#7a6035]">
+                    <div className="text-[15px] font-serif-editorial italic text-[#4f4c47]">
                       {selectedItem.award || t('journey.inProgress', '대회 참가 / 진행')}
                     </div>
                   </div>
@@ -221,7 +221,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                     <div className="flex justify-end">
                       <button
                         onClick={() => onEditJourney(rawSelectedItem)}
-                        className="px-3 py-1.5 text-xs font-sans border border-[#141210]/20 text-[#141210] hover:border-[#9b7d4c] flex items-center gap-1.5 cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-sans border border-[#141210]/20 text-[#141210] hover:border-[#141312]/50 flex items-center gap-1.5 cursor-pointer"
                       >
                         <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
                       </button>
@@ -266,7 +266,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
 
                   {/* Editorial Serif Quote */}
                   {selectedItem.quote && (
-                    <blockquote className="pt-7 border-t border-[#9b7d4c]/35">
+                    <blockquote className="pt-7 border-t border-[#141312]/18">
                       <p className="font-serif-editorial italic text-2xl sm:text-[28px] text-[#141210] leading-relaxed">
                         “{selectedItem.quote}”
                       </p>
@@ -282,7 +282,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                       <ul className="space-y-2.5 text-[14px] text-[#141210] leading-relaxed">
                         {selectedItem.detailedPoints.map((pt, idx) => (
                           <li key={idx} className="flex items-start gap-3">
-                            <span className="font-serif-editorial italic text-[15px] text-[#9b7d4c] tabular-nums mt-0.5 shrink-0 w-5">
+                            <span className="font-serif-editorial italic text-[15px] text-[#5c5953] tabular-nums mt-0.5 shrink-0 w-5">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <span className="text-[#4a453e]">{pt}</span>

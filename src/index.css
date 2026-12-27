@@ -11,37 +11,37 @@
   --color-ivory: #fdfcfa;
   --color-obsidian: #11100e;
   --color-obsidian-soft: #1a1815;
-  --color-brass: #9b7d4c;
-  --color-brass-light: #c8ad7c;
-  --color-brass-dark: #7a6035;
+  --color-brass: #8b7a61;
+  --color-brass-light: #c8c4bc;
+  --color-brass-dark: #5f5b55;
 }
 
 @layer base {
   :root {
-    --bg-primary: #11100e;
-    --bg-secondary: #191714;
-    --bg-card: #1d1b18;
-    --bg-card-sub: #151412;
-    --text-primary: #f6f4ef;
-    --text-secondary: #b0a99c;
-    --text-muted: #7c7569;
-    --accent-brass: #c8ad7c;
-    --border-accent: rgba(200, 173, 124, 0.4);
-    --border-subtle: rgba(246, 244, 239, 0.09);
+    --bg-primary: #121110;
+    --bg-secondary: #191817;
+    --bg-card: #1e1d1b;
+    --bg-card-sub: #161514;
+    --text-primary: #f6f5f2;
+    --text-secondary: #b0ada6;
+    --text-muted: #7c7972;
+    --accent-brass: #c8c4bc;
+    --border-accent: rgba(200, 196, 188, 0.36);
+    --border-subtle: rgba(246, 245, 242, 0.09);
     --ease-gallery: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   html.light {
     --bg-primary: #f7f5f0;
-    --bg-secondary: #efece5;
+    --bg-secondary: #efede8;
     --bg-card: #ffffff;
-    --bg-card-sub: #f3f0ea;
-    --text-primary: #141210;
-    --text-secondary: #4a453e;
-    --text-muted: #766f64;
-    --accent-brass: #9b7d4c;
-    --border-accent: #141210;
-    --border-subtle: rgba(20, 18, 16, 0.09);
+    --bg-card-sub: #f3f1ec;
+    --text-primary: #141312;
+    --text-secondary: #4a4742;
+    --text-muted: #726e68;
+    --accent-brass: #8b7a61;
+    --border-accent: #141312;
+    --border-subtle: rgba(20, 19, 18, 0.09);
   }
 
   html, body, #root {
@@ -85,7 +85,7 @@
 
   /* Accessible focus ring for keyboard navigation */
   :focus-visible {
-    outline: 1.5px solid #9b7d4c;
+    outline: 1.5px solid #2b2926;
     outline-offset: 2px;
   }
 
@@ -143,18 +143,18 @@
 
 /* Gallery architectural grid background */
 .bg-blueprint-grid {
-  background-color: #11100e;
+  background-color: #121110;
   background-image:
-    linear-gradient(rgba(200, 173, 124, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(200, 173, 124, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(220, 218, 212, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220, 218, 212, 0.035) 1px, transparent 1px);
   background-size: 88px 88px;
 }
 
 html.light .bg-blueprint-grid {
   background-color: #f7f5f0;
   background-image:
-    linear-gradient(rgba(20, 18, 16, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(20, 18, 16, 0.022) 1px, transparent 1px);
+    linear-gradient(rgba(20, 19, 18, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 19, 18, 0.022) 1px, transparent 1px);
   background-size: 88px 88px;
 }
 
@@ -162,13 +162,13 @@ html.light .bg-blueprint-grid {
 .museum-mat {
   background: #ffffff;
   padding: 10px;
-  border: 1px solid rgba(20, 18, 16, 0.08);
-  box-shadow: 0 28px 60px -28px rgba(20, 18, 16, 0.16);
+  border: 1px solid rgba(20, 19, 18, 0.08);
+  box-shadow: 0 28px 60px -28px rgba(20, 19, 18, 0.16);
 }
 
-/* Elegant obsidian surface sheen */
+/* Elegant anodized obsidian surface sheen */
 .obsidian-surface {
-  background: radial-gradient(ellipse 90% 70% at 85% 10%, rgba(200, 173, 124, 0.11), transparent 58%), #11100e;
+  background: radial-gradient(ellipse 90% 70% at 85% 10%, rgba(220, 218, 212, 0.08), transparent 58%), #121110;
 }
 
 /* Sliding editorial underline */
@@ -226,7 +226,7 @@ html.light .bg-blueprint-grid {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(155, 125, 76, 0.65);
+  background: rgba(20, 19, 18, 0.42);
 }
 
 /* Utility to hide scrollbars cleanly on horizontal tab strips */

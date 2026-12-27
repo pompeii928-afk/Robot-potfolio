@@ -119,8 +119,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
-                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                <span className="h-px w-8 bg-[#141312]/40" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#5c5953]">
                   Selected Works
                 </p>
               </div>
@@ -139,7 +139,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <button
                 onClick={onAddProject}
                 id="add-project-btn"
-                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#2a2826] transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('projects.addBtn', '프로젝트 추가')}</span>
@@ -158,7 +158,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     onClick={() => setActiveFilter(cat.id)}
                     className={`relative pb-3 text-[13px] font-sans transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px ${
                       active
-                        ? 'text-[#141210] border-[#9b7d4c] font-semibold'
+                        ? 'text-[#141210] border-[#141312] font-semibold'
                         : 'text-[#766f64] hover:text-[#141210] border-transparent font-normal'
                     }`}
                   >
@@ -225,7 +225,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     onClick={() => onAddProject && onAddProject()}
                     className="border border-dashed border-[#141210]/20 bg-[#f7f5f0] p-10 flex flex-col items-center justify-center text-center space-y-3 transition-colors hover:bg-[#efece5] cursor-pointer min-h-[340px]"
                   >
-                    <div className="w-10 h-10 rounded-full border border-[#9b7d4c]/60 flex items-center justify-center text-[#141210]">
+                    <div className="w-10 h-10 rounded-full border border-[#141312]/35 flex items-center justify-center text-[#141210]">
                       <Plus className="w-5 h-5" />
                     </div>
                     <div>
@@ -234,7 +234,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       </h3>
                       <p className="text-xs text-[#4a453e]">{project.summary}</p>
                     </div>
-                    <span className="text-xs font-mono text-[#7a6035] underline underline-offset-4">
+                    <span className="text-xs font-mono text-[#4f4c47] underline underline-offset-4">
                       {t('projects.addPlaceholder', '새 프로젝트 등록하기')}
                     </span>
                   </div>
@@ -319,10 +319,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                               e.stopPropagation();
                               setDirectStudioFile(studioFiles[0]);
                             }}
-                            className="absolute bottom-4 right-4 z-20 px-4 py-2.5 bg-[#141210]/92 hover:bg-[#9b7d4c] text-[#faf9f6] border border-[#c8ad7c]/30 backdrop-blur-sm flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.01em] transition-colors duration-300 cursor-pointer group/btn3d"
+                            className="absolute bottom-4 right-4 z-20 px-4 py-2.5 bg-[#141210]/92 hover:bg-[#2a2826] text-[#faf9f6] border border-white/20 backdrop-blur-sm flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.01em] transition-colors duration-300 cursor-pointer group/btn3d"
                             aria-label={lang === 'ko' ? '3D 모델 바로 열기' : 'Open 3D Viewer'}
                           >
-                            <Box className="w-3.5 h-3.5 text-[#c8ad7c] group-hover/btn3d:text-white transition-colors" />
+                            <Box className="w-3.5 h-3.5 text-[#d6d3cc] group-hover/btn3d:text-white transition-colors" />
                             <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
                             <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover/btn3d:translate-x-0.5 group-hover/btn3d:-translate-y-0.5 transition-transform" />
                           </button>
@@ -334,7 +334,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     <div className="lg:col-span-5 flex flex-col justify-between space-y-6 lg:pl-2">
                       <div className="space-y-4">
                         <div className="flex items-baseline justify-between gap-4">
-                          <span className="font-serif-editorial italic text-5xl sm:text-6xl leading-none text-[#9b7d4c]/85 tabular-nums">
+                          <span className="font-serif-editorial italic text-5xl sm:text-6xl leading-none text-[#7a766e] tabular-nums">
                             {numLabel}
                           </span>
                           <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#766f64]">
@@ -343,7 +343,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2.5 text-[12px] text-[#766f64] font-sans tabular-nums">
-                          <span className="font-serif-editorial italic text-[#9b7d4c] text-[14px]">
+                          <span className="font-serif-editorial italic text-[#5c5953] text-[14px]">
                             Featured Monograph
                           </span>
                           {metaParts.length > 0 && (
@@ -354,7 +354,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                           )}
                         </div>
 
-                        <h3 className="text-3xl sm:text-[38px] font-display font-semibold tracking-[-0.035em] text-[#141210] leading-[1.08] group-hover:text-[#7a6035] transition-colors">
+                        <h3 className="text-3xl sm:text-[38px] font-display font-semibold tracking-[-0.035em] text-[#141210] leading-[1.08] group-hover:text-[#4f4c47] transition-colors">
                           {project.title}
                         </h3>
 
@@ -368,7 +368,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                           {project.tags.slice(0, 4).join(' · ')}
                         </div>
                         <div className="flex items-center gap-5">
-                          <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#141210] text-[#faf9f6] group-hover:bg-[#9b7d4c] transition-colors duration-300 text-[12px] font-sans font-medium tracking-[0.01em]">
+                          <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#141210] text-[#faf9f6] group-hover:bg-[#2a2826] transition-colors duration-300 text-[12px] font-sans font-medium tracking-[0.01em]">
                             <span>{t('projects.details', '상세 보기')}</span>
                             <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                           </span>
@@ -379,9 +379,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                 e.stopPropagation();
                                 setDirectStudioFile(studioFiles[0]);
                               }}
-                              className="inline-flex items-center gap-1.5 text-[12px] font-sans font-medium text-[#141210] hover:text-[#9b7d4c] editorial-link pb-0.5 cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 text-[12px] font-sans font-medium text-[#141210] hover:text-[#4f4c47] editorial-link pb-0.5 cursor-pointer transition-colors"
                             >
-                              <Box className="w-3.5 h-3.5 text-[#9b7d4c]" />
+                              <Box className="w-3.5 h-3.5 text-[#5c5953]" />
                               <span>{lang === 'ko' ? '3D 열기' : 'Open 3D'}</span>
                             </button>
                           )}
@@ -453,10 +453,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             e.stopPropagation();
                             setDirectStudioFile(studioFiles[0]);
                           }}
-                          className="absolute bottom-3.5 right-3.5 z-20 px-3.5 py-2 bg-[#141210]/92 hover:bg-[#9b7d4c] text-[#faf9f6] border border-[#c8ad7c]/30 backdrop-blur-sm flex items-center gap-1.5 text-[12px] font-sans font-medium tracking-[0.01em] transition-colors duration-300 cursor-pointer group/btn3d"
+                          className="absolute bottom-3.5 right-3.5 z-20 px-3.5 py-2 bg-[#141210]/92 hover:bg-[#2a2826] text-[#faf9f6] border border-white/20 backdrop-blur-sm flex items-center gap-1.5 text-[12px] font-sans font-medium tracking-[0.01em] transition-colors duration-300 cursor-pointer group/btn3d"
                           aria-label={lang === 'ko' ? '3D 모델 바로 열기' : 'Open 3D Viewer'}
                         >
-                          <Box className="w-3.5 h-3.5 text-[#c8ad7c] group-hover/btn3d:text-white transition-colors" />
+                          <Box className="w-3.5 h-3.5 text-[#d6d3cc] group-hover/btn3d:text-white transition-colors" />
                           <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
                           <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover/btn3d:translate-x-0.5 group-hover/btn3d:-translate-y-0.5 transition-transform" />
                         </button>
@@ -469,7 +469,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-3 text-[12px] text-[#766f64] font-sans tabular-nums">
                         <span className="truncate flex items-center gap-2">
-                          <span className="font-serif-editorial italic text-[15px] text-[#9b7d4c]">
+                          <span className="font-serif-editorial italic text-[15px] text-[#5c5953]">
                             {numLabel}
                           </span>
                           {metaParts.length > 0 && <span>· {metaParts.join(' · ')}</span>}
@@ -480,10 +480,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       </div>
 
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-xl sm:text-[26px] font-display font-semibold tracking-[-0.03em] text-[#141210] leading-tight group-hover:text-[#7a6035] transition-colors">
+                        <h3 className="text-xl sm:text-[26px] font-display font-semibold tracking-[-0.03em] text-[#141210] leading-tight group-hover:text-[#4f4c47] transition-colors">
                           {project.title}
                         </h3>
-                        <ArrowUpRight className="w-5 h-5 text-[#9b7d4c]/70 group-hover:text-[#9b7d4c] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0 mt-1" />
+                        <ArrowUpRight className="w-5 h-5 text-[#6d6a65] group-hover:text-[#141312] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0 mt-1" />
                       </div>
 
                       <p className="text-[14px] font-sans text-[#4a453e] leading-[1.68] line-clamp-2 max-w-[54ch]">
@@ -503,9 +503,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                               e.stopPropagation();
                               setDirectStudioFile(studioFiles[0]);
                             }}
-                            className="inline-flex items-center gap-1 text-[#141210] hover:text-[#9b7d4c] font-medium cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 text-[#141210] hover:text-[#4f4c47] font-medium cursor-pointer transition-colors"
                           >
-                            <Box className="w-3.5 h-3.5 text-[#9b7d4c]" />
+                            <Box className="w-3.5 h-3.5 text-[#5c5953]" />
                             <span>{lang === 'ko' ? '3D 열기' : 'Open 3D'}</span>
                           </button>
                         )}
@@ -544,11 +544,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   className="group py-6 sm:py-7 px-2 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#f7f5f0]/80 transition-colors cursor-pointer"
                 >
                   <div className="flex items-baseline gap-5 sm:gap-7 min-w-0">
-                    <span className="font-serif-editorial italic text-xl text-[#9b7d4c] tabular-nums shrink-0 w-7">
+                    <span className="font-serif-editorial italic text-xl text-[#5c5953] tabular-nums shrink-0 w-7">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <div className="min-w-0 space-y-1">
-                      <h4 className="text-xl sm:text-2xl font-display font-semibold tracking-[-0.025em] text-[#141210] truncate group-hover:text-[#7a6035] transition-colors">
+                      <h4 className="text-xl sm:text-2xl font-display font-semibold tracking-[-0.025em] text-[#141210] truncate group-hover:text-[#4f4c47] transition-colors">
                         {project.title}
                       </h4>
                       <p className="text-[12px] font-sans text-[#766f64]">
@@ -573,15 +573,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                           e.stopPropagation();
                           setDirectStudioFile(studioFiles[0]);
                         }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141210] hover:bg-[#9b7d4c] text-[#faf9f6] font-medium transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141210] hover:bg-[#2a2826] text-[#faf9f6] font-medium transition-colors cursor-pointer"
                       >
-                        <Box className="w-3.5 h-3.5 text-[#c8ad7c]" />
+                        <Box className="w-3.5 h-3.5 text-[#d6d3cc]" />
                         <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
                       </button>
                     )}
                     <span className="flex items-center gap-1 text-[#141210] font-medium">
                       <span>{t('projects.details', '상세 보기')}</span>
-                      <ArrowUpRight className="w-4 h-4 text-[#9b7d4c] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <ArrowUpRight className="w-4 h-4 text-[#5c5953] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </span>
                   </div>
                 </div>

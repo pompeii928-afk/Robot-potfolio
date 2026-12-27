@@ -16,7 +16,7 @@ interface Spark {
   color: string;
 }
 
-const SPARK_COLORS = ['#fef08a', '#fbbf24', '#ffffff', '#fde68a', '#fecaca'];
+const SPARK_COLORS = ['#ffffff', '#f4f2ee', '#e6e3dd', '#d6d2ca', '#faf8f5'];
 
 /**
  * Full-screen opening cursive handwriting reveal ("Merry Christmas") with a
@@ -28,11 +28,13 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const doneCalledRef = useRef(false);
 
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const dismiss = () => {
     if (doneCalledRef.current) return;
     doneCalledRef.current = true;
     setVisible(false);
-    setTimeout(onDone, 550);
+    dismissTimerRef.current = setTimeout(onDone, 550);
   };
 
   useEffect(() => {
@@ -45,6 +47,7 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
     window.addEventListener('keydown', onKeyDown);
     return () => {
       clearTimeout(autoTimer);
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
@@ -110,13 +113,13 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
         const py = cy - (isMobile ? 48 : 66) + Math.sin(u * Math.PI * 5) * (isMobile ? 12 : 18);
         spawn(px, py, 2);
 
-        const g = ctx.createRadialGradient(px, py, 0, px, py, 22);
-        g.addColorStop(0, 'rgba(255, 251, 235, 0.9)');
-        g.addColorStop(0.4, 'rgba(251, 191, 36, 0.35)');
-        g.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        const g = ctx.createRadialGradient(px, py, 0, px, py, 20);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+        g.addColorStop(0.45, 'rgba(226, 224, 218, 0.3)');
+        g.addColorStop(1, 'rgba(226, 224, 218, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(px, py, 22, 0, Math.PI * 2);
+        ctx.arc(px, py, 20, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -128,13 +131,13 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
         const py = cy + (isMobile ? 26 : 38) + Math.sin(u * Math.PI * 7) * (isMobile ? 14 : 20);
         spawn(px, py, 3);
 
-        const g = ctx.createRadialGradient(px, py, 0, px, py, 24);
-        g.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
-        g.addColorStop(0.4, 'rgba(251, 191, 36, 0.4)');
-        g.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        const g = ctx.createRadialGradient(px, py, 0, px, py, 22);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+        g.addColorStop(0.45, 'rgba(226, 224, 218, 0.34)');
+        g.addColorStop(1, 'rgba(226, 224, 218, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(px, py, 24, 0, Math.PI * 2);
+        ctx.arc(px, py, 22, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -186,7 +189,7 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
           role="dialog"
           aria-label="Merry Christmas"
         >
-          {/* Soft Warm Festive Radial Ambient Glow */}
+          {/* Quiet Frosted-Pearl Radial Ambient Glow */}
           <motion.div
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1.05 }}
@@ -194,11 +197,11 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
             className="absolute w-[680px] h-[360px] rounded-full pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(251,191,36,0.18) 0%, rgba(220,38,38,0.08) 42%, rgba(0,0,0,0) 75%)',
+                'radial-gradient(ellipse at center, rgba(244,242,238,0.14) 0%, rgba(160,166,178,0.06) 44%, rgba(0,0,0,0) 75%)',
             }}
           />
 
-          {/* Golden Pen-Tip Sparkles Canvas */}
+          {/* Pearl-Frost Pen-Tip Sparkles Canvas */}
           <canvas
             ref={canvasRef}
             className="absolute inset-0 w-full h-full pointer-events-none"
@@ -222,8 +225,8 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
                   lineHeight: 1.08,
                   paddingInline: '0.18em',
                   backgroundImage:
-                    'linear-gradient(125deg, #fffbeb 0%, #fde68a 38%, #f59e0b 68%, #fffbeb 100%)',
-                  filter: 'drop-shadow(0 0 26px rgba(251, 191, 36, 0.36))',
+                    'linear-gradient(125deg, #ffffff 0%, #eae7e1 38%, #c9c5bc 70%, #ffffff 100%)',
+                  filter: 'drop-shadow(0 0 22px rgba(255, 255, 255, 0.24))',
                 }}
               >
                 Merry
@@ -245,15 +248,15 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
                   lineHeight: 1.12,
                   paddingInline: '0.18em',
                   backgroundImage:
-                    'linear-gradient(125deg, #ffffff 0%, #fef3c7 34%, #f59e0b 70%, #fca5a5 100%)',
-                  filter: 'drop-shadow(0 0 28px rgba(251, 191, 36, 0.4))',
+                    'linear-gradient(125deg, #ffffff 0%, #f0ede7 36%, #c8c4bc 72%, #f8f6f2 100%)',
+                  filter: 'drop-shadow(0 0 24px rgba(255, 255, 255, 0.26))',
                 }}
               >
                 Christmas
               </span>
             </motion.div>
 
-            {/* Self-Drawing Golden Calligraphic Flourish Underline */}
+            {/* Self-Drawing Platinum Calligraphic Flourish Underline */}
             <svg
               className="w-[min(82vw,520px)] h-10 -mt-1 sm:-mt-2 overflow-visible"
               viewBox="0 0 520 44"
@@ -262,27 +265,27 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
             >
               <defs>
                 <linearGradient id="mc-flourish-grad" x1="0" y1="0" x2="520" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#fde68a" stopOpacity="0.1" />
-                  <stop offset="35%" stopColor="#fbbf24" stopOpacity="0.95" />
-                  <stop offset="75%" stopColor="#fef3c7" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#ef4444" stopOpacity="0.65" />
+                  <stop offset="0%" stopColor="#e5e2dc" stopOpacity="0.1" />
+                  <stop offset="35%" stopColor="#f5f3ef" stopOpacity="0.9" />
+                  <stop offset="75%" stopColor="#d4d0c8" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#e5e2dc" stopOpacity="0.15" />
                 </linearGradient>
               </defs>
               <motion.path
                 d="M28,22 C110,4 195,38 295,18 C365,4 425,30 492,16"
                 stroke="url(#mc-flourish-grad)"
-                strokeWidth="2.6"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
                 transition={{ duration: 0.95, delay: 2.85, ease: [0.22, 1, 0.36, 1] }}
               />
-              {/* Tiny centered holiday diamond star */}
+              {/* Tiny centered frost diamond star */}
               <motion.path
                 d="M260,31 L262.4,35.6 L267,38 L262.4,40.4 L260,45 L257.6,40.4 L253,38 L257.6,35.6 Z"
-                fill="#fef08a"
+                fill="#f5f3ef"
                 initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 0.95 }}
+                animate={{ scale: 1, opacity: 0.92 }}
                 transition={{ duration: 0.45, delay: 3.45, ease: 'backOut' }}
                 style={{ transformOrigin: '260px 38px' }}
               />

@@ -263,112 +263,96 @@ function PortfolioApp() {
   ];
 
   const [activeSceneIndex, setActiveSceneIndex] = useState<number>(0);
+  const activeSceneIndexRef = useRef<number>(0);
   const [, setScrollDirection] = useState<number>(1);
   const [sceneRotation, setSceneRotation] = useState<number>(0);
   const scrollMode: '3d-scene' = '3d-scene';
   const scrollCooldownRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    activeSceneIndexRef.current = activeSceneIndex;
+  }, [activeSceneIndex]);
 
   // 3D Rotating Scene Wheel, Keyboard & Touch Listeners
   useEffect(() => {
     if (activeSection !== 'all' || scrollMode !== '3d-scene') return;
 
     let touchStartY = 0;
+    let cooldownTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const triggerCooldown = () => {
+      scrollCooldownRef.current = true;
+      if (cooldownTimer) clearTimeout(cooldownTimer);
+      cooldownTimer = setTimeout(() => {
+        scrollCooldownRef.current = false;
+      }, 520);
+    };
+
+    const stepScene = (dir: 1 | -1) => {
+      const curr = activeSceneIndexRef.current;
+      const next = curr + dir;
+      if (next < 0 || next >= SCENES.length) return;
+      activeSceneIndexRef.current = next;
+      setScrollDirection(dir);
+      setActiveSceneIndex(next);
+      setSceneRotation((r) => r + dir * 1.2);
+    };
 
     const handleWheel = (e: WheelEvent) => {
       if (document.body.classList.contains('modal-open')) return;
 
-      // Always intercept wheel when in 3D Scene Mode so the browser page NEVER scrolls down natively
-      if (activeSection === 'all' && scrollMode === '3d-scene') {
-        e.preventDefault();
-      }
+      // Always intercept wheel when in 3D Scene Mode so the browser page never scrolls natively
+      e.preventDefault();
 
-      if (Math.abs(e.deltaY) < 16) return;
-
+      const dominantDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2 ? e.deltaX : e.deltaY;
+      if (Math.abs(dominantDelta) < 16) return;
       if (scrollCooldownRef.current) return;
-      scrollCooldownRef.current = true;
-      setTimeout(() => {
-        scrollCooldownRef.current = false;
-      }, 550);
 
-      if (e.deltaY > 0) {
-        setScrollDirection(1);
-        setActiveSceneIndex((prev) => {
-          if (prev < SCENES.length - 1) {
-            setSceneRotation((r) => r + 1.2);
-            return prev + 1;
-          }
-          return prev;
-        });
-      } else {
-        setScrollDirection(-1);
-        setActiveSceneIndex((prev) => {
-          if (prev > 0) {
-            setSceneRotation((r) => r - 1.2);
-            return prev - 1;
-          }
-          return prev;
-        });
-      }
+      triggerCooldown();
+      stepScene(dominantDelta > 0 ? 1 : -1);
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (document.body.classList.contains('modal-open')) return;
-      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          tag === 'BUTTON' ||
+          tag === 'A' ||
+          target.isContentEditable
+        ) {
+          return;
+        }
+      }
+
+      if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) {
         e.preventDefault();
-        setScrollDirection(1);
-        setActiveSceneIndex((prev) => {
-          if (prev < SCENES.length - 1) {
-            setSceneRotation((r) => r + 1.2);
-            return prev + 1;
-          }
-          return prev;
-        });
-      } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
+        stepScene(1);
+      } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
         e.preventDefault();
-        setScrollDirection(-1);
-        setActiveSceneIndex((prev) => {
-          if (prev > 0) {
-            setSceneRotation((r) => r - 1.2);
-            return prev - 1;
-          }
-          return prev;
-        });
+        stepScene(-1);
       }
     };
 
     const handleTouchStart = (e: TouchEvent) => {
+      if (document.body.classList.contains('modal-open')) return;
+      if (!e.touches[0]) return;
       touchStartY = e.touches[0].clientY;
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
+      if (document.body.classList.contains('modal-open')) return;
+      if (!e.changedTouches[0]) return;
       const touchEndY = e.changedTouches[0].clientY;
       const diffY = touchStartY - touchEndY;
       if (Math.abs(diffY) > 35) {
         if (scrollCooldownRef.current) return;
-        scrollCooldownRef.current = true;
-        setTimeout(() => {
-          scrollCooldownRef.current = false;
-        }, 550);
-
-        if (diffY > 0) {
-          setScrollDirection(1);
-          setActiveSceneIndex((prev) => {
-            if (prev < SCENES.length - 1) {
-              setSceneRotation((r) => r + 1.2);
-              return prev + 1;
-            }
-            return prev;
-          });
-        } else {
-          setScrollDirection(-1);
-          setActiveSceneIndex((prev) => {
-            if (prev > 0) {
-              setSceneRotation((r) => r - 1.2);
-              return prev - 1;
-            }
-            return prev;
-          });
-        }
+        triggerCooldown();
+        stepScene(diffY > 0 ? 1 : -1);
       }
     };
 
@@ -378,6 +362,7 @@ function PortfolioApp() {
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     return () => {
+      if (cooldownTimer) clearTimeout(cooldownTimer);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('touchstart', handleTouchStart);
@@ -758,8 +743,8 @@ function PortfolioApp() {
         />
       </div>
 
-      {/* Subtle warm brass ambient gallery light */}
-      <div className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(155,125,76,0.065),transparent)]" />
+      {/* Subtle cool-neutral gallery skylight */}
+      <div className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(20,19,18,0.032),transparent)]" />
 
       {/* Sticky Header with Integrated Category Bar (Transparent Background) */}
       <div className="sticky top-0 z-50 w-full shrink-0 bg-transparent">
@@ -869,15 +854,15 @@ function PortfolioApp() {
                     {[0, 1].map((dup) => (
                       <div key={dup} className="flex items-center gap-10 pr-10">
                         <span>Autonomous Robotics</span>
-                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span className="h-1 w-1 rounded-full bg-[#141312]/30" />
                         <span>Precision CAD &amp; Studio 2.0</span>
-                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span className="h-1 w-1 rounded-full bg-[#141312]/30" />
                         <span>World Robot Olympiad</span>
-                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span className="h-1 w-1 rounded-full bg-[#141312]/30" />
                         <span>Embedded Control Systems</span>
-                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span className="h-1 w-1 rounded-full bg-[#141312]/30" />
                         <span>K.F.C. Code Chaser</span>
-                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span className="h-1 w-1 rounded-full bg-[#141312]/30" />
                       </div>
                     ))}
                   </div>
@@ -972,27 +957,28 @@ function PortfolioApp() {
           </button>
 
           <div className="flex items-center gap-2 px-1 min-w-0 font-mono tabular-nums text-[11px]">
-            <span className="font-semibold text-[#9b7d4c]">{SCENES[activeSceneIndex].key}</span>
-            <span className="text-[#141210]/25">/</span>
-            <span className="text-[#766f64]">{`0${SCENES.length}`}</span>
-            <span className="hidden md:inline font-sans font-medium text-[#141210] ml-1.5 truncate max-w-[160px] text-[12px]">
+            <span className="font-semibold text-[#141312]">{SCENES[activeSceneIndex].key}</span>
+            <span className="text-[#141312]/25">/</span>
+            <span className="text-[#78746d]">{`0${SCENES.length}`}</span>
+            <span className="hidden md:inline font-sans font-medium text-[#141312] ml-1.5 truncate max-w-[160px] text-[12px]">
               {SCENES[activeSceneIndex].title}
             </span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1.5 pl-3 border-l border-[#141210]/10">
+          <div className="hidden sm:flex items-center gap-1.5 pl-3 border-l border-[#141312]/10">
             {SCENES.map((scene, idx) => (
               <button
                 key={scene.id}
                 onClick={() => {
-                  setScrollDirection(idx >= activeSceneIndex ? 1 : -1);
+                  const delta = idx - activeSceneIndex;
+                  setScrollDirection(delta >= 0 ? 1 : -1);
                   setActiveSceneIndex(idx);
-                  setSceneRotation((r) => r + 1.2);
+                  setSceneRotation((r) => r + delta * 1.2);
                 }}
-                className={`h-[3px] transition-all duration-300 cursor-pointer ${
+                className={`h-[2.5px] transition-all duration-300 cursor-pointer ${
                   activeSceneIndex === idx
-                    ? 'w-6 bg-[#9b7d4c]'
-                    : 'w-2 bg-[#141210]/18 hover:bg-[#9b7d4c]/60'
+                    ? 'w-6 bg-[#141312]'
+                    : 'w-2 bg-[#141312]/18 hover:bg-[#141312]/50'
                 }`}
                 title={scene.title}
                 aria-label={scene.title}

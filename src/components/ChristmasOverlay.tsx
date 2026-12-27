@@ -26,7 +26,7 @@ interface ChristmasOverlayProps {
 
 const STORAGE_KEY = 'kfc_christmas_enabled';
 
-const LIGHT_COLORS = ['#f3e5c3', '#c8ad7c', '#fff7e6', '#dfc38d', '#e9d6ad', '#bfa065'];
+const LIGHT_COLORS = ['#ffffff', '#faf6f0', '#f1eee8', '#fffaf2', '#eae6de', '#f7f3ec'];
 const BULB_COUNT = 16;
 
 export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = true }) => {
@@ -158,7 +158,7 @@ export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = 
             aria-hidden="true"
           >
             <svg
-              className="absolute top-0 left-0 w-full h-full text-[#7a6035]/40"
+              className="absolute top-0 left-0 w-full h-full text-[#2b2926]/30"
               viewBox={`0 0 ${WIRE_VIEWBOX_W} ${WIRE_HEIGHT_PX}`}
               preserveAspectRatio="none"
             >
@@ -166,7 +166,7 @@ export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = 
                 d={WIRE_PATH_D}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.05"
+                strokeWidth="0.95"
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
@@ -183,12 +183,12 @@ export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = 
                     top: `${wireY - 1}px`,
                   }}
                 >
-                  <span className="w-[2.5px] h-[3px] bg-[#7a6035]/70 rounded-t-[1px]" />
+                  <span className="w-[2.5px] h-[3px] bg-[#2b2926]/55 rounded-t-[1px]" />
                   <span
-                    className="w-[5.5px] h-[5.5px] rounded-full animate-pulse"
+                    className="w-[5px] h-[5px] rounded-full animate-pulse"
                     style={{
                       backgroundColor: color,
-                      boxShadow: `0 0 7px ${color}99, 0 0 14px rgba(200,173,124,0.32)`,
+                      boxShadow: `0 0 6px ${color}cc, 0 0 12px rgba(255,252,246,0.45)`,
                       animationDuration: `${2.8 + (idx % 4) * 0.65}s`,
                       animationDelay: `${(idx % 5) * 0.35}s`,
                     }}
@@ -216,8 +216,8 @@ export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = 
         aria-label={enabled ? 'Hide Christmas theme' : 'Show Christmas theme'}
         className={`fixed bottom-5 right-5 z-[65] w-9 h-9 rounded-full border flex items-center justify-center transition-all duration-300 cursor-pointer shadow-[0_10px_28px_-10px_rgba(20,18,16,0.28)] ${
           enabled
-            ? 'bg-[#141210]/94 text-[#c8ad7c] border-[#c8ad7c]/40 hover:bg-[#9b7d4c] hover:text-[#faf9f6]'
-            : 'bg-[#faf9f6]/92 text-[#766f64] border-[#141210]/15 hover:text-[#141210] hover:border-[#9b7d4c]'
+            ? 'bg-[#141312]/94 text-[#f5f3ef] border-[#141312]/30 hover:bg-[#2a2826]'
+            : 'bg-[#faf9f6]/92 text-[#6d6a65] border-[#141312]/15 hover:text-[#141312] hover:border-[#141312]/40'
         }`}
       >
         <Snowflake

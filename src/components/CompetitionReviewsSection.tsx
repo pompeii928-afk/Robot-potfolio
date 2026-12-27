@@ -177,8 +177,8 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-8 mb-12 border-b border-[#141210]/10 gap-6">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
-              <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+              <span className="h-px w-8 bg-[#141312]/40" aria-hidden="true" />
+              <p className="font-serif-editorial italic text-base sm:text-lg text-[#5c5953]">
                 Field Notes &amp; Retrospectives
               </p>
             </div>
@@ -194,23 +194,23 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
           <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap font-sans">
             <button
               onClick={expandAll}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs text-[#141210] font-medium bg-[#fdfcfa] hover:border-[#9b7d4c] border border-[#141210]/15 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs text-[#141210] font-medium bg-[#fdfcfa] hover:border-[#141312]/50 border border-[#141210]/15 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Maximize2 className="w-3 h-3 text-[#9b7d4c]" />
+              <Maximize2 className="w-3 h-3 text-[#5c5953]" />
               <span>{t('reviews.expandAll', '모두 펼치기')}</span>
             </button>
             <button
               onClick={collapseAll}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs text-[#141210] font-medium bg-[#fdfcfa] hover:border-[#9b7d4c] border border-[#141210]/15 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs text-[#141210] font-medium bg-[#fdfcfa] hover:border-[#141312]/50 border border-[#141210]/15 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Minimize2 className="w-3 h-3 text-[#9b7d4c]" />
+              <Minimize2 className="w-3 h-3 text-[#5c5953]" />
               <span>{t('reviews.collapseAll', '모두 접기')}</span>
             </button>
 
             {isAdmin && onAddReview && (
               <button
                 onClick={onAddReview}
-                className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#faf9f6] bg-[#141210] hover:bg-[#9b7d4c] transition-colors cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#faf9f6] bg-[#141210] hover:bg-[#2a2826] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('reviews.addBtn', '후기 추가')}</span>
@@ -224,7 +224,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
           {reviews.map((rev) => (
             <article
               key={rev.id}
-              className="relative bg-[#ffffff] border border-[#141210]/10 overflow-hidden shadow-[0_28px_60px_-34px_rgba(20,18,16,0.16)] transition-colors duration-200 hover:border-[#9b7d4c]/40"
+              className="relative bg-[#ffffff] border border-[#141210]/10 overflow-hidden shadow-[0_28px_60px_-34px_rgba(20,18,16,0.16)] transition-colors duration-200 hover:border-[#141312]/35"
             >
               {/* Cover Header Banner */}
               <div className="relative w-full h-48 sm:h-72 lg:h-80 bg-[#141210] overflow-hidden">
@@ -1527,7 +1527,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* Bottom Notion Page Source Footer */}
               <div className="pt-6 mt-6 border-t border-[#141210]/[0.08] flex flex-col sm:flex-row items-center justify-between text-xs text-[#4a453e] gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#9b7d4c]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#141312]/40" />
                   <span>노션 실시간 연동 문서 · Verified Match Debrief</span>
                 </div>
                 {rev.notionUrl && (

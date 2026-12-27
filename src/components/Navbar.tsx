@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={handleLogoClick}
             className="flex items-center gap-3 text-left cursor-pointer hover:opacity-75 transition-opacity shrink-0 min-w-0 select-none"
           >
-            <div className="w-6 h-6 rounded-[2px] overflow-hidden bg-[#141210] flex items-center justify-center shrink-0 ring-1 ring-[#9b7d4c]/30">
+            <div className="w-6 h-6 rounded-[2px] overflow-hidden bg-[#141312] flex items-center justify-center shrink-0 ring-1 ring-[#141312]/20">
               <img
                 src="/favicon.svg?v=9"
                 alt="K.F.C. Code Chaser"
@@ -200,7 +200,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {isActive && (
                     <motion.span
                       layoutId="navbar-active-focus-desktop"
-                      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#9b7d4c]"
+                      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#141312]/40"
                       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                     />
                   )}
@@ -260,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }`}
                       >
                         <span>{item.nativeName}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-[#9b7d4c]" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-[#5c5953]" />}
                       </button>
                     );
                   })}
@@ -274,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   id="user-profile-btn"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="px-3 py-1.5 text-xs font-sans font-medium flex items-center gap-1.5 transition-colors cursor-pointer border border-[#141210]/18 bg-[#fdfcfa] text-[#141210] hover:border-[#9b7d4c] shrink-0"
+                  className="px-3 py-1.5 text-xs font-sans font-medium flex items-center gap-1.5 transition-colors cursor-pointer border border-[#141210]/18 bg-[#fdfcfa] text-[#141210] hover:border-[#141312]/50 shrink-0"
                 >
                   <span className="hidden sm:inline">{t('admin.badge', '관리자')}</span>
                   <ChevronDown className="w-3 h-3 text-[#4a453e]" />
@@ -295,7 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }}
                         className="w-full px-3.5 py-2 text-xs text-left text-[#4a453e] hover:bg-[#f7f5f0] hover:text-[#141210] flex items-center gap-2 cursor-pointer"
                       >
-                        <Settings className="w-3.5 h-3.5 text-[#9b7d4c]" />
+                        <Settings className="w-3.5 h-3.5 text-[#5c5953]" />
                         <span>{t('admin.managePanel', '관리 패널')}</span>
                       </button>
                     )}
@@ -318,7 +318,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="nav-contact-btn"
               onClick={() => openGmailCompose(lang)}
-              className="hidden sm:flex items-center gap-1.5 px-4 py-2 text-[12px] font-medium tracking-[0.01em] text-[#faf9f6] bg-[#141210] hover:bg-[#9b7d4c] transition-colors duration-300 cursor-pointer shrink-0 whitespace-nowrap"
+              className="hidden sm:flex items-center gap-1.5 px-4 py-2 text-[12px] font-medium tracking-[0.01em] text-[#faf9f6] bg-[#141210] hover:bg-[#2a2826] transition-colors duration-300 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <span>{t('nav.contactBtn', '문의하기')}</span>
             </button>
@@ -327,7 +327,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="mobile-menu-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-[#141210] hover:text-[#9b7d4c] transition-colors cursor-pointer shrink-0"
+              className="lg:hidden p-2 text-[#141210] hover:text-[#4f4c47] transition-colors cursor-pointer shrink-0"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -355,7 +355,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {isActive && (
                   <motion.span
                     layoutId="navbar-active-focus-mobile"
-                    className="absolute -bottom-1 left-0 right-0 h-[1.5px] bg-[#9b7d4c]"
+                    className="absolute -bottom-1 left-0 right-0 h-[1.5px] bg-[#141312]/40"
                     transition={{ type: 'spring', stiffness: 500, damping: 32 }}
                   />
                 )}
@@ -401,7 +401,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     isActive ? 'text-[#faf9f6] bg-[#141210] font-semibold' : 'text-[#4a453e] hover:bg-[#efece5] font-medium'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#c8ad7c]' : 'text-[#766f64]'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#d6d3cc]' : 'text-[#766f64]'}`} />
                   <span>{t(item.key, item.fallback)}</span>
                 </button>
               );
@@ -454,7 +454,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileMenuOpen(false);
                 openGmailCompose(lang);
               }}
-              className="mt-3 w-full py-2.5 px-4 bg-[#141210] hover:bg-[#9b7d4c] text-[#faf9f6] text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="mt-3 w-full py-2.5 px-4 bg-[#141210] hover:bg-[#2a2826] text-[#faf9f6] text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{t('nav.contactBtn', '문의하기')}</span>

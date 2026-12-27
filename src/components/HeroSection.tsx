@@ -45,8 +45,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-3.5">
                   <div className="flex items-center gap-3">
-                    <span className="inline-block w-8 h-px bg-[#9b7d4c]" aria-hidden="true" />
-                    <p className="font-serif-editorial italic text-lg sm:text-xl text-[#9b7d4c]">
+                    <span className="inline-block w-8 h-px bg-[#141312]/40" aria-hidden="true" />
+                    <p className="font-serif-editorial italic text-lg sm:text-xl text-[#5c5953]">
                       {t('hero.visionTitle', '비전 및 핵심 철학')}
                     </p>
                   </div>
@@ -62,7 +62,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <button
                     onClick={onEditAbout}
                     id="edit-about-btn"
-                    className="px-3.5 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#f7f5f0] hover:bg-[#9b7d4c] transition-colors cursor-pointer shrink-0 mt-1"
+                    className="px-3.5 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#f7f5f0] hover:bg-[#2a2826] transition-colors cursor-pointer shrink-0 mt-1"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>{t('hero.editAbout', 'Edit Profile')}</span>
@@ -93,7 +93,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Bottom Hairline Goal & Primary CTA */}
             <div className="pt-8 border-t border-[#141210]/10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
               <div className="space-y-1.5 max-w-md">
-                <div className="text-[11px] font-mono text-[#9b7d4c] tracking-wider uppercase">
+                <div className="text-[11px] font-mono text-[#5c5953] tracking-wider uppercase">
                   {t('hero.goalLabel', '목표')}
                 </div>
                 <p className="text-[14px] text-[#141210] leading-relaxed">
@@ -104,7 +104,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {onExploreProjects && (
                 <button
                   onClick={onExploreProjects}
-                  className="px-7 py-3.5 text-[13px] font-sans font-medium flex items-center gap-2.5 bg-[#141210] text-[#f7f5f0] hover:bg-[#9b7d4c] hover:text-white transition-colors duration-300 cursor-pointer shrink-0 self-start sm:self-auto whitespace-nowrap"
+                  className="px-7 py-3.5 text-[13px] font-sans font-medium flex items-center gap-2.5 bg-[#141210] text-[#f7f5f0] hover:bg-[#2a2826] hover:text-white transition-colors duration-300 cursor-pointer shrink-0 self-start sm:self-auto whitespace-nowrap"
                 >
                   <span>{t('stage.exploreBtn', '프로젝트 살펴보기')}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -159,7 +159,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
           <div className="space-y-1">
-            <div className="font-serif-editorial italic text-4xl sm:text-5xl text-[#9b7d4c] leading-none">
+            <div className="font-serif-editorial italic text-4xl sm:text-5xl text-[#5c5953] leading-none">
               3D CAD
             </div>
             <div className="text-[12px] text-[#766f64] font-sans pt-1">

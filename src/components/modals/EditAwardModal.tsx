@@ -85,11 +85,11 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in"
       >
         <div
-          className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl bg-[#081224] border border-cyan-500/40 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
+          className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl bg-[#081224] border border-zinc-600/80 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="px-6 py-4 bg-[#050c1a] border-b border-cyan-500/20 flex items-center justify-between">
+          <div className="px-6 py-4 bg-[#050c1a] border-b border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-cyan-400" />
               <h3 className="font-display text-lg font-bold text-white tracking-wide">
@@ -124,7 +124,7 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="예: 최우수상 (1등), 대상, Best Engineering Award"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
               />
             </div>
 
@@ -139,7 +139,7 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
                 value={formData.competition}
                 onChange={(e) => setFormData({ ...formData, competition: e.target.value })}
                 placeholder="예: 2024 IRC 국제로봇콘테스트, 로봇융합페스티벌"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
               />
             </div>
 
@@ -155,7 +155,7 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   placeholder="예: 2024.10 또는 2024"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                 />
               </div>
 
@@ -168,7 +168,7 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
                   value={formData.rank || ''}
                   onChange={(e) => setFormData({ ...formData, rank: e.target.value })}
                   placeholder="예: 1st Place, 1위, 최우수상"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                 />
               </div>
             </div>
@@ -183,7 +183,7 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
                 value={formData.score || ''}
                 onChange={(e) => setFormData({ ...formData, score: e.target.value })}
                 placeholder="예: 98.5 pts, Lap Time 14.2s (선택사항)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
               />
             </div>
 
@@ -197,18 +197,18 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="대회에서 달성한 성과, 미션 수행 내용, 로봇의 핵심 제어 특징 등을 입력하세요."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400 resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 resize-none"
               />
             </div>
 
             {/* Highlight Toggle */}
-            <div className="p-3.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 flex items-center gap-3">
+            <div className="p-3.5 rounded-xl bg-cyan-950/40 border border-zinc-700/80 flex items-center gap-3">
               <input
                 type="checkbox"
                 id="award-highlight-check"
                 checked={!!formData.highlight}
                 onChange={(e) => setFormData({ ...formData, highlight: e.target.checked })}
-                className="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-400 cursor-pointer"
+                className="w-4 h-4 rounded text-cyan-500 focus:ring-zinc-200/50 cursor-pointer"
               />
               <label htmlFor="award-highlight-check" className="text-xs font-mono text-cyan-300 cursor-pointer flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
@@ -217,7 +217,7 @@ export const EditAwardModal: React.FC<EditAwardModalProps> = ({
             </div>
 
             {/* Submit Footer */}
-            <div className="pt-4 flex items-center justify-between border-t border-cyan-500/20">
+            <div className="pt-4 flex items-center justify-between border-t border-zinc-800">
               {isEditing && onDelete ? (
                 <button
                   type="button"

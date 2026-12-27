@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Snowflake } from 'lucide-react';
+import { useLanguage } from '../context/ThemeContext';
 import { MerryChristmasIntro } from './MerryChristmasIntro';
 import {
   WIRE_HEIGHT_PX,
@@ -30,6 +31,7 @@ const LIGHT_COLORS = ['#ffffff', '#faf6f0', '#f1eee8', '#fffaf2', '#eae6de', '#f
 const BULB_COUNT = 16;
 
 export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = true }) => {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [enabled, setEnabled] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -212,8 +214,9 @@ export const ChristmasOverlay: React.FC<ChristmasOverlayProps> = ({ showIntro = 
         type="button"
         onClick={() => setEnabled((v) => !v)}
         id="christmas-snow-toggle-btn"
-        title={enabled ? 'Hide Christmas theme' : 'Show Christmas theme'}
-        aria-label={enabled ? 'Hide Christmas theme' : 'Show Christmas theme'}
+        title={enabled ? t('christmas.hide', 'Hide Christmas theme') : t('christmas.show', 'Show Christmas theme')}
+        aria-label={enabled ? t('christmas.hide', 'Hide Christmas theme') : t('christmas.show', 'Show Christmas theme')}
+        aria-pressed={enabled}
         className={`fixed bottom-5 right-5 z-[65] w-9 h-9 rounded-full border flex items-center justify-center transition-all duration-300 cursor-pointer shadow-[0_10px_28px_-10px_rgba(20,18,16,0.28)] ${
           enabled
             ? 'bg-[#141312]/94 text-[#f5f3ef] border-[#141312]/30 hover:bg-[#2a2826]'

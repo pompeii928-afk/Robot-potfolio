@@ -132,7 +132,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
         <label className="text-xs font-mono text-cyan-400 flex items-center gap-1.5 font-semibold">
           <Code2 className="w-4 h-4 text-cyan-400" />
           <span>소스 코드 및 첨부 파일 (Code & Engineering Files)</span>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/30 text-cyan-300">
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-950 border border-zinc-700/80 text-cyan-300">
             {files.length}개
           </span>
         </label>
@@ -140,7 +140,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
         <button
           type="button"
           onClick={() => setShowManualForm(!showManualForm)}
-          className="text-xs font-mono text-cyan-300 hover:text-cyan-200 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/30 cursor-pointer transition-colors"
+          className="text-xs font-mono text-cyan-300 hover:text-cyan-200 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-zinc-700/80 cursor-pointer transition-colors"
         >
           {showManualForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
           <span>{showManualForm ? '작성 닫기' : '직접 코드 작성'}</span>
@@ -156,8 +156,8 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
 
       {/* Manual Code Input Panel */}
       {showManualForm && (
-        <div className="p-4 rounded-xl bg-[#030814] border border-cyan-500/40 space-y-3 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between border-b border-cyan-500/20 pb-2">
+        <div className="p-4 rounded-xl bg-[#030814] border border-zinc-600/80 space-y-3 animate-in fade-in duration-150">
+          <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
             <span className="text-xs font-mono text-cyan-300 font-bold flex items-center gap-1.5">
               <FileCode className="w-4 h-4 text-cyan-400" />
               <span>새 코드 파일 직접 작성 / 붙여넣기</span>
@@ -185,7 +185,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
                   if (l) setManualLanguage(l);
                 }}
                 placeholder="예: pid_controller.py"
-                className="w-full px-3 py-1.5 rounded-lg bg-[#081224] border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono"
+                className="w-full px-3 py-1.5 rounded-lg bg-[#081224] border border-slate-700 text-xs text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 font-mono"
               />
             </div>
 
@@ -196,7 +196,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
               <select
                 value={manualLanguage}
                 onChange={(e) => setManualLanguage(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg bg-[#081224] border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono"
+                className="w-full px-3 py-1.5 rounded-lg bg-[#081224] border border-slate-700 text-xs text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 font-mono"
               >
                 <option value="python">Python (.py)</option>
                 <option value="cpp">C++ (.cpp / .hpp)</option>
@@ -223,7 +223,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
               value={manualDescription}
               onChange={(e) => setManualDescription(e.target.value)}
               placeholder="예: 듀얼 컬러 센서 샘플링 및 PID 제어 루프"
-              className="w-full px-3 py-1.5 rounded-lg bg-[#081224] border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+              className="w-full px-3 py-1.5 rounded-lg bg-[#081224] border border-slate-700 text-xs text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
             />
           </div>
 
@@ -236,7 +236,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
               value={manualContent}
               onChange={(e) => setManualContent(e.target.value)}
               placeholder="# 여기에 소스 코드를 입력하거나 붙여넣으세요..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-slate-700 text-slate-200 text-xs font-mono leading-relaxed focus:outline-none focus:border-cyan-400 resize-y"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-slate-700 text-slate-200 text-xs font-mono leading-relaxed focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 resize-y"
               spellCheck={false}
             />
           </div>
@@ -268,8 +268,8 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
         onClick={() => fileInputRef.current?.click()}
         className={`relative border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
           isDragging
-            ? 'border-cyan-400 bg-cyan-950/40 text-cyan-200 scale-[0.99]'
-            : 'border-cyan-500/30 hover:border-cyan-400/70 bg-[#050c1a]/80 hover:bg-[#07132a] text-slate-400'
+            ? 'border-zinc-200 bg-cyan-950/40 text-cyan-200 scale-[0.99]'
+            : 'border-zinc-700/80 hover:border-zinc-200/70 bg-[#050c1a]/80 hover:bg-[#07132a] text-slate-400'
         }`}
       >
         <input
@@ -281,7 +281,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
           className="hidden"
         />
 
-        <div className="w-10 h-10 rounded-full bg-cyan-950 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+        <div className="w-10 h-10 rounded-full bg-cyan-950 border border-zinc-600/80 flex items-center justify-center text-cyan-400">
           <Upload className="w-5 h-5" />
         </div>
 
@@ -380,7 +380,7 @@ export const CodeFileUploader: React.FC<CodeFileUploaderProps> = ({
 
                   {/* Inline Code Preview */}
                   {isPreviewOpen && file.content && (
-                    <div className="border-t border-cyan-500/20 bg-[#02050e] p-3 text-xs font-mono max-h-56 overflow-y-auto">
+                    <div className="border-t border-zinc-800 bg-[#02050e] p-3 text-xs font-mono max-h-56 overflow-y-auto">
                       <pre className="text-slate-300 leading-relaxed whitespace-pre-wrap">
                         {file.content}
                       </pre>

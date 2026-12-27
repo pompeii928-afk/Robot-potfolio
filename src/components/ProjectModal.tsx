@@ -63,12 +63,13 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      document.body.classList.add('modal-open');
 
       const timer = setTimeout(() => {
-        if (modalContainerRef.current) {
-          modalContainerRef.current.focus();
-        } else if (closeButtonRef.current) {
+        if (closeButtonRef.current) {
           closeButtonRef.current.focus();
+        } else if (modalContainerRef.current) {
+          modalContainerRef.current.focus();
         }
         if (modalBodyRef.current) {
           modalBodyRef.current.scrollTop = 0;
@@ -112,6 +113,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       return () => {
         clearTimeout(timer);
         document.body.style.overflow = originalOverflow;
+        document.body.classList.remove('modal-open');
         window.removeEventListener('keydown', handleKeyDown);
         if (previousActiveElementRef.current && typeof previousActiveElementRef.current.focus === 'function') {
           previousActiveElementRef.current.focus();
@@ -165,7 +167,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       setTimeout(() => setCopiedCodeId(null), 2500);
     } catch (err) {
       console.error('Clipboard copy error:', err);
-      showToast('복사에 실패했습니다.', 'error', '오류');
+      showToast(t('toast.copyFailed', '복사에 실패했습니다.'), 'error', t('toast.error', '오류'));
     }
   };
 
@@ -173,10 +175,26 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     if (!rawProject || !onSaveProject) return;
     try {
       await onSaveProject({ ...rawProject, studioFiles: updatedFiles });
-      showToast('Studio 2.0 파일 목록이 저장되었습니다.', 'success', '저장 완료');
+      showToast(
+        lang === 'ko'
+          ? 'Studio 2.0 파일 목록이 저장되었습니다.'
+          : lang === 'ja'
+          ? 'Studio 2.0ファイル一覧を保存しました。'
+          : lang === 'zh'
+          ? '已保存 Studio 2.0 文件列表。'
+          : lang === 'es'
+          ? 'Lista de archivos de Studio 2.0 guardada.'
+          : lang === 'de'
+          ? 'Studio 2.0-Dateiliste gespeichert.'
+          : lang === 'fr'
+          ? 'Liste des fichiers Studio 2.0 enregistrée.'
+          : 'Studio 2.0 file list saved.',
+        'success',
+        t('studio.tab', 'Studio 2.0')
+      );
     } catch (err) {
       console.error(err);
-      showToast('저장 중 오류가 발생했습니다.', 'error', '오류');
+      showToast(t('toast.saveFailed', '저장 중 오류가 발생했습니다.'), 'error', t('toast.error', '오류'));
     }
   };
 
@@ -319,7 +337,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           aria-modal="true"
           aria-labelledby="project-modal-title"
           tabIndex={-1}
-          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col border border-zinc-300 bg-white text-zinc-900 overflow-hidden outline-none"
+          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col border border-zinc-300 bg-white text-zinc-900 overflow-hidden focus:outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Modal Header */}
@@ -340,9 +358,10 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
             <button
               ref={closeButtonRef}
+              type="button"
               onClick={onClose}
               className="p-2 text-zinc-600 hover:text-black hover:bg-zinc-100 transition-colors cursor-pointer shrink-0"
-              aria-label="Close modal"
+              aria-label={t('studio.closePartInfo', 'Close')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -417,7 +436,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           <div
             ref={modalBodyRef}
             tabIndex={0}
-            className="p-6 sm:p-8 overflow-y-auto space-y-6 max-h-[calc(90vh-175px)] outline-none"
+            className="p-6 sm:p-8 overflow-y-auto space-y-6 max-h-[calc(90vh-175px)]"
           >
             {activeTab === 'research-logs' ? (
               <ProjectResearchLogView
@@ -448,7 +467,15 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     {effectiveStudioFiles.map((file) => (
                       <div
                         key={file.id}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setActiveStudioFile(file)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setActiveStudioFile(file);
+                          }
+                        }}
                         className="group rounded-xl border border-zinc-200 hover:border-black bg-white overflow-hidden cursor-pointer transition-colors"
                       >
                         <div className="aspect-[4/3] bg-zinc-100 border-b border-zinc-200 flex items-center justify-center overflow-hidden p-3">
@@ -504,7 +531,15 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
               <>
                 {researchLogsCount > 0 && (
                   <div
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setActiveTab('research-logs')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveTab('research-logs');
+                      }
+                    }}
                     className="p-4 rounded-xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 flex items-center justify-between gap-3 cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-3">
@@ -526,19 +561,25 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
                 {effectiveStudioFiles.length > 0 && (
                   <div
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setActiveStudioFile(effectiveStudioFiles[0])}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveStudioFile(effectiveStudioFiles[0]);
+                      }
+                    }}
                     className="group p-5 sm:p-6 bg-zinc-950 hover:bg-zinc-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-4">
-                      <Box className="w-5 h-5 text-sky-300 shrink-0" />
+                      <Box className="w-5 h-5 text-zinc-200 shrink-0" />
                       <div>
                         <h4 className="text-sm sm:text-base font-display font-semibold text-white">
-                          {lang === 'ko' ? '3D 로봇 모델 직접 돌려보기' : 'Interactive 3D Robot Viewer'}
+                          {t('studio.viewerTitle', 'Interactive 3D Robot Viewer')}
                         </h4>
                         <p className="text-[12px] text-zinc-400 font-sans mt-0.5">
-                          {lang === 'ko'
-                            ? '드래그 회전 · 분해 조립 · 부품 클릭 시 발광 하이라이트'
-                            : 'Drag to orbit · Explode view · Click any part to glow'}
+                          {t('studio.viewerDesc', 'Drag to orbit · Explode view · Click any part to glow')}
                         </p>
                       </div>
                     </div>
@@ -552,11 +593,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                           }}
                           className="px-3 py-2 text-xs font-mono text-zinc-300 border border-white/15 hover:border-white/40 cursor-pointer transition-colors tabular-nums"
                         >
-                          {effectiveStudioFiles.length} {lang === 'ko' ? '개' : 'files'}
+                          {effectiveStudioFiles.length} {t('studio.filesUnit', 'files')}
                         </button>
                       )}
                       <span className="px-4 py-2 bg-white group-hover:bg-zinc-200 text-zinc-950 font-sans text-xs font-medium transition-colors whitespace-nowrap">
-                        {lang === 'ko' ? '3D 바로 열기 →' : 'Open 3D →'}
+                        {t('studio.open3d', 'Open 3D →')}
                       </span>
                     </div>
                   </div>

@@ -107,11 +107,11 @@ export const EditSkillModal: React.FC<EditSkillModalProps> = ({
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in"
       >
         <div
-          className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl bg-[#081224] border border-cyan-500/40 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
+          className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl bg-[#081224] border border-zinc-600/80 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="px-6 py-4 bg-[#050c1a] border-b border-cyan-500/20 flex items-center justify-between">
+          <div className="px-6 py-4 bg-[#050c1a] border-b border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Cpu className="w-5 h-5 text-cyan-400" />
               <h3 className="font-display text-lg font-bold text-white tracking-wide">
@@ -146,7 +146,7 @@ export const EditSkillModal: React.FC<EditSkillModalProps> = ({
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="예: ROS2 Humble & Navigation2"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
               />
             </div>
 
@@ -159,7 +159,7 @@ export const EditSkillModal: React.FC<EditSkillModalProps> = ({
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value as SkillItem['category'] })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 cursor-pointer"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -198,7 +198,7 @@ export const EditSkillModal: React.FC<EditSkillModalProps> = ({
                     onClick={() => setFormData({ ...formData, iconName: icon })}
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${
                       formData.iconName === icon
-                        ? 'bg-cyan-950 border-cyan-400 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.4)]'
+                        ? 'bg-cyan-950 border-zinc-200 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.4)]'
                         : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -219,18 +219,18 @@ export const EditSkillModal: React.FC<EditSkillModalProps> = ({
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="해당 기술을 어떻게 활용하는지, 대표 경험 및 성과를 서술하세요."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400 resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050c1a] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 resize-none"
               />
             </div>
 
             {/* Highlight toggle */}
-            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-[#060e1f] border border-cyan-500/30">
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-[#060e1f] border border-zinc-700/80">
               <input
                 type="checkbox"
                 id="skill-highlight-check"
                 checked={!!formData.highlighted}
                 onChange={(e) => setFormData({ ...formData, highlighted: e.target.checked })}
-                className="w-4 h-4 rounded text-cyan-500 focus:ring-cyan-400 cursor-pointer"
+                className="w-4 h-4 rounded text-cyan-500 focus:ring-zinc-200/50 cursor-pointer"
               />
               <label htmlFor="skill-highlight-check" className="text-xs font-mono text-cyan-300 cursor-pointer flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
@@ -239,7 +239,7 @@ export const EditSkillModal: React.FC<EditSkillModalProps> = ({
             </div>
 
             {/* Submit Footer */}
-            <div className="pt-4 flex items-center justify-between border-t border-cyan-500/20">
+            <div className="pt-4 flex items-center justify-between border-t border-zinc-800">
               {isEditing && onDelete ? (
                 <button
                   type="button"

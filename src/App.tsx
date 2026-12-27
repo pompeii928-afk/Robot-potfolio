@@ -440,7 +440,7 @@ function PortfolioApp() {
       }
     } catch (err) {
       console.error(err);
-      showToast('대회 여정 저장에 실패했습니다.', 'error', '오류 발생');
+      showToast(t('toast.saveFailed', '저장에 실패했습니다.'), 'error', t('toast.error', '오류 발생'));
       throw err;
     }
   };
@@ -456,7 +456,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('대회 여정 삭제에 실패했습니다.', 'error', '삭제 실패');
+      showToast(t('toast.deleteError', '삭제에 실패했습니다.'), 'error', t('toast.deleteFailed', '삭제 실패'));
       throw err;
     }
   };
@@ -481,7 +481,7 @@ function PortfolioApp() {
       }
     } catch (err) {
       console.error(err);
-      showToast('수상 내역 저장에 실패했습니다.', 'error', '오류 발생');
+      showToast(t('toast.saveFailed', '저장에 실패했습니다.'), 'error', t('toast.error', '오류 발생'));
       throw err;
     }
   };
@@ -496,7 +496,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('수상 내역 삭제에 실패했습니다.', 'error', '삭제 실패');
+      showToast(t('toast.deleteError', '삭제에 실패했습니다.'), 'error', t('toast.deleteFailed', '삭제 실패'));
       throw err;
     }
   };
@@ -521,7 +521,7 @@ function PortfolioApp() {
       }
     } catch (err) {
       console.error(err);
-      showToast('기술 역량 저장에 실패했습니다.', 'error', '오류 발생');
+      showToast(t('toast.saveFailed', '저장에 실패했습니다.'), 'error', t('toast.error', '오류 발생'));
       throw err;
     }
   };
@@ -536,7 +536,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('기술 역량 삭제에 실패했습니다.', 'error', '삭제 실패');
+      showToast(t('toast.deleteError', '삭제에 실패했습니다.'), 'error', t('toast.deleteFailed', '삭제 실패'));
       throw err;
     }
   };
@@ -561,7 +561,7 @@ function PortfolioApp() {
       }
     } catch (err) {
       console.error(err);
-      showToast('프로젝트 저장에 실패했습니다.', 'error', '오류 발생');
+      showToast(t('toast.saveFailed', '저장에 실패했습니다.'), 'error', t('toast.error', '오류 발생'));
       throw err;
     }
   };
@@ -576,7 +576,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('프로젝트 삭제에 실패했습니다.', 'error', '삭제 실패');
+      showToast(t('toast.deleteError', '삭제에 실패했습니다.'), 'error', t('toast.deleteFailed', '삭제 실패'));
       throw err;
     }
   };
@@ -591,7 +591,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('유튜브 영상 저장에 실패했습니다.', 'error', '오류 발생');
+      showToast(t('toast.saveFailed', '저장에 실패했습니다.'), 'error', t('toast.error', '오류 발생'));
       throw err;
     }
   };
@@ -606,7 +606,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('유튜브 영상 삭제에 실패했습니다.', 'error', '삭제 실패');
+      showToast(t('toast.deleteError', '삭제에 실패했습니다.'), 'error', t('toast.deleteFailed', '삭제 실패'));
       throw err;
     }
   };
@@ -643,7 +643,7 @@ function PortfolioApp() {
       }
     } catch (err) {
       console.error(err);
-      showToast('대회 후기 저장에 실패했습니다.', 'error', '오류 발생');
+      showToast(t('toast.saveFailed', '저장에 실패했습니다.'), 'error', t('toast.error', '오류 발생'));
       throw err;
     }
   };
@@ -659,7 +659,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('대회 후기 삭제에 실패했습니다.', 'error', '삭제 실패');
+      showToast(t('toast.deleteError', '삭제에 실패했습니다.'), 'error', t('toast.deleteFailed', '삭제 실패'));
       throw err;
     }
   };
@@ -698,7 +698,7 @@ function PortfolioApp() {
       }
     } catch (err) {
       console.error(err);
-      showToast('웹사이트 저장에 실패했습니다.', 'error', '오류 발생');
+      showToast(t('toast.saveFailed', '저장에 실패했습니다.'), 'error', t('toast.error', '오류 발생'));
       throw err;
     }
   };
@@ -714,7 +714,7 @@ function PortfolioApp() {
       );
     } catch (err) {
       console.error(err);
-      showToast('웹사이트 삭제에 실패했습니다.', 'error', '삭제 실패');
+      showToast(t('toast.deleteError', '삭제에 실패했습니다.'), 'error', t('toast.deleteFailed', '삭제 실패'));
       throw err;
     }
   };

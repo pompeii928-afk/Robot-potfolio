@@ -247,13 +247,13 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in"
       >
         <div
-          className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-[#081224] border border-cyan-500/40 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
+          className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-[#081224] border border-zinc-600/80 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="px-6 py-4 bg-[#050c1a] border-b border-cyan-500/20 flex items-center justify-between">
+          <div className="px-6 py-4 bg-[#050c1a] border-b border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-1.5 rounded-lg bg-cyan-950/80 border border-cyan-500/30 text-cyan-400">
+              <div className="p-1.5 rounded-lg bg-cyan-950/80 border border-zinc-700/80 text-cyan-400">
                 <TrendingUp className="w-5 h-5" />
               </div>
               <div>
@@ -283,7 +283,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
           {/* Form Body */}
           <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-6 max-h-[calc(92vh-140px)]">
             {/* Section 1: Basic Stage & Info */}
-            <div className="p-4 rounded-xl bg-[#050c1a]/90 border border-cyan-500/20 space-y-4">
+            <div className="p-4 rounded-xl bg-[#050c1a]/90 border border-zinc-800 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" /> 기본 대회 정보 및 단계
               </div>
@@ -299,7 +299,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                     value={formData.competition || ''}
                     onChange={(e) => setFormData({ ...formData, competition: e.target.value })}
                     placeholder="예: World Robot Olympiad 2026"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                   />
                 </div>
 
@@ -314,7 +314,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                     required
                     value={formData.step || 1}
                     onChange={(e) => setFormData({ ...formData, step: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400 font-mono"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 font-mono"
                   />
                 </div>
               </div>
@@ -330,7 +330,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                     value={formData.year || ''}
                     onChange={(e) => setFormData({ ...formData, year: e.target.value })}
                     placeholder="예: 2026 Season"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                   />
                 </div>
 
@@ -343,7 +343,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                     value={formData.period || ''}
                     onChange={(e) => setFormData({ ...formData, period: e.target.value })}
                     placeholder="예: 2025.10 ~ 2026.08"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400 font-mono"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 font-mono"
                   />
                 </div>
 
@@ -356,7 +356,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                     value={formData.teamName || ''}
                     onChange={(e) => setFormData({ ...formData, teamName: e.target.value })}
                     placeholder="예: Team K.F.C.Code Chaser"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                   />
                 </div>
               </div>
@@ -383,7 +383,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                   value={formData.summary || ''}
                   onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
                   placeholder="대회의 목표, 미션 과제, 팀 구성 배경 등을 간략히 요약하세요."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400 resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40 resize-none"
                 />
               </div>
             </div>
@@ -413,7 +413,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                       key={pIdx}
                       type="button"
                       onClick={() => addMetric(preset.label, preset.value)}
-                      className="px-2.5 py-1 rounded-lg bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-500/30 text-[11px] font-mono text-cyan-300 transition-all cursor-pointer hover:border-cyan-400"
+                      className="px-2.5 py-1 rounded-lg bg-cyan-950/70 hover:bg-cyan-900 border border-zinc-700/80 text-[11px] font-mono text-cyan-300 transition-all cursor-pointer hover:border-zinc-200"
                     >
                       + {preset.label} ({preset.value})
                     </button>
@@ -426,7 +426,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                 {(formData.metrics || []).map((metric, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-[#08152e] border border-cyan-500/30 hover:border-cyan-400 transition-all"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-[#08152e] border border-zinc-700/80 hover:border-zinc-200 transition-all"
                   >
                     <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
@@ -438,7 +438,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                           value={metric.label}
                           onChange={(e) => updateMetric(idx, 'label', e.target.value)}
                           placeholder="예: 센서 반응 속도 / 완주 성공률"
-                          className="w-full px-3 py-1.5 rounded-lg bg-[#040b17] border border-cyan-500/30 text-xs font-mono text-cyan-200 focus:outline-none focus:border-cyan-400"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#040b17] border border-zinc-700/80 text-xs font-mono text-cyan-200 focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                         />
                       </div>
                       <div>
@@ -450,7 +450,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                           value={metric.value}
                           onChange={(e) => updateMetric(idx, 'value', e.target.value)}
                           placeholder="예: 10ms / 96.4% / 1m 24s"
-                          className="w-full px-3 py-1.5 rounded-lg bg-[#040b17] border border-cyan-500/30 text-xs font-mono font-bold text-white focus:outline-none focus:border-cyan-400"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#040b17] border border-zinc-700/80 text-xs font-mono font-bold text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                         />
                       </div>
                     </div>
@@ -467,7 +467,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
               </div>
 
               {/* Add New Custom Metric Input */}
-              <div className="pt-2 border-t border-cyan-500/20">
+              <div className="pt-2 border-t border-zinc-800">
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                   <div className="sm:col-span-5">
                     <label className="block text-[10px] font-mono text-cyan-400 mb-1">
@@ -478,7 +478,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                       value={newMetricLabel}
                       onChange={(e) => setNewMetricLabel(e.target.value)}
                       placeholder="예: 센서 반응 속도"
-                      className="w-full px-3 py-2 rounded-lg bg-[#050c1a] border border-cyan-500/30 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050c1a] border border-zinc-700/80 text-xs font-mono text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                     />
                   </div>
                   <div className="sm:col-span-5">
@@ -490,7 +490,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                       value={newMetricValue}
                       onChange={(e) => setNewMetricValue(e.target.value)}
                       placeholder="예: 10ms"
-                      className="w-full px-3 py-2 rounded-lg bg-[#050c1a] border border-cyan-500/30 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050c1a] border border-zinc-700/80 text-xs font-mono text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -507,7 +507,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
             </div>
 
             {/* Section 3: Roles & Team Lineup */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#050c1a]/90 border border-cyan-500/20">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#050c1a]/90 border border-zinc-800">
               {/* Roles Chips */}
               <div>
                 <label className="block text-xs font-mono text-cyan-400 mb-1 flex items-center gap-1">
@@ -525,12 +525,12 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                       }
                     }}
                     placeholder="예: 자율주행 제어 알고리즘"
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#081224] border border-cyan-500/30 text-white text-xs focus:outline-none focus:border-cyan-400"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#081224] border border-zinc-700/80 text-white text-xs focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                   />
                   <button
                     type="button"
                     onClick={addRole}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-950 border border-cyan-500/40 text-cyan-300 text-xs font-mono flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-cyan-950 border border-zinc-600/80 text-cyan-300 text-xs font-mono flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -539,7 +539,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                   {formData.roles.map((r, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 font-mono"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs bg-cyan-950/60 border border-zinc-600/80 text-cyan-300 font-mono"
                     >
                       {r}
                       <button type="button" onClick={() => removeRole(idx)} className="hover:text-rose-400 cursor-pointer">
@@ -567,12 +567,12 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                       }
                     }}
                     placeholder="예: 배지훈"
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#081224] border border-cyan-500/30 text-white text-xs focus:outline-none focus:border-cyan-400"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#081224] border border-zinc-700/80 text-white text-xs focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                   />
                   <button
                     type="button"
                     onClick={addMember}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-950 border border-cyan-500/40 text-cyan-300 text-xs font-mono flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-cyan-950 border border-zinc-600/80 text-cyan-300 text-xs font-mono flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -594,7 +594,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
             </div>
 
             {/* Section 4: 3-Pillar Insights (Strengths, Improvements, Quote) */}
-            <div className="p-4 rounded-xl bg-[#050c1a]/90 border border-cyan-500/20 space-y-4">
+            <div className="p-4 rounded-xl bg-[#050c1a]/90 border border-zinc-800 space-y-4">
               <div className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider">
                 인사이트 및 성장 과정 (3-Pillar Insights)
               </div>
@@ -637,13 +637,13 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                   value={formData.quote || ''}
                   onChange={(e) => setFormData({ ...formData, quote: e.target.value })}
                   placeholder="예: '대회 전까지 팀이 꾸준히 노력한 끝에 성장할 수 있었던 대회'"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-sm focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                 />
               </div>
             </div>
 
             {/* Section 5: Detailed Technical Points */}
-            <div className="p-4 rounded-xl bg-[#050c1a]/90 border border-cyan-500/20 space-y-3">
+            <div className="p-4 rounded-xl bg-[#050c1a]/90 border border-zinc-800 space-y-3">
               <label className="block text-xs font-mono text-cyan-400 mb-1">
                 기술 실행 세부 노트 (Technical Execution Notes)
               </label>
@@ -659,12 +659,12 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
                     }
                   }}
                   placeholder="예: 듀얼 컬러 센서 기반의 고속 라인트레이싱 PID 제어 알고리즘 구현"
-                  className="flex-1 px-3.5 py-2 rounded-xl bg-[#081224] border border-cyan-500/30 text-white text-xs focus:outline-none focus:border-cyan-400"
+                  className="flex-1 px-3.5 py-2 rounded-xl bg-[#081224] border border-zinc-700/80 text-white text-xs focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                 />
                 <button
                   type="button"
                   onClick={addPoint}
-                  className="px-3.5 py-2 rounded-xl bg-cyan-950 border border-cyan-500/40 text-cyan-300 text-xs font-mono flex items-center gap-1 cursor-pointer hover:bg-cyan-900"
+                  className="px-3.5 py-2 rounded-xl bg-cyan-950 border border-zinc-600/80 text-cyan-300 text-xs font-mono flex items-center gap-1 cursor-pointer hover:bg-cyan-900"
                 >
                   <Plus className="w-3.5 h-3.5" /> 추가
                 </button>
@@ -682,7 +682,7 @@ export const EditJourneyModal: React.FC<EditJourneyModalProps> = ({
             </div>
 
             {/* Submit Footer */}
-            <div className="pt-4 flex items-center justify-between border-t border-cyan-500/20">
+            <div className="pt-4 flex items-center justify-between border-t border-zinc-800">
               {isEditing && onDelete ? (
                 <button
                   type="button"

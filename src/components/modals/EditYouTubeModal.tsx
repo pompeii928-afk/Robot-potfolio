@@ -274,7 +274,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                 value={formData.youtubeUrl || ''}
                 onChange={(e) => handleUrlChange(e.target.value)}
                 placeholder="https://www.youtube.com/watch?v=y4K_5A4wNrw 또는 https://youtu.be/..."
-                className="w-full px-3.5 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-1 focus:ring-[#2383e2] text-xs font-mono text-[#37352f] outline-none"
+                className="w-full px-3.5 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-mono text-[#37352f] outline-none"
               />
               <p className="text-[11px] text-zinc-600 font-sans">
                 일반 영상 링크, 쇼츠(Shorts), 공유 링크(youtu.be), 라이브 링크 모두 지원됩니다.
@@ -313,7 +313,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                   value={formData.thumbnail || ''}
                   onChange={(e) => setFormData({ ...formData, thumbnail: e.target.value })}
                   placeholder="썸네일 주소 (자동 연동됨, 직접 수정 가능)"
-                  className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#e3e2de] text-xs font-mono text-[#37352f] outline-none"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-mono text-[#37352f] outline-none"
                 />
                 <p className="text-[10px] text-emerald-700 font-sans flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
@@ -334,7 +334,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                   value={formData.titleKo || ''}
                   onChange={(e) => setFormData({ ...formData, titleKo: e.target.value })}
                   placeholder="예: WRO 로봇 자율주행 실전 경기 주행"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-1 focus:ring-[#2383e2] text-xs font-sans text-[#37352f] outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-sans text-[#37352f] outline-none"
                 />
               </div>
 
@@ -348,7 +348,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                   value={formData.title || ''}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="예: WRO Robot Autonomous Match Run"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-1 focus:ring-[#2383e2] text-xs font-sans text-[#37352f] outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-sans text-[#37352f] outline-none"
                 />
               </div>
             </div>
@@ -362,7 +362,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                 <select
                   value={formData.category || 'Competition'}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] text-xs font-sans text-[#37352f] outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-sans text-[#37352f] outline-none"
                 >
                   <option value="Competition">Competition (대회/경기)</option>
                   <option value="Algorithm">Algorithm (알고리즘/제어)</option>
@@ -380,7 +380,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                   value={formData.duration || ''}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                   placeholder="예: 02:09"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] text-xs font-mono text-[#37352f] outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-mono text-[#37352f] outline-none"
                 />
               </div>
 
@@ -393,7 +393,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                   value={formData.views || ''}
                   onChange={(e) => setFormData({ ...formData, views: e.target.value })}
                   placeholder="예: 1.2K"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] text-xs font-mono text-[#37352f] outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-mono text-[#37352f] outline-none"
                 />
               </div>
             </div>
@@ -409,7 +409,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                   value={formData.descriptionKo || ''}
                   onChange={(e) => setFormData({ ...formData, descriptionKo: e.target.value })}
                   placeholder="대회 때 로봇이 어떻게 움직였고 어떤 결과를 냈는지에 대한 한국어 설명"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] text-xs font-sans text-[#37352f] outline-none resize-none"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-sans text-[#37352f] outline-none resize-none"
                 />
               </div>
 
@@ -422,7 +422,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                   value={formData.description || ''}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="English summary of autonomous mission run."
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] text-xs font-sans text-[#37352f] outline-none resize-none"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-sans text-[#37352f] outline-none resize-none"
                 />
               </div>
             </div>
@@ -444,7 +444,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                     }
                   }}
                   placeholder="태그 입력 후 엔터 또는 추가 (예: WRO 2026, 자율주행)"
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#e3e2de] text-xs font-sans text-[#37352f] outline-none"
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-sans text-[#37352f] outline-none"
                 />
                 <button
                   type="button"
@@ -502,7 +502,7 @@ export const EditYouTubeModal: React.FC<EditYouTubeModalProps> = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSaving}
-                className="px-4 py-1.5 rounded-md bg-[#2383e2] hover:bg-[#1a6cb8] text-white text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                className="px-4 py-1.5 rounded-md bg-[#141312] hover:bg-[#2a2826] text-white text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{isSaving ? '저장 중...' : '저장 완료'}</span>

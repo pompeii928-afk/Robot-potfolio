@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useLanguage } from '../context/ThemeContext';
 
 interface MerryChristmasIntroProps {
   onDone: () => void;
@@ -24,6 +25,7 @@ const SPARK_COLORS = ['#ffffff', '#f4f2ee', '#e6e3dd', '#d6d2ca', '#faf8f5'];
  * Auto-dismisses gracefully after ~4.5s or immediately on click / Escape.
  */
 export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone }) => {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const doneCalledRef = useRef(false);
@@ -299,7 +301,7 @@ export const MerryChristmasIntro: React.FC<MerryChristmasIntroProps> = ({ onDone
             transition={{ delay: 1.0, duration: 0.6 }}
             className="absolute bottom-7 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-300"
           >
-            Click to skip
+            {t('christmas.clickToSkip', 'Click to skip')}
           </motion.span>
         </motion.div>
       )}

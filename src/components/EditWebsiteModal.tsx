@@ -135,7 +135,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="예: ROBO STORE, CoSpace 공식 허브"
-              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-sans outline-none transition-all"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#141312] focus:ring-2 focus:ring-[#141312]/30/20 rounded-xl text-sm font-sans outline-none transition-all"
             />
           </div>
 
@@ -150,7 +150,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://wro-2026-selling-site.vercel.app/"
-              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-mono outline-none transition-all text-[#37352f]"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#141312] focus:ring-2 focus:ring-[#141312]/30/20 rounded-xl text-sm font-mono outline-none transition-all text-[#37352f]"
             />
             <p className="text-[11px] text-zinc-600">
               <span>외부 사이트 보안 정책(X-Frame-Options)이 있을 경우 새 창 연결 또는 대체 화면으로 표시됩니다.</span>
@@ -167,7 +167,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="예: WRO & CoSpace Robotics 공식 스토어 및 리소스"
-              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-sans outline-none transition-all"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#141312] focus:ring-2 focus:ring-[#141312]/30/20 rounded-xl text-sm font-sans outline-none transition-all"
             />
           </div>
 
@@ -181,7 +181,7 @@ export const EditWebsiteModal: React.FC<EditWebsiteModalProps> = ({
               value={previewImage}
               onChange={(e) => setPreviewImage(e.target.value)}
               placeholder="예: /kfc_clubhouse_logo.png"
-              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-mono outline-none transition-all text-[#37352f]"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#141312] focus:ring-2 focus:ring-[#141312]/30/20 rounded-xl text-sm font-mono outline-none transition-all text-[#37352f]"
             />
             <p className="text-[11px] text-zinc-700">
               외부 임베드가 차단된 사이트는 입력된 이미지가 화면에 표시되며, 클릭 시 새 창으로 연결됩니다.

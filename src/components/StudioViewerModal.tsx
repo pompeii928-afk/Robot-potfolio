@@ -40,6 +40,7 @@ import {
   resolveColorDef,
   resolvePartId,
 } from '../utils/ldrawDb';
+import { BuiltCableRig, buildRobotCables } from '../utils/studioCables';
 
 interface StudioViewerModalProps {
   file: ProjectStudioFile | null;
@@ -195,6 +196,8 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
   const [renderError, setRenderError] = useState<string | null>(null);
   const [monochrome, setMonochrome] = useState(false);
   const [showEdges, setShowEdges] = useState(true);
+  const [showCables, setShowCables] = useState(true);
+  const [cableCount, setCableCount] = useState(0);
   const [explode, setExplode] = useState(0);
   const [stepCount, setStepCount] = useState(1);
   const [currentStep, setCurrentStep] = useState(1);
@@ -207,15 +210,20 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
   const [parsedCount, setParsedCount] = useState<number>(0);
 
   const canvasHostRef = useRef<HTMLDivElement>(null);
+  const modalBoxRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const requestRenderRef = useRef<(() => void) | null>(null);
   const applyPresetRef = useRef<((preset: CameraPreset) => void) | null>(null);
   const applySceneStateRef = useRef<(() => void) | null>(null);
   const rebuildHighlightRef = useRef<(() => void) | null>(null);
   const selectedTargetRef = useRef<HighlightTarget | null>(null);
   const materialsRef = useRef<Map<string, THREE.MeshStandardMaterial>>(new Map());
+  const cablesGroupRef = useRef<THREE.Group | null>(null);
 
   const monochromeRef = useRef(monochrome);
   const showEdgesRef = useRef(showEdges);
+  const showCablesRef = useRef(showCables);
   const explodeTargetRef = useRef(explode);
   const explodeCurrentRef = useRef(explode);
   const currentStepRef = useRef(currentStep);
@@ -231,6 +239,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     applySceneStateRef.current?.();
     requestRenderRef.current?.();
   }, [showEdges]);
+
+  useEffect(() => {
+    showCablesRef.current = showCables;
+    applySceneStateRef.current?.();
+    requestRenderRef.current?.();
+  }, [showCables]);
 
   useEffect(() => {
     explodeTargetRef.current = explode;
@@ -305,7 +319,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     let active = true;
     setLoading3d(true);
     setLoadingProgress(8);
-    setLoadingStatus('설계 데이터를 불러오는 중...');
+    setLoadingStatus(t('studio.loadingDesign', '설계 데이터를 불러오는 중...'));
     setRenderError(null);
 
     fetchStudioLdrText(file)
@@ -528,6 +542,8 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     materialsRef.current = allocatedMaterials;
     const allocatedLineMaterials: THREE.LineBasicMaterial[] = [];
     const allocatedEdgeGeometries: THREE.BufferGeometry[] = [];
+    let builtCableRig: BuiltCableRig | null = null;
+    const stepCountRef = { current: 1 };
 
     const setCameraPreset = (preset: CameraPreset, instant = false) => {
       const dist = modelMaxDim * 1.55;
@@ -585,6 +601,11 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         for (const e of edgeRecords) {
           e.line.visible = e.step <= stepLimit;
         }
+      }
+
+      if (cablesGroupRef.current) {
+        cablesGroupRef.current.visible =
+          showCablesRef.current && explodeVal < 0.08 && stepLimit >= Math.max(1, stepCountRef.current);
       }
 
       if (selectedTargetRef.current) {
@@ -763,7 +784,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     // Build scene from pre-compiled glTF .glb parts (ldrawjs-db)
     const buildAssembly = async () => {
       setLoadingProgress(12);
-      setLoadingStatus('부품 라이브러리 인덱스 확인 중...');
+      setLoadingStatus(t('studio.loadingIndex', '부품 라이브러리 인덱스 확인 중...'));
 
       const [colorsMap, catalog] = await Promise.all([loadLdrawColors(), loadLdrawCatalog()]);
       if (disposed) return;
@@ -776,6 +797,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         const sampleUnmatched: string[] = [];
         const resolved: Array<{
           resolvedId: string;
+          rawPartName: string;
           colorCode: number;
           step: number;
           sceneMatrix: THREE.Matrix4;
@@ -801,6 +823,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
           unique.add(resolvedId);
           resolved.push({
             resolvedId,
+            rawPartName: p.rawPartName,
             colorCode: p.colorCode,
             step: p.step,
             sceneMatrix,
@@ -815,7 +838,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       // If cached LDR (e.g. legacy model2.ldr/modelv2.ldr from an earlier upload) yielded 0 parts,
       // automatically extract and try standard model.ldr directly from the original .io archive.
       if (match.unique.size === 0 && file.name.toLowerCase().endsWith('.io')) {
-        setLoadingStatus('원본 .io에서 표준 model.ldr 확인 중...');
+        setLoadingStatus(t('studio.checkingModelLdr', '원본 .io에서 표준 model.ldr 확인 중...'));
         const candidates = await fetchStudioCandidateLdrTexts(file);
         if (disposed) return;
         for (const cand of candidates) {
@@ -840,10 +863,10 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         });
         const sampleText =
           match.sampleUnmatched.length > 0
-            ? ` (감지된 부품: ${match.sampleUnmatched.slice(0, 3).join(', ')})`
+            ? ` (${t('studio.detectedParts', '감지된 부품')}: ${match.sampleUnmatched.slice(0, 3).join(', ')})`
             : '';
         setRenderError(
-          `지원되는 표준 LEGO 부품을 찾지 못했습니다.${sampleText}`
+          `${t('studio.noStandardParts', '지원되는 표준 LEGO 부품을 찾지 못했습니다.')}${sampleText}`
         );
         setMissingPartsCount(missingSet.size);
         setLoading3d(false);
@@ -851,7 +874,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       }
 
       setLoadingProgress(20);
-      setLoadingStatus(`부품 ${uniqueList.length}종 불러오는 중...`);
+      setLoadingStatus(
+        t('studio.loadingPartsTypes', '부품 {count}종 불러오는 중...').replace(
+          '{count}',
+          String(uniqueList.length)
+        )
+      );
 
       const assetsMap = await loadPartAssetsBatch(
         uniqueList,
@@ -859,7 +887,11 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
           if (disposed) return;
           const pct = Math.round(20 + (done / Math.max(1, total)) * 68);
           setLoadingProgress(pct);
-          setLoadingStatus(`부품 불러오는 중... (${done} / ${total})`);
+          setLoadingStatus(
+            t('studio.loadingPartsProgress', '부품 불러오는 중... ({done} / {total})')
+              .replace('{done}', String(done))
+              .replace('{total}', String(total))
+          );
         },
         16,
         () => disposed
@@ -867,7 +899,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       if (disposed) return;
 
       setLoadingProgress(92);
-      setLoadingStatus('3D 모델 최적화 조립 중...');
+      setLoadingStatus(t('studio.assembling', '3D 모델 최적화 조립 중...'));
 
       // Compute raw centroid + bounding box for grounding & explode vectors
       const assemblyBox = new THREE.Box3();
@@ -1067,6 +1099,19 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
 
         modelMaxDim = Math.max(modelSize.x, modelSize.y, modelSize.z, 12);
 
+        // Procedurally wire hub ports to all detected color/distance/force sensors and motors
+        const activePlacements = resolvedPlacements.filter((rp) => assetsMap.has(rp.resolvedId));
+        builtCableRig = buildRobotCables(activePlacements, partDescriptions, modelMaxDim);
+        if (builtCableRig.cableCount > 0) {
+          cablesGroupRef.current = builtCableRig.group;
+          builtCableRig.group.visible = showCablesRef.current;
+          modelGroup.add(builtCableRig.group);
+          setCableCount(builtCableRig.cableCount);
+        } else {
+          cablesGroupRef.current = null;
+          setCableCount(0);
+        }
+
         const shadowBound = modelMaxDim * 1.15;
         keyLight.position.set(modelMaxDim * 1.5, modelMaxDim * 2.4, modelMaxDim * 1.7);
         keyLight.shadow.camera.left = -shadowBound;
@@ -1102,6 +1147,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       }
 
       setParsedCount(resolvedPlacements.length);
+      stepCountRef.current = assembly.stepCount;
       setStepCount(assembly.stepCount);
       setCurrentStep(assembly.stepCount);
       currentStepRef.current = assembly.stepCount;
@@ -1117,7 +1163,9 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     buildAssembly().catch((err) => {
       console.error('[StudioViewer] Assembly error:', err);
       if (!disposed) {
-        setRenderError('3D 모델을 불러오지 못했습니다. 미리보기 탭이나 다운로드를 이용해주세요.');
+        setRenderError(
+          t('studio.loadFailed', '3D 모델을 불러오지 못했습니다. 미리보기 탭이나 다운로드를 이용해주세요.')
+        );
         setLoading3d(false);
         setLoadingStatus('');
       }
@@ -1138,7 +1186,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       applyPresetRef.current = null;
       applySceneStateRef.current = null;
       rebuildHighlightRef.current = null;
+      cablesGroupRef.current = null;
       clearHighlight();
+      if (builtCableRig) {
+        builtCableRig.geometries.forEach((g) => g.dispose());
+        builtCableRig.materials.forEach((m) => m.dispose());
+      }
       highlightTempGeos.forEach((g) => g.dispose());
       highlightShellMat.dispose();
       highlightHaloMat.dispose();
@@ -1151,23 +1204,53 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     };
   }, [file, viewMode, ldrText]);
 
-  // Keyboard shortcuts: Esc closes, H toggles bottom dock, Left/Right steps
+  // Focus management + Keyboard shortcuts (trap Tab inside modal, restore focus on close)
   useEffect(() => {
     if (!file) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    document.body.classList.add('modal-open');
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 30);
+
     const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isFormField =
+        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+
       if (e.key === 'Escape') {
+        e.preventDefault();
         if (fullscreen) setFullscreen(false);
         else onClose();
-      } else if (e.key.toLowerCase() === 'h' && viewMode === '3d') {
+      } else if (e.key === 'Tab' && modalBoxRef.current) {
+        const focusables = modalBoxRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      } else if (!isFormField && e.key.toLowerCase() === 'h' && viewMode === '3d') {
         setDockOpen((v) => !v);
-      } else if (e.key === 'ArrowLeft' && viewMode === '3d' && stepCount > 1) {
+      } else if (!isFormField && e.key === 'ArrowLeft' && viewMode === '3d' && stepCount > 1) {
         setCurrentStep((s) => Math.max(1, s - 1));
-      } else if (e.key === 'ArrowRight' && viewMode === '3d' && stepCount > 1) {
+      } else if (!isFormField && e.key === 'ArrowRight' && viewMode === '3d' && stepCount > 1) {
         setCurrentStep((s) => Math.min(stepCount, s + 1));
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKey);
+      document.body.classList.remove('modal-open');
+      previousFocusRef.current?.focus();
+    };
   }, [file, onClose, fullscreen, viewMode, stepCount]);
 
   if (!file) return null;
@@ -1190,8 +1273,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         fullscreen ? 'p-0' : 'p-3 sm:p-6'
       }`}
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={file.name}
     >
       <div
+        ref={modalBoxRef}
         className={`w-full bg-white border border-zinc-300 overflow-hidden flex flex-col text-zinc-950 ${
           fullscreen ? 'h-full max-w-none max-h-none border-0' : 'max-w-5xl max-h-[92vh]'
         }`}
@@ -1242,15 +1329,16 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
               type="button"
               onClick={() => setFullscreen((v) => !v)}
               className="p-1.5 text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
-              aria-label="Toggle fullscreen"
+              aria-label={t('studio.toggleFullscreen', '전체 화면 전환')}
             >
               {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
               className="p-1.5 text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
-              aria-label="Close"
+              aria-label={t('modal.close', '닫기')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -1373,7 +1461,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                         type="button"
                         onClick={() => setSelectedPart(null)}
                         className="text-zinc-400 hover:text-black cursor-pointer"
-                        aria-label="Close part info"
+                        aria-label={t('studio.closePartInfo', '부품 정보 닫기')}
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -1411,7 +1499,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                       type="button"
                       onClick={() => setBomOpen(false)}
                       className="p-1 text-zinc-500 hover:text-black cursor-pointer"
-                      aria-label="Close parts list"
+                      aria-label={t('studio.closePartsList', '부품 목록 닫기')}
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1519,7 +1607,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                             onClick={() => setCurrentStep((s) => Math.max(1, s - 1))}
                             disabled={currentStep <= 1}
                             className="p-0.5 text-zinc-700 hover:text-black disabled:opacity-30 cursor-pointer"
-                            aria-label="Previous step"
+                            aria-label={t('studio.prevStep', '이전 단계')}
                           >
                             <ChevronLeft className="w-3.5 h-3.5" />
                           </button>
@@ -1530,14 +1618,14 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                             value={currentStep}
                             onChange={(e) => setCurrentStep(Number(e.target.value))}
                             className="w-20 sm:w-28 accent-black cursor-pointer"
-                            aria-label="Building step"
+                            aria-label={t('studio.buildingStep', '조립 단계')}
                           />
                           <button
                             type="button"
                             onClick={() => setCurrentStep((s) => Math.min(stepCount, s + 1))}
                             disabled={currentStep >= stepCount}
                             className="p-0.5 text-zinc-700 hover:text-black disabled:opacity-30 cursor-pointer"
-                            aria-label="Next step"
+                            aria-label={t('studio.nextStep', '다음 단계')}
                           >
                             <ChevronRight className="w-3.5 h-3.5" />
                           </button>
@@ -1557,7 +1645,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                           value={Math.round(explode * 100)}
                           onChange={(e) => setExplode(Number(e.target.value) / 100)}
                           className="w-16 sm:w-24 accent-black cursor-pointer"
-                          aria-label="Explode amount"
+                          aria-label={t('studio.explode', 'Explode')}
                         />
                       </div>
 
@@ -1570,7 +1658,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                             onClick={() => applyPresetRef.current?.(preset)}
                             className="px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 hover:text-black hover:bg-zinc-100 uppercase cursor-pointer"
                           >
-                            {preset}
+                            {t(`studio.cam.${preset}`, preset.toUpperCase())}
                           </button>
                         ))}
                         <button
@@ -1578,6 +1666,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                           onClick={() => applyPresetRef.current?.('iso')}
                           className="p-1 text-zinc-600 hover:text-black hover:bg-zinc-100 cursor-pointer"
                           title={t('studio.resetCamera', 'Reset view')}
+                          aria-label={t('studio.resetCamera', 'Reset view')}
                         >
                           <RotateCcw className="w-3 h-3" />
                         </button>
@@ -1588,6 +1677,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setMonochrome((v) => !v)}
+                          aria-pressed={monochrome}
                           className={`px-2 py-0.5 text-[11px] border cursor-pointer transition-colors ${
                             monochrome
                               ? 'bg-black text-white border-black'
@@ -1599,6 +1689,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowEdges((v) => !v)}
+                          aria-pressed={showEdges}
                           className={`px-2 py-0.5 text-[11px] border cursor-pointer transition-colors ${
                             showEdges
                               ? 'bg-black text-white border-black'
@@ -1607,6 +1698,20 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                         >
                           {t('studio.edges', 'Edges')}
                         </button>
+                        {cableCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowCables((v) => !v)}
+                            aria-pressed={showCables}
+                            className={`px-2 py-0.5 text-[11px] border cursor-pointer transition-colors ${
+                              showCables
+                                ? 'bg-black text-white border-black'
+                                : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+                            }`}
+                          >
+                            {t('studio.cables', 'Cables')} ({cableCount})
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}

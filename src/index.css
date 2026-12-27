@@ -83,9 +83,38 @@
     color: #f7f5f0;
   }
 
-  /* Accessible focus ring for keyboard navigation */
+  /* Accessible high-contrast focus ring for keyboard navigation */
   :focus-visible {
-    outline: 1.5px solid #2b2926;
+    outline: 2px solid #f5f3ef;
+    outline-offset: 2px;
+  }
+
+  html.light :focus-visible {
+    outline: 2px solid #141312;
+    outline-offset: 2px;
+  }
+
+  /* Ensure crisp light focus rings inside dark obsidian/zinc surfaces even in light mode */
+  .obsidian-surface :focus-visible,
+  [class*="bg-black"] :focus-visible,
+  [class*="bg-zinc-950"] :focus-visible,
+  [class*="bg-zinc-900"] :focus-visible,
+  [class*="bg-[#141312]"] :focus-visible,
+  [class*="bg-[#081224]"] :focus-visible,
+  [class*="bg-[#050c1a]"] :focus-visible,
+  [class*="bg-[#121110]"] :focus-visible,
+  [class*="bg-[#181715]"] :focus-visible,
+  [class*="bg-[#191817]"] :focus-visible,
+  [class*="bg-[#1e1d1b]"] :focus-visible {
+    outline: 2px solid #f5f3ef;
+    outline-offset: 2px;
+  }
+
+  /* Keep dark focus rings inside white modal cards even in dark mode */
+  .bg-white :focus-visible,
+  [class*="bg-[#fbfbfa]"] :focus-visible,
+  [class*="bg-[#f7f6f3]"] :focus-visible {
+    outline: 2px solid #141312;
     outline-offset: 2px;
   }
 

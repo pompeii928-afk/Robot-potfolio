@@ -50,11 +50,11 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in"
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-[#081224] border border-cyan-500/40 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
+        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-[#081224] border border-zinc-600/80 shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden text-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-[#050c1a] border-b border-cyan-500/20 flex items-center justify-between">
+        <div className="px-6 py-4 bg-[#050c1a] border-b border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-cyan-400" />
             <h3 className="font-display text-lg font-bold text-white tracking-wide">
@@ -86,7 +86,7 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
                 type="text"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-cyan-500/30 text-xs font-sans text-white focus:outline-none focus:border-cyan-400"
+                className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-zinc-700/80 text-xs font-sans text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                 required
               />
             </div>
@@ -96,7 +96,7 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
                 type="text"
                 value={formData.subtitle}
                 onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-cyan-500/30 text-xs font-sans text-white focus:outline-none focus:border-cyan-400"
+                className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-zinc-700/80 text-xs font-sans text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
                 required
               />
             </div>
@@ -109,7 +109,7 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
               type="text"
               value={formData.quote}
               onChange={(e) => setFormData({ ...formData, quote: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-cyan-500/30 text-xs font-sans text-white focus:outline-none focus:border-cyan-400"
+              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-zinc-700/80 text-xs font-sans text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
               required
             />
           </div>
@@ -121,7 +121,7 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
               rows={3}
               value={formData.bio}
               onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-cyan-500/30 text-xs font-sans text-white focus:outline-none focus:border-cyan-400"
+              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-zinc-700/80 text-xs font-sans text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
               required
             />
           </div>
@@ -133,7 +133,7 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
               rows={2}
               value={formData.subBio}
               onChange={(e) => setFormData({ ...formData, subBio: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-cyan-500/30 text-xs font-sans text-white focus:outline-none focus:border-cyan-400"
+              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-zinc-700/80 text-xs font-sans text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
             />
           </div>
 
@@ -144,7 +144,7 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
               type="text"
               value={formData.goal}
               onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-cyan-500/30 text-xs font-sans text-white focus:outline-none focus:border-cyan-400"
+              className="w-full px-3 py-2 rounded-xl bg-[#060e1f] border border-zinc-700/80 text-xs font-sans text-white focus:outline-none focus:border-zinc-200 focus-visible:ring-1 focus-visible:ring-zinc-200/40"
               required
             />
           </div>
@@ -190,7 +190,7 @@ export const EditAboutModal: React.FC<EditAboutModalProps> = ({
           </div>
 
           {/* Submit Footer */}
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-cyan-500/20">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-zinc-800">
             <button
               type="button"
               onClick={onClose}

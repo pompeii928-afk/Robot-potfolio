@@ -443,7 +443,9 @@ export const ProjectResearchLogView: React.FC<ProjectResearchLogViewProps> = ({
           onClick={() => setIsEditorOpen(false)}
         >
           <div
-            className="w-full max-w-2xl max-h-[92vh] flex flex-col border border-zinc-300 bg-white text-zinc-900 overflow-hidden outline-none"
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-2xl max-h-[92vh] flex flex-col border border-zinc-300 bg-white text-zinc-900 overflow-hidden focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">

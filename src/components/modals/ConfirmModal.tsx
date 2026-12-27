@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
+import { useLanguage } from '../../context/ThemeContext';
 import { ModalBackdrop } from './ModalBackdrop';
 
 interface ConfirmModalProps {
@@ -16,15 +17,20 @@ interface ConfirmModalProps {
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   isOpen,
-  title = '삭제 확인',
+  title,
   message,
   itemName,
-  confirmText = '삭제하기',
-  cancelText = '취소',
+  confirmText,
+  cancelText,
   isDangerous = true,
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useLanguage();
+  const resolvedTitle = title ?? t('confirm.title', '삭제 확인');
+  const resolvedConfirm = confirmText ?? t('confirm.delete', '삭제하기');
+  const resolvedCancel = cancelText ?? t('confirm.cancel', '취소');
+
   return (
     <ModalBackdrop
       isOpen={isOpen}
@@ -36,10 +42,12 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       <div className="flex items-center justify-between px-6 py-4 border-b bg-[#fbfbfa] border-[#e3e2de] text-rose-600">
         <div className="flex items-center gap-2 font-sans font-bold text-sm text-[#37352f] tracking-tight">
           <AlertTriangle className="w-4 h-4 text-rose-500" />
-          <span>{title}</span>
+          <span>{resolvedTitle}</span>
         </div>
         <button
+          type="button"
           onClick={onCancel}
+          aria-label={resolvedCancel}
           className="p-1 rounded-md text-zinc-700 hover:text-[#37352f] hover:bg-[#efefed] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -54,13 +62,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
         {itemName && (
           <div className="p-3 rounded-lg border border-[#e3e2de] bg-[#f7f6f3] text-xs font-mono">
-            <span className="text-zinc-700 mr-1.5 font-normal">대상 항목:</span>
+            <span className="text-zinc-700 mr-1.5 font-normal">{t('confirm.target', '대상 항목:')}</span>
             <strong className="text-[#37352f] font-semibold">{itemName}</strong>
           </div>
         )}
 
         <p className="text-[11px] text-rose-600 font-mono">
-          * 삭제된 데이터는 복구할 수 없으며 즉시 제거됩니다.
+          {t('confirm.warning', '* 삭제된 데이터는 복구할 수 없으며 즉시 제거됩니다.')}
         </p>
       </div>
 
@@ -71,7 +79,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           onClick={onCancel}
           className="px-3.5 py-1.5 rounded-md text-xs font-sans font-medium text-[#37352f] bg-white hover:bg-[#efefed] border border-[#e3e2de] transition-colors cursor-pointer"
         >
-          {cancelText}
+          {resolvedCancel}
         </button>
         <button
           type="button"
@@ -83,7 +91,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           }`}
         >
           <Trash2 className="w-3.5 h-3.5" />
-          <span>{confirmText}</span>
+          <span>{resolvedConfirm}</span>
         </button>
       </div>
     </ModalBackdrop>

@@ -631,6 +631,12 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
       ? '音声をオン'
       : videoLang === 'zh'
       ? '开启声音'
+      : videoLang === 'es'
+      ? 'Activar sonido'
+      : videoLang === 'de'
+      ? 'Ton einschalten'
+      : videoLang === 'fr'
+      ? 'Activer le son'
       : 'Turn on sound';
 
   return (
@@ -679,7 +685,7 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
             <select
               value={videoLang}
               onChange={(e) => setVideoLang(e.target.value as Language)}
-              className="bg-transparent text-zinc-100 text-[11px] font-mono cursor-pointer focus:outline-none"
+              className="bg-transparent text-zinc-100 text-[11px] font-mono cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
               aria-label="Video language"
             >
               {PROMO_LANG_OPTIONS.map((opt) => (

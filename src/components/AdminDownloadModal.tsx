@@ -164,7 +164,7 @@ export const AdminDownloadModal: React.FC<AdminDownloadModalProps> = ({
                   if (error) setError(null);
                 }}
                 placeholder="비밀번호 입력"
-                className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#2383e2] focus:ring-2 focus:ring-[#2383e2]/20 rounded-xl text-sm font-sans outline-none transition-all pr-10"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#d3d2ce] focus:border-[#141312] focus:ring-2 focus:ring-[#141312]/30/20 rounded-xl text-sm font-sans outline-none transition-all pr-10"
               />
               <button
                 type="button"

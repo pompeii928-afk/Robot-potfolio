@@ -182,7 +182,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               value={urlInput}
               onChange={(e) => handleUrlInputChange(e.target.value)}
               placeholder="이미지 주소 또는 유튜브 링크 (예: https://www.youtube.com/watch?v=...)"
-              className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#2383e2] focus:ring-1 focus:ring-[#2383e2] text-xs font-mono text-[#37352f] outline-none"
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-[#e3e2de] focus:border-[#141312] focus:ring-1 focus:ring-[#141312]/30 text-xs font-mono text-[#37352f] outline-none"
             />
           </div>
           <p className="text-[11px] text-zinc-700 font-sans flex items-center gap-1">

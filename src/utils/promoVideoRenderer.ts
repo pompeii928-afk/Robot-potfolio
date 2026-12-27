@@ -1170,11 +1170,44 @@ export const PROMO_AUDIO_CREDIT =
 
 export interface PromoAudioHandle {
   destination: MediaStreamAudioDestinationNode;
+  setMuted: (muted: boolean) => void;
   stop: () => void;
 }
 
+export interface PromoAudioOptions {
+  /** Returns the current playback time in seconds so deferred unlock stays frame-synced. */
+  getCurrentOffset?: () => number;
+  /** Called when Web Audio transitions between running and autoplay-blocked states. */
+  onStateChange?: (state: 'running' | 'blocked') => void;
+}
+
+let sharedAudioCtx: AudioContext | null = null;
 let cachedArrayBufferPromise: Promise<ArrayBuffer | null> | null = null;
-const decodedBufferCache = new WeakMap<AudioContext, AudioBuffer>();
+let cachedAudioBuffer: AudioBuffer | null = null;
+let decodingPromise: Promise<AudioBuffer | null> | null = null;
+
+function getAudioContextConstructor(): typeof AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  return (
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext ||
+    null
+  );
+}
+
+function getOrCreateSharedAudioContext(): AudioContext | null {
+  if (sharedAudioCtx && sharedAudioCtx.state !== 'closed') {
+    return sharedAudioCtx;
+  }
+  const AudioCtx = getAudioContextConstructor();
+  if (!AudioCtx) return null;
+  try {
+    sharedAudioCtx = new AudioCtx();
+    return sharedAudioCtx;
+  } catch {
+    return null;
+  }
+}
 
 function loadRawAudioBytes(): Promise<ArrayBuffer | null> {
   if (!cachedArrayBufferPromise) {
@@ -1185,22 +1218,72 @@ function loadRawAudioBytes(): Promise<ArrayBuffer | null> {
   return cachedArrayBufferPromise;
 }
 
-/** Pre-fetches the phonk MP3 so Admin export starts sample-accurately on frame 0. */
-export async function preloadPromoAudio(): Promise<boolean> {
-  const bytes = await loadRawAudioBytes();
-  return Boolean(bytes && bytes.byteLength > 0);
+async function getDecodedPromoBuffer(ctx: AudioContext): Promise<AudioBuffer | null> {
+  if (cachedAudioBuffer) return cachedAudioBuffer;
+  if (!decodingPromise) {
+    decodingPromise = (async () => {
+      const bytes = await loadRawAudioBytes();
+      if (!bytes || ctx.state === 'closed') {
+        decodingPromise = null;
+        return null;
+      }
+      try {
+        const decoded = await ctx.decodeAudioData(bytes.slice(0));
+        cachedAudioBuffer = decoded;
+        return decoded;
+      } catch {
+        decodingPromise = null;
+        return null;
+      }
+    })();
+  }
+  return decodingPromise;
 }
 
-export function startPromoAudio(startOffsetSec: number, muted: boolean): PromoAudioHandle | null {
+/** Pre-fetches (and decodes when possible) the phonk MP3 so playback starts seamlessly. */
+export async function preloadPromoAudio(): Promise<boolean> {
+  const bytes = await loadRawAudioBytes();
+  if (!bytes || bytes.byteLength === 0) return false;
+  const ctx = getOrCreateSharedAudioContext();
+  if (ctx) {
+    void getDecodedPromoBuffer(ctx);
+  }
+  return true;
+}
+
+/**
+ * Call synchronously inside a user gesture handler (click / pointerdown / touchstart / keydown)
+ * to unlock Web Audio across Chrome, Edge, desktop Safari, and iOS WebKit.
+ */
+export async function unlockPromoAudio(): Promise<'running' | 'blocked'> {
+  const ctx = getOrCreateSharedAudioContext();
+  if (!ctx) return 'blocked';
+
   try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return null;
-    const ctx = new AudioCtx();
+    // Classic iOS Safari unlock: play a 1-sample silent buffer inside the gesture stack
     if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => undefined);
+      const silentBuf = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+      const silentSrc = ctx.createBufferSource();
+      silentSrc.buffer = silentBuf;
+      silentSrc.connect(ctx.destination);
+      silentSrc.start(0);
+      await ctx.resume();
     }
+  } catch {
+    // Ignore resume rejection if gesture wasn't trusted
+  }
+
+  return ctx.state === 'running' ? 'running' : 'blocked';
+}
+
+export function startPromoAudio(
+  startOffsetSec: number,
+  muted: boolean,
+  options?: PromoAudioOptions
+): PromoAudioHandle | null {
+  try {
+    const ctx = getOrCreateSharedAudioContext();
+    if (!ctx) return null;
 
     const master = ctx.createGain();
     master.gain.value = muted ? 0 : 0.92;
@@ -1210,52 +1293,122 @@ export function startPromoAudio(startOffsetSec: number, muted: boolean): PromoAu
 
     let stopped = false;
     let activeSrc: AudioBufferSourceNode | null = null;
+    let currentMuted = muted;
     const playStartedAtPerf = performance.now();
 
+    const notifyState = () => {
+      if (stopped) return;
+      options?.onStateChange?.(ctx.state === 'running' ? 'running' : 'blocked');
+    };
+
     const startPlaybackFromBuffer = (audioBuf: AudioBuffer) => {
-      if (stopped || ctx.state === 'closed') return;
+      if (stopped || ctx.state === 'closed' || activeSrc) return;
+      if (ctx.state !== 'running') {
+        notifyState();
+        return;
+      }
+      const dynamicOffset = options?.getCurrentOffset?.();
       const elapsedSec = (performance.now() - playStartedAtPerf) / 1000;
-      const exactOffset = Math.max(0, startOffsetSec + elapsedSec);
+      const exactOffset = Math.max(
+        0,
+        typeof dynamicOffset === 'number' ? dynamicOffset : startOffsetSec + elapsedSec
+      );
       if (exactOffset >= audioBuf.duration) return;
       const src = ctx.createBufferSource();
       src.buffer = audioBuf;
       src.connect(master);
       src.start(0, exactOffset);
       activeSrc = src;
+      notifyState();
     };
 
-    const existing = decodedBufferCache.get(ctx);
-    if (existing) {
-      startPlaybackFromBuffer(existing);
+    const ensureBufferAndStart = () => {
+      if (stopped || activeSrc || ctx.state !== 'running') return;
+      if (cachedAudioBuffer) {
+        startPlaybackFromBuffer(cachedAudioBuffer);
+      } else {
+        void getDecodedPromoBuffer(ctx).then((decoded) => {
+          if (decoded) startPlaybackFromBuffer(decoded);
+        });
+      }
+    };
+
+    const handleStateChange = () => {
+      if (stopped) return;
+      notifyState();
+      if (ctx.state === 'running' && !activeSrc) {
+        ensureBufferAndStart();
+      }
+    };
+
+    ctx.addEventListener('statechange', handleStateChange);
+
+    // Pre-decode even while suspended so playback starts instantaneously on unlock
+    void getDecodedPromoBuffer(ctx).then((decoded) => {
+      if (decoded && ctx.state === 'running') {
+        startPlaybackFromBuffer(decoded);
+      }
+    });
+
+    if (ctx.state === 'suspended') {
+      notifyState();
+      void ctx
+        .resume()
+        .then(() => {
+          if (!stopped && ctx.state === 'running') {
+            ensureBufferAndStart();
+          } else {
+            notifyState();
+          }
+        })
+        .catch(() => notifyState());
     } else {
-      void loadRawAudioBytes().then(async (bytes) => {
-        if (!bytes || stopped) return;
-        try {
-          const decoded = await ctx.decodeAudioData(bytes.slice(0));
-          decodedBufferCache.set(ctx, decoded);
-          startPlaybackFromBuffer(decoded);
-        } catch {
-          // Ignore decode errors
-        }
-      });
+      ensureBufferAndStart();
     }
 
     return {
       destination: dest,
+      setMuted: (nextMuted: boolean) => {
+        currentMuted = nextMuted;
+        if (stopped || ctx.state === 'closed') return;
+        try {
+          master.gain.setTargetAtTime(currentMuted ? 0 : 0.92, ctx.currentTime, 0.025);
+        } catch {
+          master.gain.value = currentMuted ? 0 : 0.92;
+        }
+        if (!currentMuted && ctx.state === 'running' && !activeSrc) {
+          ensureBufferAndStart();
+        }
+      },
       stop: () => {
         stopped = true;
+        ctx.removeEventListener('statechange', handleStateChange);
         try {
-          master.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+          master.gain.setTargetAtTime(0, ctx.currentTime, 0.025);
+          const srcToStop = activeSrc;
+          activeSrc = null;
           setTimeout(() => {
             try {
-              activeSrc?.stop();
+              srcToStop?.stop();
+              srcToStop?.disconnect();
             } catch {
               // ignore
             }
-            void ctx.close().catch(() => undefined);
-          }, 90);
+            try {
+              master.disconnect();
+              dest.disconnect();
+            } catch {
+              // ignore
+            }
+          }, 80);
         } catch {
-          void ctx.close().catch(() => undefined);
+          try {
+            activeSrc?.stop();
+            master.disconnect();
+            dest.disconnect();
+          } catch {
+            // ignore
+          }
         }
       },
     };

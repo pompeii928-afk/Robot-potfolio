@@ -17,7 +17,6 @@ import {
   Maximize2,
   Minimize2,
   Award,
-  Sparkles,
   FileCode,
   Download,
   Image as ImageIcon,
@@ -172,82 +171,78 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
   }
 
   return (
-    <section id="reviews" className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-zinc-200 dark:border-white/10 gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-zinc-50 border border-zinc-300 flex items-center justify-center text-black">
-            <BookOpen className="w-4 h-4 text-black" />
-          </div>
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-sans font-black text-black tracking-tight">
+    <section id="reviews" className="w-full border-t border-[#141210]/10 bg-[#f7f5f0] scroll-mt-20">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+        {/* Editorial Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-8 mb-12 border-b border-[#141210]/10 gap-6">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
+              <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                Field Notes &amp; Retrospectives
+              </p>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-semibold text-[#141210] tracking-[-0.04em] leading-[1.03]">
               {t('nav.reviews', '대회 후기 & 실전 회고')}
             </h2>
-            <p className="text-xs text-zinc-600 mt-0.5 font-sans">
+            <p className="text-[14px] text-[#4a453e] font-sans">
               {t('reviews.subtitle', '실전 라운드별 점수, 미션 분석 및 엔지니어링 회고 아카이브')}
             </p>
           </div>
-        </div>
 
-        {/* Toggle Controls */}
-        <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap font-sans">
-          <button
-            onClick={expandAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-zinc-950 font-bold dark:text-[#f4f2ee] bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-300 dark:border-white/10 rounded-full transition-colors cursor-pointer shadow-2xs"
-          >
-            <Maximize2 className="w-3 h-3 text-zinc-700 dark:text-[#a3a29e]" />
-            <span>{t('reviews.expandAll', '모두 펼치기')}</span>
-          </button>
-          <button
-            onClick={collapseAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-zinc-950 font-bold dark:text-[#f4f2ee] bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-300 dark:border-white/10 rounded-full transition-colors cursor-pointer shadow-2xs"
-          >
-            <Minimize2 className="w-3 h-3 text-zinc-700 dark:text-[#a3a29e]" />
-            <span>{t('reviews.collapseAll', '모두 접기')}</span>
-          </button>
-
-          {isAdmin && onAddReview && (
+          {/* Clean Architectural Toggle Controls */}
+          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap font-sans">
             <button
-              onClick={onAddReview}
-              className="flex items-center gap-1 px-3.5 py-1.5 text-xs font-sans font-semibold text-white bg-[#0a0a0a] hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] rounded-full transition-colors cursor-pointer shadow-xs"
+              onClick={expandAll}
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs text-[#141210] font-medium bg-[#fdfcfa] hover:border-[#9b7d4c] border border-[#141210]/15 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{t('reviews.addBtn', '후기 추가')}</span>
+              <Maximize2 className="w-3 h-3 text-[#9b7d4c]" />
+              <span>{t('reviews.expandAll', '모두 펼치기')}</span>
             </button>
-          )}
+            <button
+              onClick={collapseAll}
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs text-[#141210] font-medium bg-[#fdfcfa] hover:border-[#9b7d4c] border border-[#141210]/15 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Minimize2 className="w-3 h-3 text-[#9b7d4c]" />
+              <span>{t('reviews.collapseAll', '모두 접기')}</span>
+            </button>
+
+            {isAdmin && onAddReview && (
+              <button
+                onClick={onAddReview}
+                className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#faf9f6] bg-[#141210] hover:bg-[#9b7d4c] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{t('reviews.addBtn', '후기 추가')}</span>
+              </button>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Reviews Article Container */}
-      <div className="space-y-10">
-        {reviews.map((rev) => (
-          <article
-            key={rev.id}
-            className="relative bg-white dark:bg-[#121318] rounded-2xl border border-[#e2e0da] dark:border-white/10 shadow-2xs overflow-hidden transition-all duration-200 hover:border-[#0a0a0a]/30 dark:hover:border-white/30"
-          >
-            {/* Notion Style Cover Header Banner */}
-            <div className="relative w-full h-44 sm:h-64 lg:h-72 bg-zinc-900 overflow-hidden">
-              <img
-                src={rev.coverImage || '/wro-oc-regular-apac-india-2026.webp'}
-                alt={rev.title}
-                className="w-full h-full object-cover object-center transform hover:scale-[1.01] transition-transform duration-700"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80';
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+        {/* Reviews Article Container */}
+        <div className="space-y-12">
+          {reviews.map((rev) => (
+            <article
+              key={rev.id}
+              className="relative bg-[#ffffff] border border-[#141210]/10 overflow-hidden shadow-[0_28px_60px_-34px_rgba(20,18,16,0.16)] transition-colors duration-200 hover:border-[#9b7d4c]/40"
+            >
+              {/* Cover Header Banner */}
+              <div className="relative w-full h-48 sm:h-72 lg:h-80 bg-[#141210] overflow-hidden">
+                <img
+                  src={rev.coverImage || '/wro-oc-regular-apac-india-2026.webp'}
+                  alt={rev.title}
+                  className="w-full h-full object-cover object-center hover:scale-[1.02] transition-transform duration-700 ease-out"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#11100e]/80 via-[#11100e]/25 to-[#11100e]/10" />
 
-              {/* Cover Top Badges */}
-              <div className="absolute top-3.5 left-4 sm:left-6 flex flex-wrap items-center gap-2 z-10">
-                <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase bg-black/60 text-white backdrop-blur-md border border-white/20 flex items-center gap-1.5 shadow-sm">
-                  <Sparkles className="w-3 h-3 text-zinc-200" />
-                  WRO OPEN CHAMPIONSHIP 2026
-                </span>
-                <span className="px-2 py-0.8 rounded-md text-[10px] font-mono text-zinc-200 bg-white/10 backdrop-blur-md border border-white/15">
-                  ASIA PACIFIC · INDIA
-                </span>
-              </div>
+                {/* Quiet Unboxed Cover Kicker */}
+                <div className="absolute bottom-5 left-5 sm:left-8 z-10 text-[#f6f4ef]/90 text-[12px] font-mono tracking-[0.08em]">
+                  WRO Open Championship 2026 · Asia Pacific · India
+                </div>
 
               {/* Admin Actions */}
               {isAdmin && (
@@ -428,74 +423,70 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                 </div>
               </div>
 
-              {/* Notion Table of Contents (목차) Block */}
-              <div className="p-4 rounded-xl border border-[#e3e2de] bg-[#fbfbfa] my-4 shadow-2xs">
-                <div className="flex items-center justify-between mb-2.5 pb-1.5 border-b border-[#ecebe8]">
-                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 uppercase tracking-wider">
-                    <ListOrdered className="w-4 h-4 text-zinc-700" />
-                    <span>목차 (Table of Contents)</span>
+              {/* Editorial Table of Contents */}
+              <div className="py-6 border-y border-zinc-900/10 my-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="font-serif-editorial italic text-lg text-zinc-900">
+                    Contents
                   </div>
-                  <span className="text-[10px] text-zinc-600 font-mono">Notion Index</span>
+                  <span className="text-[11px] text-zinc-400 font-mono">01 — 06</span>
                 </div>
-                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-zinc-700">
+                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-8 text-[13px] text-zinc-700">
                   <a
                     href="#notion-day1"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-900"
+                    className="flex items-baseline gap-3 py-1 hover:text-zinc-950 transition-colors"
                   >
-                    <span className="font-semibold text-black">1.</span>
-                    <span className="truncate">첫째 날 (연습 & 최종 전략 & 결과)</span>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">01</span>
+                    <span className="truncate">첫째 날 (연습 &amp; 최종 전략 &amp; 결과)</span>
                   </a>
                   <a
                     href="#notion-day2"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-700"
+                    className="flex items-baseline gap-3 py-1 hover:text-zinc-950 transition-colors"
                   >
-                    <span className="font-semibold text-black">2.</span>
-                    <span className="truncate">둘째 날 (1~4라운드 & 서프라이즈 미션)</span>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">02</span>
+                    <span className="truncate">둘째 날 (1~4라운드 &amp; 서프라이즈 미션)</span>
                   </a>
                   <a
                     href="#notion-day3"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-600"
+                    className="flex items-baseline gap-3 py-1 hover:text-zinc-950 transition-colors"
                   >
-                    <span className="font-semibold text-black">3.</span>
-                    <span className="truncate">셋째 날 (1~2라운드 & 챌린지 미션)</span>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">03</span>
+                    <span className="truncate">셋째 날 (1~2라운드 &amp; 챌린지 미션)</span>
                   </a>
                   <a
                     href="#notion-library"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-500"
+                    className="flex items-baseline gap-3 py-1 hover:text-zinc-950 transition-colors"
                   >
-                    <span className="font-semibold text-black">4.</span>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">04</span>
                     <span className="truncate italic">라이브러리 코드 (WRO_FINAL_LIB)</span>
                   </a>
                   <a
                     href="#notion-reflections"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-400"
+                    className="flex items-baseline gap-3 py-1 hover:text-zinc-950 transition-colors"
                   >
-                    <span className="font-semibold text-black">5.</span>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">05</span>
                     <span className="truncate">느낀 점 (좋았던 점 / 아쉬운 점 / 실수)</span>
                   </a>
                   <a
                     href="#notion-details"
-                    className="flex items-center gap-1.5 py-1 px-2 rounded hover:bg-zinc-100 hover:text-black transition-colors border-l-2 border-zinc-300"
+                    className="flex items-baseline gap-3 py-1 hover:text-zinc-950 transition-colors"
                   >
-                    <span className="font-semibold text-black">6.</span>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">06</span>
                     <span className="truncate">대회 세부 사항 (장소, 규칙 및 주의점)</span>
                   </a>
                 </nav>
               </div>
 
-              {/* Notion Divider Line */}
-              <hr className="border-[#e3e2de] my-4" />
-
               {/* ========================================================= */}
               {/* NOTION SECTION 2: 첫째 날 (연습 및 결과)                  */}
               {/* ========================================================= */}
-              <div id="notion-day1" className="space-y-4 scroll-mt-24">
-                <div className="p-3.5 rounded-lg bg-zinc-100 border border-zinc-300 border-l-4 border-l-black text-black flex items-center justify-between">
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
-                    <span>{rev.day1.title}</span>
+              <div id="notion-day1" className="space-y-4 scroll-mt-24 pt-4">
+                <div className="pb-3 border-b border-zinc-950 flex items-baseline justify-between gap-4">
+                  <h2 className="text-2xl sm:text-3xl font-display font-semibold tracking-[-0.03em] text-zinc-950">
+                    {rev.day1.title}
                   </h2>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded bg-white text-black border border-zinc-300">
-                    DAY 1 • 연습 & 전략
+                  <span className="text-[11px] font-mono text-zinc-400 tabular-nums shrink-0">
+                    Day 01 · 연습 &amp; 전략
                   </span>
                 </div>
 
@@ -600,11 +591,10 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                     결과
                   </h3>
                   
-                  <div className="flex items-start gap-3 p-4 rounded-xl bg-zinc-50 border border-zinc-300 border-l-4 border-l-black text-black my-2">
+                  <div className="flex items-start gap-3 py-5 border-y border-zinc-900/12 text-zinc-950 my-2">
                     <div className="space-y-1.5 min-w-0">
-                      <div className="text-base sm:text-lg font-bold text-black flex items-center gap-2">
-                        <Trophy className="w-5 h-5 text-black" />
-                        <span>11등 (249점)</span>
+                      <div className="text-xl sm:text-2xl font-serif-editorial italic text-zinc-950 tabular-nums">
+                        11등 (249점)
                       </div>
                       {rev.scoringUrl && (
                         <div className="text-xs text-zinc-700 flex items-center gap-1.5 flex-wrap">
@@ -631,13 +621,13 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               {/* ========================================================= */}
               {/* NOTION SECTION 3: 둘째 날 (1, 2, 3, 4라운드 / 240점 만점) */}
               {/* ========================================================= */}
-              <div id="notion-day2" className="space-y-4 scroll-mt-24">
-                <div className="p-3.5 rounded-lg bg-zinc-100 border border-zinc-300 border-l-4 border-l-black text-black flex items-center justify-between">
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
-                    <span>{rev.day2.title}</span>
+              <div id="notion-day2" className="space-y-4 scroll-mt-24 pt-4">
+                <div className="pb-3 border-b border-zinc-950 flex items-baseline justify-between gap-4">
+                  <h2 className="text-2xl sm:text-3xl font-display font-semibold tracking-[-0.03em] text-zinc-950">
+                    {rev.day2.title}
                   </h2>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded bg-white text-black border border-zinc-300">
-                    DAY 2 • 1~4라운드
+                  <span className="text-[11px] font-mono text-zinc-400 tabular-nums shrink-0">
+                    Day 02 · 1~4라운드
                   </span>
                 </div>
 
@@ -1535,9 +1525,9 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
               </div>
 
               {/* Bottom Notion Page Source Footer */}
-              <div className="pt-6 mt-6 border-t border-[#f1f0ee] flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-700 gap-2">
+              <div className="pt-6 mt-6 border-t border-[#141210]/[0.08] flex flex-col sm:flex-row items-center justify-between text-xs text-[#4a453e] gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-zinc-900" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#9b7d4c]" />
                   <span>노션 실시간 연동 문서 · Verified Match Debrief</span>
                 </div>
                 {rev.notionUrl && (
@@ -1545,7 +1535,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
                     href={rev.notionUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-zinc-600 hover:text-black hover:underline"
+                    className="flex items-center gap-1.5 text-[#766f64] hover:text-[#141210] hover:underline"
                   >
                     <span>노션 공식 문서에서 실시간 원본 보기</span>
                     <ExternalLink className="w-3 h-3" />
@@ -1567,6 +1557,7 @@ export const CompetitionReviewsSection: React.FC<CompetitionReviewsSectionProps>
           isAdmin={isAdmin}
         />
       )}
+      </div>
     </section>
   );
 };

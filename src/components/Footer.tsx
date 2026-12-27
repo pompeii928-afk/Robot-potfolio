@@ -24,40 +24,47 @@ export const Footer: React.FC<FooterProps> = () => {
   return (
     <footer
       id="contact-footer"
-      className="relative mt-auto shrink-0 w-full border-t border-[#e2e0da] dark:border-white/10 pt-16 pb-12 bg-[#f4f2ee] dark:bg-[#0a0b0e] text-[#0a0a0a] dark:text-[#f4f2ee]"
+      className="relative mt-auto shrink-0 w-full obsidian-surface pt-24 pb-14 text-[#f6f4ef] overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Footer Callout */}
-        <div className="pb-10 border-b border-zinc-300 dark:border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <div>
-            <h2 className="text-3xl sm:text-5xl font-sans font-black tracking-[-0.035em] text-zinc-950 dark:text-[#f4f2ee] leading-[1.1]">
+      {/* Whisper-thin brushed brass closing divider */}
+      <div className="absolute top-0 left-0 right-0 h-px bg-[#c8ad7c]/40" aria-hidden="true" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Editorial Closing Callout */}
+        <div className="pb-16 border-b border-[#f6f4ef]/12 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+          <div className="space-y-4 max-w-2xl">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#c8ad7c]" aria-hidden="true" />
+              <p className="font-serif-editorial italic text-base sm:text-xl text-[#c8ad7c]">
+                Get in touch
+              </p>
+            </div>
+            <h2 className="text-3xl sm:text-5xl lg:text-[54px] font-display font-semibold tracking-[-0.04em] text-[#f6f4ef] leading-[1.06]">
               {t('footer.heading', '함께 새로운 로보틱스를 만들어갑니다.')}
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {/* Direct Gmail compose button */}
             <button
               onClick={() => openGmailCompose(lang)}
-              className="px-5 py-2.5 rounded-full text-xs font-sans font-bold flex items-center gap-2 bg-[#0a0a0a] text-white hover:bg-black dark:bg-[#f4f2ee] dark:text-[#0a0a0a] transition-all cursor-pointer shadow-xs"
+              className="px-6 py-3.5 text-[13px] font-sans font-medium tracking-[0.01em] flex items-center gap-2 bg-[#f6f4ef] text-[#141210] hover:bg-[#c8ad7c] hover:text-[#11100e] transition-colors duration-300 cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{t('footer.contactGmail', 'Gmail로 문의하기')}</span>
             </button>
 
-            {/* Email Copy Button */}
             <button
               onClick={copyEmail}
-              className="px-4 py-2.5 rounded-full text-xs font-mono font-bold border border-zinc-300 dark:border-white/15 bg-white dark:bg-[#121318] hover:bg-zinc-100 text-zinc-950 dark:text-[#f4f2ee] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-5 py-3.5 text-[12px] font-mono border border-[#c8ad7c]/35 bg-transparent hover:border-[#c8ad7c] text-[#e8e3d9] flex items-center gap-2 transition-colors duration-300 cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-[#c8ad7c]" />
                   <span>{t('footer.copied', '복사됨!')}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-zinc-700" />
+                  <Copy className="w-3.5 h-3.5 text-[#c8ad7c]/80" />
                   <span>{OWNER_EMAIL}</span>
                 </>
               )}
@@ -65,13 +72,15 @@ export const Footer: React.FC<FooterProps> = () => {
           </div>
         </div>
 
-        {/* Bottom Metadata Row */}
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs text-zinc-800 dark:text-zinc-200 font-bold">
+        {/* Quiet Bottom Colophon */}
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12px] text-[#b0a99c] font-sans">
           <div className="flex items-center gap-3">
-            <RobotLogo size={18} />
-            <span>K.F.C. CODE CHASER</span>
-            <span>·</span>
-            <span>{t('footer.location', 'DAEJEON, KR')}</span>
+            <div className="opacity-90 brightness-200">
+              <RobotLogo size={16} />
+            </div>
+            <span className="font-medium text-[#f6f4ef]">K.F.C. Code Chaser</span>
+            <span aria-hidden="true" className="text-[#c8ad7c]/60">·</span>
+            <span>{t('footer.location', 'Daejeon, KR')}</span>
           </div>
 
           <div className="flex items-center gap-6">
@@ -79,12 +88,12 @@ export const Footer: React.FC<FooterProps> = () => {
               href={DEFAULT_CHANNEL_INFO.channelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-zinc-800 dark:text-zinc-200 font-bold hover:text-black dark:hover:text-white flex items-center gap-1.5 transition-colors"
+              className="text-[#b0a99c] hover:text-[#c8ad7c] flex items-center gap-1.5 transition-colors"
             >
-              <Youtube className="w-3.5 h-3.5 text-red-600" />
-              <span>YouTube @Wrocospace</span>
+              <Youtube className="w-3.5 h-3.5" />
+              <span>@Wrocospace</span>
             </a>
-            <span>© 2026 K.F.C. Code Chaser</span>
+            <span className="tabular-nums text-[#8a8376]">© 2026</span>
           </div>
         </div>
       </div>

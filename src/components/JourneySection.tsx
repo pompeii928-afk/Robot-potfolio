@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  TrendingUp,
-  Users,
-  CheckCircle2,
-  AlertTriangle,
-  Plus,
-  Edit3,
-  Trash2,
-  Gauge,
-  Calendar,
-  ChevronRight,
-  Compass,
-} from 'lucide-react';
+import { Plus, Edit3, Trash2 } from 'lucide-react';
 import { JourneyItem } from '../types';
 import { ConfirmModal } from './modals/ConfirmModal';
 import { useLanguage } from '../context/ThemeContext';
@@ -73,31 +61,31 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
   };
 
   return (
-    <section id="journey" className="relative py-12 sm:py-20 border-t border-[#e2e0da] dark:border-white/10 scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-300 bg-zinc-50 text-black shrink-0 select-none">
-                <Compass className="w-5 h-5 stroke-[1.75]" />
-              </span>
-              <div>
-                <h2 className="text-2xl sm:text-4xl font-sans font-black text-black tracking-tight">
-                  {t('journey.title', '대회 및 연구 여정')}
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-600 font-normal mt-0.5 font-sans">
-                  {t('journey.subtitle', '실패와 성공, 문제 해결을 통해 축적된 엔지니어링 기록입니다.')}
+    <section id="journey" className="relative py-20 sm:py-32 border-t border-[#141210]/10 bg-[#f7f5f0] scroll-mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Editorial Section Header */}
+        <div className="mb-12 sm:mb-16">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                  Chronicle
                 </p>
               </div>
+              <h2 className="text-3xl sm:text-5xl font-display font-semibold text-[#141210] tracking-[-0.04em] leading-[1.03]">
+                {t('journey.title', '대회 및 연구 여정')}
+              </h2>
+              <p className="text-[14px] sm:text-[15px] text-[#4a453e] font-sans max-w-[56ch] leading-relaxed">
+                {t('journey.subtitle', '실패와 성공, 문제 해결을 통해 축적된 엔지니어링 기록입니다.')}
+              </p>
             </div>
 
-            {/* Admin Action: Add Journey */}
             {isAdmin && onAddJourney && (
               <button
                 onClick={onAddJourney}
                 id="add-journey-btn"
-                className="px-4 py-2 rounded-full text-xs font-sans font-semibold flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('journey.addBtn', '여정 추가')}</span>
@@ -107,13 +95,13 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
         </div>
 
         {journeys.length === 0 ? (
-          <div className="p-8 text-center rounded-lg border border-dashed border-zinc-300 bg-zinc-100 text-sm text-zinc-800 font-medium">
+          <div className="p-10 text-center border border-dashed border-[#141210]/20 text-sm text-[#766f64]">
             {t('journey.empty', '등록된 여정 기록이 없습니다.')}
           </div>
         ) : (
-          <div className="space-y-6">
-            {/* Stokt Timeline Horizontal Tab Selector */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2 border-b border-zinc-200 dark:border-white/10">
+          <div className="space-y-14">
+            {/* Clean Underline Timeline Selector */}
+            <div className="flex items-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar border-b border-[#141210]/10">
               {localizedJourneys.map((item, idx) => {
                 const rawItem = journeys[idx] || item;
                 const isSelected = selectedItem?.id === item.id;
@@ -121,24 +109,25 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                 const itemTitle = item.competition || item.title || '';
 
                 return (
-                  <div
-                    key={item.id}
-                    className="flex items-center shrink-0"
-                  >
+                  <div key={item.id} className="flex items-center shrink-0">
                     <button
                       type="button"
                       onClick={() => setSelectedJourneyId(item.id)}
-                      className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-mono transition-all cursor-pointer whitespace-nowrap ${
+                      className={`pb-3.5 text-[13px] font-sans transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px flex items-baseline gap-2.5 ${
                         isSelected
-                          ? 'bg-zinc-950 text-white dark:bg-[#f4f2ee] dark:text-[#0a0a0a] font-bold shadow-2xs'
-                          : 'text-zinc-800 dark:text-zinc-200 font-bold hover:text-black dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 dark:border-zinc-700'
+                          ? 'border-[#9b7d4c] text-[#141210] font-semibold'
+                          : 'border-transparent text-[#766f64] hover:text-[#141210] font-normal'
                       }`}
                     >
-                      <span className="text-[11px] font-mono opacity-80 font-bold">
-                        ( {String(item.step || idx + 1).padStart(2, '0')} )
+                      <span
+                        className={`font-serif-editorial italic text-lg tabular-nums ${
+                          isSelected ? 'text-[#9b7d4c]' : 'text-[#9b7d4c]/60'
+                        }`}
+                      >
+                        {String(item.step || idx + 1).padStart(2, '0')}
                       </span>
-                      <span>{itemYear}</span>
-                      <span className="max-w-[140px] truncate">{itemTitle}</span>
+                      <span className="font-mono text-[11px] opacity-65 tabular-nums">{itemYear}</span>
+                      <span className="max-w-[160px] truncate">{itemTitle}</span>
                     </button>
 
                     {isAdmin && onDeleteJourney && (
@@ -148,7 +137,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                           e.stopPropagation();
                           setJourneyToDelete(rawItem);
                         }}
-                        className="p-1 ml-1 text-zinc-700 hover:text-rose-600 rounded transition-colors cursor-pointer"
+                        className="p-1 ml-1 mb-3 text-[#766f64] hover:text-[#141210] transition-colors cursor-pointer"
                         title={t('journey.delete', '삭제')}
                       >
                         <Trash2 className="w-3 h-3" />
@@ -159,56 +148,44 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
               })}
             </div>
 
-            {/* Selected Journey Document Page */}
+            {/* Selected Journey Editorial Monograph Layout */}
             {selectedItem && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 bg-white dark:bg-[#121318] border border-[#e2e0da] dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xs">
-                {/* Left Column: Metadata & Overview */}
-                <div className="lg:col-span-5 space-y-5 lg:border-r lg:border-[#e2e0da] dark:lg:border-white/10 lg:pr-6">
-                  {/* Step & Competition Title */}
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-mono text-zinc-800 dark:text-zinc-200 mb-1.5 font-semibold">
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>{selectedItem.year || selectedItem.season || ''}</span>
-                      <span>·</span>
-                      <span className="font-bold text-zinc-950 dark:text-zinc-100">
-                        ( STEP {String(selectedItem.step || 1).padStart(2, '0')} )
-                      </span>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+                {/* Left Column: Title, Summary, Team, Metrics Ledger */}
+                <div className="lg:col-span-5 space-y-8">
+                  <div className="space-y-3">
+                    <div className="text-[12px] font-mono text-[#9b7d4c] tabular-nums tracking-[0.12em] uppercase">
+                      {selectedItem.year || selectedItem.season || ''} · Chapter{' '}
+                      {String(selectedItem.step || 1).padStart(2, '0')}
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-sans font-black text-zinc-950 dark:text-zinc-100 leading-snug tracking-tight">
+                    <h3 className="text-2xl sm:text-4xl font-display font-semibold text-[#141210] leading-[1.1] tracking-[-0.03em]">
                       {selectedItem.competition || selectedItem.title || ''}
                     </h3>
+                    <div className="text-[15px] font-serif-editorial italic text-[#7a6035]">
+                      {selectedItem.award || t('journey.inProgress', '대회 참가 / 진행')}
+                    </div>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-black border border-zinc-300 bg-zinc-100 px-2.5 py-1 rounded">
-                    <span>{selectedItem.award || t('journey.inProgress', '대회 참가 / 진행')}</span>
-                  </div>
-
-                  {/* Summary Text */}
-                  <p className="text-sm font-sans text-zinc-800 dark:text-zinc-200 font-medium leading-relaxed whitespace-pre-line">
+                  <p className="text-[14px] sm:text-[15px] font-sans text-[#4a453e] leading-[1.78] whitespace-pre-line">
                     {selectedItem.summary || selectedItem.description || ''}
                   </p>
 
-                  {/* Team Callout */}
-                  <div className="p-3.5 rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 flex items-center gap-2.5 text-xs text-zinc-950 dark:text-[#f4f2ee]">
-                    <Users className="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0" />
-                    <div>
-                      <span className="text-zinc-800 dark:text-zinc-200 mr-1.5 font-mono font-bold">{t('journey.team', '팀')}:</span>
-                      <span className="font-bold">{selectedItem.teamName || selectedItem.team || 'Team K.F.C.Code Chaser'}</span>
-                    </div>
+                  <div className="pt-5 border-t border-[#141210]/10 flex items-center justify-between text-[13px]">
+                    <span className="text-[#766f64] font-sans">{t('journey.team', '팀')}</span>
+                    <span className="font-medium text-[#141210]">
+                      {selectedItem.teamName || selectedItem.team || 'Team K.F.C.Code Chaser'}
+                    </span>
                   </div>
 
-                  {/* Telemetry / Metrics Table */}
-                  <div className="space-y-2 pt-2 border-t border-zinc-200">
-                    <div className="flex items-center justify-between text-xs font-mono text-zinc-800">
-                      <span className="flex items-center gap-1 font-bold text-zinc-950">
-                        <Gauge className="w-3.5 h-3.5" />
-                        <span>{t('journey.keyMetrics', '주요 성능 지표')}</span>
-                      </span>
+                  {/* Metrics Hairline Ledger */}
+                  <div className="space-y-3 pt-5 border-t border-[#141210]/10">
+                    <div className="flex items-center justify-between text-[12px] text-[#766f64] font-sans">
+                      <span>{t('journey.keyMetrics', '주요 성능 지표')}</span>
                       {isAdmin && onEditJourney && rawSelectedItem && (
                         <button
                           type="button"
                           onClick={() => onEditJourney(rawSelectedItem)}
-                          className="hover:underline flex items-center gap-1 text-zinc-700 font-bold"
+                          className="hover:text-[#141210] flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>{t('journey.edit', '수정')}</span>
@@ -217,144 +194,98 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                     </div>
 
                     {selectedItem.metrics && selectedItem.metrics.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="divide-y divide-[#141210]/[0.08] border-b border-[#141210]/[0.08]">
                         {selectedItem.metrics.map((metric, mIdx) => (
                           <div
                             key={mIdx}
-                            className="p-2 rounded bg-zinc-100 border border-zinc-300 text-xs"
+                            className="py-3 flex items-baseline justify-between gap-4 text-[13px]"
                           >
-                            <div className="text-[11px] font-mono text-zinc-800 font-bold truncate">
-                              {metric.label}
-                            </div>
-                            <div className="text-xs font-mono font-bold text-zinc-950 mt-0.5">
+                            <span className="text-[#4a453e]">{metric.label}</span>
+                            <span className="font-mono font-semibold text-[#141210] tabular-nums shrink-0">
                               {metric.value}
-                            </div>
+                            </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div className="text-xs text-zinc-700 font-medium italic">
-                        {t('journey.telemetryLogged', '실시간 텔레메트리 기록 완료')}
+                      <div className="text-xs text-[#766f64]">
+                        {t('journey.telemetryLogged', '기록 완료')}
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Right Column: Roles, Strengths & Improvements */}
-                <div className="lg:col-span-7 space-y-4">
-                  {/* Admin controls row */}
-                  {isAdmin && (
-                    <div className="flex items-center justify-end gap-2 pb-2 border-b border-zinc-200">
-                      {onEditJourney && rawSelectedItem && (
-                        <button
-                          onClick={() => onEditJourney(rawSelectedItem)}
-                          className="px-2.5 py-1 rounded text-xs font-sans bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-zinc-950 font-bold flex items-center gap-1 cursor-pointer"
-                        >
-                          <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
-                        </button>
-                      )}
+                {/* Right Column: Roles, Strengths, Improvements, Quote & Key Points */}
+                <div className="lg:col-span-7 lg:border-l lg:border-[#141210]/10 lg:pl-14 space-y-9">
+                  {isAdmin && onEditJourney && rawSelectedItem && (
+                    <div className="flex justify-end">
+                      <button
+                        onClick={() => onEditJourney(rawSelectedItem)}
+                        className="px-3 py-1.5 text-xs font-sans border border-[#141210]/20 text-[#141210] hover:border-[#9b7d4c] flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
+                      </button>
                     </div>
                   )}
 
-                  {/* Roles */}
-                  <div id="journey-roles-box">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <div className="text-xs font-mono uppercase tracking-wider text-zinc-900 font-bold">
-                        {t('journey.roles', '담당 역할')}
-                      </div>
-                      {isAdmin && onEditJourney && rawSelectedItem && (
-                        <button
-                          type="button"
-                          onClick={() => onEditJourney(rawSelectedItem)}
-                          className="text-[11px] font-mono text-zinc-800 hover:text-black hover:underline flex items-center gap-1 cursor-pointer font-bold"
-                        >
-                          <Edit3 className="w-2.5 h-2.5" />
-                          <span>{t('journey.edit', '수정')}</span>
-                        </button>
-                      )}
+                  {/* Unboxed Roles */}
+                  <div id="journey-roles-box" className="space-y-2">
+                    <div className="text-[12px] font-sans text-[#766f64]">
+                      {t('journey.roles', '담당 역할')}
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selectedItem.roles?.map((role, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2.5 py-0.5 rounded text-xs font-mono bg-zinc-200 text-zinc-950 font-bold border border-zinc-300"
-                        >
-                          {role}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="text-[14px] font-sans text-[#141210] font-medium leading-relaxed">
+                      {selectedItem.roles?.join(' · ')}
+                    </p>
                   </div>
 
-                  {/* Strengths Callout */}
+                  {/* Strengths */}
                   <div
                     id="journey-strengths-box"
-                    className="p-4 rounded-lg bg-zinc-50 border border-zinc-300 border-l-4 border-l-black text-xs sm:text-sm text-zinc-900 relative group"
+                    className="pt-6 border-t border-[#141210]/10 space-y-2"
                   >
-                    <div className="flex items-center justify-between font-bold mb-1">
-                      <div className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-black shrink-0" />
-                        <span>{t('journey.strengths', '잘한 점 & 강점')}</span>
-                      </div>
-                      {isAdmin && onEditJourney && rawSelectedItem && (
-                        <button
-                          type="button"
-                          onClick={() => onEditJourney(rawSelectedItem)}
-                          className="text-[11px] font-mono text-zinc-600 hover:text-black hover:underline flex items-center gap-1 cursor-pointer font-bold"
-                        >
-                          <Edit3 className="w-2.5 h-2.5" />
-                          <span>{t('journey.edit', '수정')}</span>
-                        </button>
-                      )}
-                    </div>
-                    <p className="pl-5 leading-relaxed whitespace-pre-line text-zinc-800 font-medium">
+                    <h4 className="text-[13px] font-display font-semibold text-[#141210]">
+                      {t('journey.strengths', '잘한 점 & 강점')}
+                    </h4>
+                    <p className="text-[14px] leading-[1.78] whitespace-pre-line text-[#4a453e]">
                       {selectedItem.strengths}
                     </p>
                   </div>
 
-                  {/* Improvements Callout */}
+                  {/* Improvements */}
                   <div
                     id="journey-improvements-box"
-                    className="p-4 rounded-lg bg-zinc-50 border border-zinc-300 border-l-4 border-l-zinc-500 text-xs sm:text-sm text-zinc-900 relative group"
+                    className="pt-6 border-t border-[#141210]/10 space-y-2"
                   >
-                    <div className="flex items-center justify-between font-bold mb-1">
-                      <div className="flex items-center gap-1.5">
-                        <AlertTriangle className="w-4 h-4 text-zinc-700 shrink-0" />
-                        <span>{t('journey.improvements', '보완할 점 & 개선 사항')}</span>
-                      </div>
-                      {isAdmin && onEditJourney && rawSelectedItem && (
-                        <button
-                          type="button"
-                          onClick={() => onEditJourney(rawSelectedItem)}
-                          className="text-[11px] font-mono text-zinc-600 hover:text-black hover:underline flex items-center gap-1 cursor-pointer font-bold"
-                        >
-                          <Edit3 className="w-2.5 h-2.5" />
-                          <span>{t('journey.edit', '수정')}</span>
-                        </button>
-                      )}
-                    </div>
-                    <p className="pl-5 leading-relaxed whitespace-pre-line text-zinc-800 font-medium">
+                    <h4 className="text-[13px] font-display font-semibold text-[#141210]">
+                      {t('journey.improvements', '보완할 점 & 개선 사항')}
+                    </h4>
+                    <p className="text-[14px] leading-[1.78] whitespace-pre-line text-[#4a453e]">
                       {selectedItem.improvements}
                     </p>
                   </div>
 
-                  {/* Quote Banner */}
+                  {/* Editorial Serif Quote */}
                   {selectedItem.quote && (
-                    <div className="p-3.5 rounded-lg bg-zinc-100 border-l-4 border-zinc-900 text-xs sm:text-sm text-zinc-950 font-semibold italic">
-                      "{selectedItem.quote}"
-                    </div>
+                    <blockquote className="pt-7 border-t border-[#9b7d4c]/35">
+                      <p className="font-serif-editorial italic text-2xl sm:text-[28px] text-[#141210] leading-relaxed">
+                        “{selectedItem.quote}”
+                      </p>
+                    </blockquote>
                   )}
 
                   {/* Key Engineering Points */}
                   {selectedItem.detailedPoints && selectedItem.detailedPoints.length > 0 && (
-                    <div className="pt-2 border-t border-zinc-200 space-y-1.5">
-                      <div className="text-xs font-mono uppercase tracking-wider text-zinc-900 font-bold">
+                    <div className="pt-6 border-t border-[#141210]/10 space-y-3">
+                      <div className="text-[12px] font-sans text-[#766f64]">
                         {t('journey.keyPoints', '주요 기술 및 문제 해결 과정')}
                       </div>
-                      <ul className="space-y-1 text-xs sm:text-sm text-zinc-950 font-medium">
+                      <ul className="space-y-2.5 text-[14px] text-[#141210] leading-relaxed">
                         {selectedItem.detailedPoints.map((pt, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <span className="font-mono text-zinc-800 text-xs mt-0.5 font-bold">•</span>
-                            <span>{pt}</span>
+                          <li key={idx} className="flex items-start gap-3">
+                            <span className="font-serif-editorial italic text-[15px] text-[#9b7d4c] tabular-nums mt-0.5 shrink-0 w-5">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span className="text-[#4a453e]">{pt}</span>
                           </li>
                         ))}
                       </ul>

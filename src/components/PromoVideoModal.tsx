@@ -23,6 +23,7 @@ import {
   preloadPromoAudio,
   renderPromoFrame,
   startPromoAudio,
+  unlockPromoAudio,
 } from '../utils/promoVideoRenderer';
 
 interface PromoVideoModalProps {
@@ -235,9 +236,16 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
 
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [modelStatus, setModelStatus] = useState<string>('');
   const [modelProgress, setModelProgress] = useState<number>(0);
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  const audioBlockedRef = useRef(audioBlocked);
+  audioBlockedRef.current = audioBlocked;
+  const muteBtnRef = useRef<HTMLButtonElement>(null);
+  const soundPromptBtnRef = useRef<HTMLButtonElement>(null);
 
   // Strictly select Studio 2.0 3D files belonging to WRO 2026
   const studioOptions = useMemo<StudioOption[]>(
@@ -420,10 +428,26 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
     audioRef.current = null;
   };
 
+  const startAudioAt = (offsetSec: number) => {
+    stopAudio();
+    audioRef.current = startPromoAudio(offsetSec, mutedRef.current, {
+      getCurrentOffset: () => currentTimeRef.current,
+      onStateChange: (state) => {
+        setAudioBlocked(state === 'blocked');
+      },
+    });
+  };
+
+  // Sync mute state cleanly via gain node without restarting the soundtrack
+  useEffect(() => {
+    audioRef.current?.setMuted(muted);
+  }, [muted]);
+
   // Reset playback and lock body scroll when modal opens
   useEffect(() => {
     if (!isOpen) {
       stopAudio();
+      setAudioBlocked(false);
       return;
     }
     const prevOverflow = document.body.style.overflow;
@@ -441,6 +465,35 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
     };
   }, [isOpen]);
 
+  // Unlock browser autoplay-blocked audio on the very first user gesture anywhere in the modal
+  useEffect(() => {
+    if (!isOpen || !playing || muted || !audioBlocked) return;
+    const handleFirstGesture = (e: Event) => {
+      const target = e.target as Node | null;
+      if (target && muteBtnRef.current?.contains(target)) {
+        return; // Let the mute button handle its own unlock/toggle cleanly
+      }
+      void unlockPromoAudio().then((state) => {
+        if (state === 'running') {
+          setAudioBlocked(false);
+          if (!audioRef.current) {
+            startAudioAt(currentTimeRef.current);
+          } else {
+            audioRef.current.setMuted(mutedRef.current);
+          }
+        }
+      });
+    };
+    window.addEventListener('pointerdown', handleFirstGesture, { capture: true });
+    window.addEventListener('touchstart', handleFirstGesture, { capture: true });
+    window.addEventListener('keydown', handleFirstGesture, { capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture, { capture: true });
+      window.removeEventListener('touchstart', handleFirstGesture, { capture: true });
+      window.removeEventListener('keydown', handleFirstGesture, { capture: true });
+    };
+  }, [isOpen, playing, muted, audioBlocked]);
+
   // Animation loop
   useEffect(() => {
     if (!isOpen) return;
@@ -455,8 +508,7 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
     if (playing) {
       playStartOffsetRef.current = currentTimeRef.current;
       playStartPerfRef.current = performance.now();
-      stopAudio();
-      audioRef.current = startPromoAudio(currentTimeRef.current, muted);
+      startAudioAt(currentTimeRef.current);
     } else {
       stopAudio();
       renderPromoFrame(
@@ -478,8 +530,7 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
           nextT = 0;
           playStartOffsetRef.current = 0;
           playStartPerfRef.current = performance.now();
-          stopAudio();
-          audioRef.current = startPromoAudio(0, muted);
+          startAudioAt(0);
         }
         currentTimeRef.current = nextT;
         renderPromoFrame(
@@ -504,7 +555,7 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
       cancelAnimationFrame(rafId);
       stopAudio();
     };
-  }, [isOpen, playing, muted, canvasSize.width, canvasSize.height]);
+  }, [isOpen, playing, canvasSize.width, canvasSize.height]);
 
   // Keyboard shortcuts: Esc close, Space play/pause
   useEffect(() => {
@@ -544,15 +595,43 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
       );
     }
     if (playing) {
-      stopAudio();
-      audioRef.current = startPromoAudio(clamped, muted);
+      startAudioAt(clamped);
     }
   };
 
   const handleRestart = () => {
+    void unlockPromoAudio();
     handleSeek(0);
     setPlaying(true);
   };
+
+  const handleToggleSound = () => {
+    if (audioBlockedRef.current || muted) {
+      setMuted(false);
+      void unlockPromoAudio().then((state) => {
+        setAudioBlocked(state === 'blocked');
+        if (playing) {
+          if (!audioRef.current) {
+            startAudioAt(currentTimeRef.current);
+          } else {
+            audioRef.current.setMuted(false);
+          }
+        }
+      });
+    } else {
+      setMuted(true);
+      audioRef.current?.setMuted(true);
+    }
+  };
+
+  const soundOnLabel =
+    videoLang === 'ko'
+      ? '소리 켜기'
+      : videoLang === 'ja'
+      ? '音声をオン'
+      : videoLang === 'zh'
+      ? '开启声音'
+      : 'Turn on sound';
 
   return (
     <div className="fixed inset-0 z-[130] w-screen h-screen bg-black overflow-hidden">
@@ -658,14 +737,31 @@ export const PromoVideoModal: React.FC<PromoVideoModalProps> = ({
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
               <button
+                ref={muteBtnRef}
                 type="button"
-                onClick={() => setMuted((m) => !m)}
-                className="p-1.5 bg-zinc-950/80 border border-zinc-700 text-zinc-200 hover:text-white hover:border-white cursor-pointer"
-                title={muted ? copy.ui.unmute : copy.ui.mute}
+                onClick={handleToggleSound}
+                className="p-1.5 bg-zinc-950/80 border border-zinc-700 text-zinc-200 hover:text-white hover:border-white cursor-pointer transition-colors"
+                title={muted || audioBlocked ? copy.ui.unmute : copy.ui.mute}
               >
-                {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                {muted || audioBlocked ? (
+                  <VolumeX className="w-3.5 h-3.5" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" />
+                )}
               </button>
             </div>
+
+            {audioBlocked && !muted && (
+              <button
+                ref={soundPromptBtnRef}
+                type="button"
+                onClick={handleToggleSound}
+                className="px-3.5 py-1.5 bg-white text-black hover:bg-zinc-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>{soundOnLabel}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -380,16 +380,16 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             {(effectiveStudioFiles.length > 0 || isAdmin) && (
               <button
                 onClick={() => setActiveTab('studio')}
-                className={`py-3 border-b-2 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                className={`py-3 border-b transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                   activeTab === 'studio'
-                    ? 'border-sky-500 text-black font-bold'
-                    : 'border-transparent text-sky-700 hover:text-black font-bold'
+                    ? 'border-zinc-950 text-zinc-950 font-semibold'
+                    : 'border-transparent text-zinc-600 hover:text-zinc-950 font-medium'
                 }`}
               >
-                <Box className="w-3.5 h-3.5 text-sky-500" />
+                <Box className="w-3.5 h-3.5 text-zinc-950" />
                 <span>{t('studio.tab', 'Studio 2.0')} (3D)</span>
                 {effectiveStudioFiles.length > 0 && (
-                  <span className="ml-0.5 font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-sky-300 leading-none">
+                  <span className="ml-0.5 font-mono text-[10px] text-zinc-400 tabular-nums">
                     {effectiveStudioFiles.length}
                   </span>
                 )}
@@ -527,24 +527,22 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 {effectiveStudioFiles.length > 0 && (
                   <div
                     onClick={() => setActiveStudioFile(effectiveStudioFiles[0])}
-                    className="group p-4 sm:p-5 rounded-xl border border-sky-400/60 bg-zinc-950 hover:bg-zinc-900 text-white shadow-[0_8px_28px_rgba(14,165,233,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer transition-all"
+                    className="group p-5 sm:p-6 bg-zinc-950 hover:bg-zinc-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer transition-colors"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-lg bg-sky-500/20 border border-sky-400/70 flex items-center justify-center shrink-0">
-                        <Box className="w-5 h-5 text-sky-300" />
-                      </div>
+                    <div className="flex items-center gap-4">
+                      <Box className="w-5 h-5 text-sky-300 shrink-0" />
                       <div>
-                        <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                          <span>{lang === 'ko' ? '3D 로봇 모델 직접 돌려보기' : 'Interactive 3D Robot Viewer'}</span>
+                        <h4 className="text-sm sm:text-base font-display font-semibold text-white">
+                          {lang === 'ko' ? '3D 로봇 모델 직접 돌려보기' : 'Interactive 3D Robot Viewer'}
                         </h4>
-                        <p className="text-[11px] sm:text-xs text-zinc-300 font-mono mt-0.5">
+                        <p className="text-[12px] text-zinc-400 font-sans mt-0.5">
                           {lang === 'ko'
                             ? '드래그 회전 · 분해 조립 · 부품 클릭 시 발광 하이라이트'
                             : 'Drag to orbit · Explode view · Click any part to glow'}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-3 shrink-0">
                       {effectiveStudioFiles.length > 1 && (
                         <button
                           type="button"
@@ -552,12 +550,12 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             e.stopPropagation();
                             setActiveTab('studio');
                           }}
-                          className="px-3 py-2 rounded-lg text-xs font-mono text-zinc-200 border border-zinc-700 hover:border-zinc-500 cursor-pointer"
+                          className="px-3 py-2 text-xs font-mono text-zinc-300 border border-white/15 hover:border-white/40 cursor-pointer transition-colors tabular-nums"
                         >
                           {effectiveStudioFiles.length} {lang === 'ko' ? '개' : 'files'}
                         </button>
                       )}
-                      <span className="px-4 py-2 rounded-lg bg-white group-hover:bg-sky-400 text-zinc-950 font-sans text-xs font-bold transition-colors whitespace-nowrap">
+                      <span className="px-4 py-2 bg-white group-hover:bg-zinc-200 text-zinc-950 font-sans text-xs font-medium transition-colors whitespace-nowrap">
                         {lang === 'ko' ? '3D 바로 열기 →' : 'Open 3D →'}
                       </span>
                     </div>

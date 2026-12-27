@@ -72,145 +72,155 @@ export const ExternalSiteSection: React.FC<ExternalSiteSectionProps> = ({
   return (
     <section
       id="external-site"
-      className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-t border-zinc-200 scroll-mt-20"
+      className="relative w-full border-t border-[#141210]/10 bg-[#fdfcfa] scroll-mt-20"
     >
-      {/* Minimal Header & Simple Site Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-zinc-200">
-        <div className="space-y-3 min-w-0">
-          <div className="flex items-center gap-5 overflow-x-auto no-scrollbar">
-            {siteList.map((site) => {
-              const isSelected = site.id === activeSite.id;
-              return (
-                <button
-                  key={site.id}
-                  onClick={() => setSelectedSiteId(site.id)}
-                  className={`pb-1 text-base sm:text-xl font-sans tracking-tight transition-colors cursor-pointer whitespace-nowrap border-b-2 ${
-                    isSelected
-                      ? 'text-black font-bold border-black'
-                      : 'text-zinc-400 hover:text-zinc-800 font-medium border-transparent'
-                  }`}
-                >
-                  {site.title}
-                </button>
-              );
-            })}
-          </div>
-          {activeDescription && (
-            <p className="text-xs sm:text-sm text-zinc-600 font-sans truncate">
-              {activeDescription}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          {isAdmin && onAddSite && (
-            <button
-              onClick={onAddSite}
-              id="admin-add-website-btn"
-              className="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium bg-black text-white hover:bg-zinc-800 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{t('admin.addWebsite', '웹사이트 추가')}</span>
-            </button>
-          )}
-
-          {isAdmin && onEditSite && activeSite && (
-            <button
-              onClick={() => onEditSite(activeSite)}
-              className="p-1.5 rounded-md border border-zinc-300 text-zinc-700 hover:text-black hover:bg-zinc-100 cursor-pointer"
-              title={t('journey.edit', '수정')}
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-            </button>
-          )}
-
-          {isAdmin && onDeleteSite && activeSite && siteList.length > 1 && (
-            <button
-              onClick={() => onDeleteSite(activeSite.id)}
-              className="p-1.5 rounded-md border border-zinc-300 text-zinc-700 hover:text-black hover:bg-zinc-100 cursor-pointer"
-              title={t('projects.delete', '삭제')}
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          )}
-
-          {!isPreviewCard && (
-            <button
-              onClick={handleReload}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 cursor-pointer"
-              title={t('external.refresh', '새로고침')}
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{t('external.refresh', '새로고침')}</span>
-            </button>
-          )}
-
-          <a
-            href={activeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold bg-black hover:bg-zinc-800 text-white transition-colors"
-          >
-            <span>{t('external.openNewTab', '새 탭에서 열기')}</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      </div>
-
-      {/* Plain Monochrome Container */}
-      <div className="mt-5 w-full border border-zinc-200 bg-white rounded-md overflow-hidden">
-        {isPreviewCard ? (
-          <a
-            href={activeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group w-full flex flex-col sm:flex-row items-center justify-between gap-6 p-8 sm:p-12 bg-zinc-50 hover:bg-zinc-100 transition-colors"
-          >
-            <div className="flex items-center gap-5 min-w-0">
-              {activeSite.previewImage && (
-                <img
-                  src={activeSite.previewImage}
-                  alt={activeTitle}
-                  className="w-16 h-16 sm:w-20 sm:h-20 object-contain grayscale shrink-0 border border-zinc-200 bg-white p-2 rounded-md"
-                />
-              )}
-              <div className="min-w-0">
-                <h3 className="text-lg sm:text-xl font-bold text-black font-sans truncate">
-                  {activeTitle}
-                </h3>
-                {activeDescription && (
-                  <p className="text-xs sm:text-sm text-zinc-600 mt-1 line-clamp-2">
-                    {activeDescription}
-                  </p>
-                )}
-                <p className="text-xs font-mono text-zinc-500 mt-1.5 truncate">{activeUrl}</p>
-              </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-28">
+        {/* Minimal Header & Editorial Site Switcher */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-5 border-b border-[#141210]/10">
+          <div className="space-y-2.5 min-w-0">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
+              <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                External Archives
+              </p>
             </div>
+            <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+              {siteList.map((site) => {
+                const isSelected = site.id === activeSite.id;
+                return (
+                  <button
+                    key={site.id}
+                    onClick={() => setSelectedSiteId(site.id)}
+                    className={`pb-1.5 text-lg sm:text-2xl font-display tracking-[-0.025em] transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px ${
+                      isSelected
+                        ? 'text-[#141210] font-semibold border-[#9b7d4c]'
+                        : 'text-[#766f64] hover:text-[#141210] font-normal border-transparent'
+                    }`}
+                  >
+                    {site.title}
+                  </button>
+                );
+              })}
+            </div>
+            {activeDescription && (
+              <p className="text-[13px] text-[#766f64] font-sans truncate">
+                {activeDescription}
+              </p>
+            )}
+          </div>
 
-            <span className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-black bg-white text-black group-hover:bg-black group-hover:text-white text-xs font-semibold transition-colors">
-              <span>{t('external.previewHint', '새 탭에서 사이트 열기')}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
-          </a>
-        ) : (
-          <div className="relative w-full">
-            {isLoading && (
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-white text-xs font-mono text-zinc-600">
-                {t('external.loading', '사이트를 불러오는 중...')}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            {isAdmin && onAddSite && (
+              <button
+                onClick={onAddSite}
+                id="admin-add-website-btn"
+                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{t('admin.addWebsite', '웹사이트 추가')}</span>
+              </button>
+            )}
+
+            {isAdmin && onEditSite && activeSite && (
+              <button
+                onClick={() => onEditSite(activeSite)}
+                className="p-1.5 border border-[#141210]/15 text-[#4a453e] hover:text-[#141210] hover:border-[#9b7d4c] cursor-pointer"
+                title={t('journey.edit', '수정')}
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {isAdmin && onDeleteSite && activeSite && siteList.length > 1 && (
+              <button
+                onClick={() => onDeleteSite(activeSite.id)}
+                className="p-1.5 border border-[#141210]/15 text-[#4a453e] hover:text-[#141210] hover:border-[#9b7d4c] cursor-pointer"
+                title={t('projects.delete', '삭제')}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {!isPreviewCard && (
+              <button
+                onClick={handleReload}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#141210]/15 bg-[#fdfcfa] text-[#141210] hover:border-[#9b7d4c] transition-colors cursor-pointer"
+                title={t('external.refresh', '새로고침')}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">{t('external.refresh', '새로고침')}</span>
+              </button>
+            )}
+
+            <a
+              href={activeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium bg-[#141210] hover:bg-[#9b7d4c] text-[#faf9f6] transition-colors"
+            >
+              <span>{t('external.openNewTab', '새 탭에서 열기')}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        {/* Fine-Art Museum-Mat Container */}
+        <div className="mt-7 museum-mat">
+          <div className="w-full bg-white overflow-hidden">
+            {isPreviewCard ? (
+              <a
+                href={activeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group w-full flex flex-col sm:flex-row items-center justify-between gap-6 p-8 sm:p-12 bg-[#f7f5f0] hover:bg-[#efece5] transition-colors"
+              >
+                <div className="flex items-center gap-5 min-w-0">
+                  {activeSite.previewImage && (
+                    <img
+                      src={activeSite.previewImage}
+                      alt={activeTitle}
+                      className="w-16 h-16 sm:w-20 sm:h-20 object-contain grayscale shrink-0 border border-[#141210]/10 bg-white p-2"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="text-lg sm:text-xl font-display font-semibold text-[#141210] truncate">
+                      {activeTitle}
+                    </h3>
+                    {activeDescription && (
+                      <p className="text-xs sm:text-sm text-[#4a453e] mt-1 line-clamp-2">
+                        {activeDescription}
+                      </p>
+                    )}
+                    <p className="text-xs font-mono text-[#9b7d4c] mt-1.5 truncate">{activeUrl}</p>
+                  </div>
+                </div>
+
+                <span className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#141210] text-[#faf9f6] group-hover:bg-[#9b7d4c] text-xs font-medium transition-colors">
+                  <span>{t('external.previewHint', '새 탭에서 사이트 열기')}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
+              </a>
+            ) : (
+              <div className="relative w-full">
+                {isLoading && (
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#fdfcfa] text-xs font-mono text-[#766f64]">
+                    {t('external.loading', '사이트를 불러오는 중...')}
+                  </div>
+                )}
+                <iframe
+                  ref={iframeRef}
+                  key={activeUrl}
+                  src={activeUrl}
+                  title={activeTitle}
+                  onLoad={() => setIsLoading(false)}
+                  className="w-full h-[70vh] min-h-[520px] border-0 bg-white"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"
+                />
               </div>
             )}
-            <iframe
-              ref={iframeRef}
-              key={activeUrl}
-              src={activeUrl}
-              title={activeTitle}
-              onLoad={() => setIsLoading(false)}
-              className="w-full h-[70vh] min-h-[520px] border-0 bg-white"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"
-            />
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

@@ -93,98 +93,95 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
   };
 
   return (
-    <section id="youtube-section" className="relative py-12 sm:py-20 border-t border-[#e2e0da] dark:border-white/10 scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-300 bg-zinc-50 text-black shrink-0 select-none">
-                <Play className="w-5 h-5 ml-0.5 stroke-[1.75]" />
-              </span>
-              <div>
-                <h2 className="text-2xl sm:text-4xl font-sans font-black text-black tracking-tight">
-                  {t('youtube.title', '공식 유튜브 채널 및 실전 주행')}
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-600 font-normal mt-0.5 font-sans">
-                  {t('youtube.subtitle', 'World Robot Olympiad (WRO) 및 자율주행 주행 테스트, PID 제어 튜닝, 하드웨어 빌드 메이킹 영상 아카이브입니다.')}
+    <section id="youtube-section" className="relative py-20 sm:py-32 border-t border-[#141210]/10 bg-[#f7f5f0] scroll-mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Editorial Section Header */}
+        <div className="mb-12 sm:mb-16">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                  Film &amp; Field Tests
                 </p>
               </div>
+              <h2 className="text-3xl sm:text-5xl font-display font-semibold text-[#141210] tracking-[-0.04em] leading-[1.03]">
+                {t('youtube.title', '공식 유튜브 채널 및 실전 주행')}
+              </h2>
+              <p className="text-[14px] sm:text-[15px] text-[#4a453e] font-sans max-w-[56ch] leading-relaxed">
+                {t('youtube.subtitle', 'World Robot Olympiad (WRO) 및 자율주행 주행 테스트, PID 제어 튜닝, 하드웨어 빌드 메이킹 영상 아카이브입니다.')}
+              </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              {/* Admin Action: Add Video */}
+            <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
               {isAdmin && onAddVideo && (
                 <button
                   onClick={onAddVideo}
                   id="add-youtube-btn"
-                  className="px-4 py-2 rounded-full text-xs font-sans font-semibold flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
+                  className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{t('youtube.addBtn', '영상 추가')}</span>
                 </button>
               )}
 
-            {/* Visit Channel Link */}
-            <a
-              href={channelInfo.channelUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-md text-xs font-sans font-bold flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-950 border border-zinc-300 transition-colors"
-            >
-              <Youtube className="w-3.5 h-3.5 text-black" />
-              <span>{t('youtube.visitChannel', '채널 방문')}</span>
-              <ExternalLink className="w-3 h-3 text-zinc-700" />
-            </a>
+              <a
+                href={channelInfo.channelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 border border-[#141210]/20 bg-[#fdfcfa] hover:border-[#9b7d4c] hover:text-[#7a6035] text-[#141210] transition-colors whitespace-nowrap"
+              >
+                <Youtube className="w-3.5 h-3.5 text-[#9b7d4c]" />
+                <span>{t('youtube.visitChannel', '채널 방문')}</span>
+                <ExternalLink className="w-3 h-3 opacity-60" />
+              </a>
+            </div>
           </div>
         </div>
-      </div>
 
-        {/* Notion Channel Callout Card */}
-        <div className="mb-6 p-4 sm:p-5 rounded-xl bg-zinc-50 border border-zinc-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl overflow-hidden bg-black border border-zinc-800 flex items-center justify-center shrink-0">
+        {/* Quiet Channel Colophon Line */}
+        <div className="mb-10 py-5 border-y border-[#141210]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 overflow-hidden bg-[#141210] ring-1 ring-[#9b7d4c]/35 flex items-center justify-center shrink-0">
               <img
                 src="/favicon.svg?v=9"
                 alt={channelInfo.channelName || 'YouTube Channel'}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover grayscale contrast-125"
                 referrerPolicy="no-referrer"
               />
             </div>
-            <div>
-              <div className="text-sm font-sans font-black text-zinc-950 flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="text-[14px] font-display font-semibold text-[#141210] flex items-baseline gap-2.5 flex-wrap">
                 <span>{channelInfo.channelName}</span>
-                <span className="text-xs font-mono text-zinc-700 font-bold">{channelInfo.handle}</span>
+                <span className="text-[12px] font-mono text-[#9b7d4c]">{channelInfo.handle}</span>
               </div>
-              <p className="text-xs text-zinc-800 font-medium line-clamp-1 mt-0.5">
+              <p className="text-[12px] text-[#766f64] line-clamp-1 mt-0.5">
                 {channelBio}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <button
-              onClick={handleShareChannel}
-              className="px-2.5 py-1 rounded text-xs font-sans bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-950 font-bold flex items-center gap-1 cursor-pointer"
-            >
-              {copiedLink ? <Check className="w-3 h-3 text-black" /> : <Share2 className="w-3 h-3 text-zinc-700" />}
-              <span>{copiedLink ? t('youtube.copied', '복사됨!') : t('youtube.share', '공유')}</span>
-            </button>
-          </div>
+          <button
+            onClick={handleShareChannel}
+            className="text-[12px] font-sans font-medium text-[#4a453e] hover:text-[#141210] flex items-center gap-1.5 cursor-pointer self-end sm:self-auto shrink-0 transition-colors"
+          >
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-[#9b7d4c]" /> : <Share2 className="w-3.5 h-3.5 opacity-60" />}
+            <span>{copiedLink ? t('youtube.copied', '복사됨!') : t('youtube.share', '공유')}</span>
+          </button>
         </div>
 
-        {/* Category Filters (Stokt segmented) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+        {/* Underline Category Filters */}
+        <div className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#141210]/10 mb-12">
           {allCategoryKeys.map((catKey) => {
             const isSelected = activeFilter.toLowerCase() === catKey.toLowerCase();
             return (
               <button
                 key={catKey}
                 onClick={() => setActiveFilter(catKey)}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all cursor-pointer whitespace-nowrap ${
+                className={`pb-3 text-[13px] font-sans transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px ${
                   isSelected
-                    ? 'bg-zinc-950 text-white dark:bg-[#f4f2ee] dark:text-[#0a0a0a] font-bold shadow-2xs'
-                    : 'text-zinc-800 dark:text-zinc-200 font-bold hover:text-black dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 dark:border-zinc-700'
+                    ? 'border-[#9b7d4c] text-[#141210] font-semibold'
+                    : 'border-transparent text-[#766f64] hover:text-[#141210] font-normal'
                 }`}
               >
                 {getCategoryLabel(catKey)}
@@ -195,27 +192,26 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
 
         {/* Videos Gallery Grid */}
         {filteredVideos.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl border border-dashed border-[#e2e0da] dark:border-white/10 bg-white/40 dark:bg-white/[0.02] text-sm text-zinc-700 dark:text-[#a3a29e]">
+          <div className="p-10 text-center border border-dashed border-[#141210]/20 text-sm text-[#766f64]">
             {t('youtube.noVideos', '해당 카테고리에 영상이 없습니다.')}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-9 gap-y-14">
             {filteredVideos.map((video) => {
               const videoId = video.videoId || extractVideoId(video.youtubeUrl);
               const thumbUrl = getYouTubeThumbnail(video);
 
               return (
-                <div
+                <article
                   key={video.id}
-                  className="group relative rounded-2xl border border-[#e2e0da] dark:border-white/10 bg-white dark:bg-[#121318] hover:border-[#0a0a0a]/30 dark:hover:border-white/30 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-lg"
+                  className="group relative flex flex-col justify-between"
                 >
-                  {/* Admin Actions */}
                   {isAdmin && (
-                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1 z-20">
+                    <div className="absolute top-4 right-4 flex items-center gap-1 z-20">
                       {onEditVideo && (
                         <button
                           onClick={() => onEditVideo(video)}
-                          className="p-1 rounded text-xs bg-white hover:bg-[#efefed] text-zinc-700 border border-[#e3e2de] cursor-pointer shadow-2xs"
+                          className="p-1.5 text-xs bg-white/95 hover:bg-white text-[#141210] border border-[#141210]/15 cursor-pointer"
                           title="Edit"
                         >
                           <Edit3 className="w-3 h-3" />
@@ -224,7 +220,7 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                       {onDeleteVideo && (
                         <button
                           onClick={() => setDeleteTarget(video)}
-                          className="p-1 rounded text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer shadow-2xs"
+                          className="p-1.5 text-xs bg-white/95 hover:bg-[#141210] hover:text-white text-[#4a453e] border border-[#141210]/15 cursor-pointer transition-colors"
                           title="Delete"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -233,79 +229,74 @@ export const YouTubeSection: React.FC<YouTubeSectionProps> = ({
                     </div>
                   )}
 
-                  {/* Video Thumbnail Header */}
-                  <div
-                    onClick={() => setActivePlayingVideo(video)}
-                    className="relative aspect-video w-full bg-[#f7f6f3] border-b border-[#e3e2de] overflow-hidden cursor-pointer group/thumb"
-                  >
-                    <img
-                      src={thumbUrl}
-                      alt={video.title}
-                      className="w-full h-full object-cover object-center group-hover/thumb:scale-[1.02] transition-transform duration-300"
-                      referrerPolicy="no-referrer"
-                      onError={(e) => handleThumbnailError(e, videoId || undefined)}
-                    />
+                  <div>
+                    {/* Museum-Mat Video Thumbnail Frame */}
+                    <div className="museum-mat">
+                      <div
+                        onClick={() => setActivePlayingVideo(video)}
+                        className="relative aspect-video w-full bg-[#141210] overflow-hidden cursor-pointer group/thumb"
+                      >
+                        <img
+                          src={thumbUrl}
+                          alt={video.title}
+                          className="w-full h-full object-cover object-center group-hover/thumb:scale-[1.03] transition-transform duration-700 ease-out"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleThumbnailError(e, videoId || undefined)}
+                        />
 
-                    {/* Play Overlay */}
-                    <div className="absolute inset-0 bg-black/20 group-hover/thumb:bg-black/40 transition-colors flex items-center justify-center">
-                      <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center group-hover/thumb:scale-105 transition-transform">
-                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#11100e]/55 via-[#11100e]/10 to-transparent group-hover/thumb:from-[#11100e]/65 transition-colors flex items-center justify-center">
+                          <div className="w-12 h-12 rounded-full bg-[#faf9f6]/92 text-[#141210] ring-1 ring-[#c8ad7c]/60 group-hover/thumb:bg-[#c8ad7c] group-hover/thumb:text-[#11100e] flex items-center justify-center group-hover/thumb:scale-105 transition-all duration-300 shadow-[0_12px_28px_rgba(17,16,14,0.3)]">
+                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                          </div>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Duration / Tag */}
-                    {video.category && (
-                      <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono bg-black/70 text-white backdrop-blur-xs">
-                        {getCategoryLabel(video.category)}
+                    {/* Clean Unboxed Metadata & Title */}
+                    <div className="pt-5 space-y-2">
+                      <div className="text-[11px] font-mono text-[#9b7d4c] tabular-nums tracking-wide">
+                        {video.category ? getCategoryLabel(video.category) : 'Film'}
+                        {video.duration ? ` · ${video.duration}` : ''}
                       </div>
-                    )}
-                    {video.duration && (
-                      <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[10px] font-mono bg-black/70 text-white backdrop-blur-xs">
-                        {video.duration}
-                      </div>
-                    )}
-                  </div>
 
-                  {/* Video Content */}
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                    <div>
                       <h4
                         onClick={() => setActivePlayingVideo(video)}
-                        className="text-base font-sans font-bold text-black group-hover:underline underline-offset-4 line-clamp-2 cursor-pointer leading-snug tracking-tight"
+                        className="text-base sm:text-[17px] font-display font-semibold text-[#141210] group-hover:text-[#7a6035] transition-colors line-clamp-2 cursor-pointer leading-snug tracking-[-0.02em]"
                       >
                         {video.title}
                       </h4>
+
                       {video.description && (
-                        <p className="text-xs font-sans text-zinc-600 line-clamp-2 mt-1.5 leading-relaxed">
+                        <p className="text-[13px] font-sans text-[#766f64] line-clamp-2 leading-relaxed">
                           {video.description}
                         </p>
                       )}
                     </div>
-
-                    {/* Bottom Link */}
-                    <div className="pt-3 border-t border-zinc-200 flex items-center justify-between text-xs font-mono text-zinc-700">
-                      <button
-                        onClick={() => setActivePlayingVideo(video)}
-                        className="text-black font-bold hover:underline cursor-pointer flex items-center gap-1 transition-colors"
-                      >
-                        <span>{t('youtube.watchVideo', '영상 재생')}</span>
-                      </button>
-
-                      {video.youtubeUrl && (
-                        <a
-                          href={video.youtubeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 text-zinc-800 dark:text-[#a3a29e] hover:text-black dark:hover:text-white font-bold transition-colors"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <span>YouTube</span>
-                          <ExternalLink className="w-3 h-3 text-zinc-700" />
-                        </a>
-                      )}
-                    </div>
                   </div>
-                </div>
+
+                  {/* Bottom Hairline Action */}
+                  <div className="mt-4 pt-3 border-t border-[#141210]/[0.08] flex items-center justify-between text-[12px] font-sans">
+                    <button
+                      onClick={() => setActivePlayingVideo(video)}
+                      className="text-[#141210] font-medium hover:text-[#9b7d4c] editorial-link pb-0.5 cursor-pointer transition-colors"
+                    >
+                      {t('youtube.watchVideo', '영상 재생')}
+                    </button>
+
+                    {video.youtubeUrl && (
+                      <a
+                        href={video.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-[#766f64] hover:text-[#141210] transition-colors"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span>YouTube</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                </article>
               );
             })}
           </div>

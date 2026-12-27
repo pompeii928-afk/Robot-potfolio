@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Trophy, Sparkles, Medal, Plus, Edit3, Trash2, Calendar, Award } from 'lucide-react';
+import { Plus, Edit3, Trash2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { AwardItem } from '../types';
 import { ConfirmModal } from './modals/ConfirmModal';
@@ -41,10 +41,10 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
     const y = (rect.top + rect.height / 2) / window.innerHeight;
 
     confetti({
-      particleCount: 60,
-      spread: 60,
+      particleCount: 55,
+      spread: 55,
       origin: { x, y },
-      colors: ['#2383e2', '#f2994a', '#27ae60', '#9b51e0', '#37352f'],
+      colors: ['#141210', '#9b7d4c', '#c8ad7c', '#f7f5f0'],
       disableForReducedMotion: true,
     });
 
@@ -66,31 +66,31 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
   };
 
   return (
-    <section id="awards" className="relative py-12 sm:py-20 border-t border-[#e2e0da] dark:border-white/10 scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-300 bg-zinc-50 text-black shrink-0 select-none">
-                <Trophy className="w-5 h-5 text-black stroke-[1.75]" />
-              </span>
-              <div>
-                <h2 className="text-2xl sm:text-4xl font-sans font-black text-black tracking-tight">
-                  {t('awards.title', '수상 및 성과 내역')}
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-600 mt-0.5 font-sans font-normal">
-                  {t('awards.subtitle', '국내외 로봇 경진대회 및 자율주행 챌린지 수상 기록입니다.')}
+    <section id="awards" className="relative py-20 sm:py-32 border-t border-[#141210]/10 bg-[#fdfcfa] scroll-mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Editorial Section Header */}
+        <div className="mb-12 sm:mb-16">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                  Honors &amp; Distinctions
                 </p>
               </div>
+              <h2 className="text-3xl sm:text-5xl font-display font-semibold text-[#141210] tracking-[-0.04em] leading-[1.03]">
+                {t('awards.title', '수상 및 성과 내역')}
+              </h2>
+              <p className="text-[14px] sm:text-[15px] text-[#4a453e] font-sans max-w-[56ch] leading-relaxed">
+                {t('awards.subtitle', '국내외 로봇 경진대회 및 자율주행 챌린지 수상 기록입니다.')}
+              </p>
             </div>
 
-            {/* Admin Action: Add Award */}
             {isAdmin && onAddAward && (
               <button
                 onClick={onAddAward}
                 id="add-award-btn"
-                className="px-4 py-2 rounded-full text-xs font-sans font-semibold flex items-center gap-1.5 bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-black dark:hover:bg-zinc-200 transition-colors cursor-pointer shadow-2xs border border-zinc-900 dark:border-white"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('awards.addBtn', '수상 내역 추가')}</span>
@@ -100,21 +100,23 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
         </div>
 
         {awards.length === 0 ? (
-          <div className="p-8 text-center rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 text-sm text-zinc-700 font-medium">
+          <div className="p-10 text-center border border-dashed border-[#141210]/20 text-sm text-[#766f64]">
             {t('awards.empty', '등록된 수상 내역이 없습니다.')}
           </div>
         ) : (
-          <div className="space-y-6">
-            {/* Main Highlight Award */}
+          <div className="space-y-14">
+            {/* Main Highlight Award — Velvet Obsidian Museum Plaque */}
             {mainAward && (
-              <div className="relative group bg-white dark:bg-[#121318] border border-zinc-200 dark:border-white/10 rounded-xl p-6 sm:p-8 shadow-2xs hover:shadow-md transition-all duration-200">
-                {/* Admin Quick Action */}
+              <div className="relative obsidian-surface text-[#f6f4ef] p-8 sm:p-12 lg:p-16 overflow-hidden shadow-[0_32px_70px_-32px_rgba(17,16,14,0.45)]">
+                {/* Whisper-thin brushed brass top accent rule */}
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#c8ad7c]/55" aria-hidden="true" />
+
                 {isAdmin && rawMainAward && (
-                  <div className="absolute top-4 right-4 flex items-center gap-1.5 z-10">
+                  <div className="absolute top-6 right-6 flex items-center gap-1.5 z-10">
                     {onEditAward && (
                       <button
                         onClick={() => onEditAward(rawMainAward)}
-                        className="px-2.5 py-1 rounded text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 cursor-pointer shadow-2xs font-semibold"
+                        className="px-2.5 py-1 text-xs font-sans bg-white/10 hover:bg-white/20 text-[#f6f4ef] border border-[#c8ad7c]/30 flex items-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
                       </button>
@@ -122,7 +124,7 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                     {onDeleteAward && (
                       <button
                         onClick={() => setAwardToDelete(rawMainAward)}
-                        className="p-1.5 rounded text-xs bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 cursor-pointer shadow-2xs"
+                        className="p-1.5 text-xs bg-white/10 hover:bg-white/20 text-[#e8e3d9] border border-[#c8ad7c]/30 cursor-pointer"
                         title="Delete"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -131,82 +133,60 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
-                  <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-lg bg-black text-white flex items-center justify-center shrink-0">
-                      <Medal className="w-5 h-5 stroke-[1.75]" />
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono text-zinc-600 font-semibold">{mainAward.date}</span>
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-sans font-bold text-black tracking-tight">
-                        {mainAward.competition}
-                      </h3>
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-9 border-b border-[#c8ad7c]/20">
+                  <div className="space-y-3.5 max-w-3xl">
+                    <div className="text-[12px] font-mono text-[#c8ad7c] tabular-nums tracking-[0.12em] uppercase">
+                      {mainAward.date}
+                      {mainAward.rank ? ` · ${mainAward.rank}` : ''}
+                      {mainAward.score ? ` · ${mainAward.score}` : ''}
                     </div>
+                    <h3 className="text-3xl sm:text-5xl font-serif-editorial italic font-medium text-[#f6f4ef] leading-[1.08]">
+                      {mainAward.title}
+                    </h3>
+                    <p className="text-sm sm:text-base font-display text-[#c8ad7c]/90 tracking-[-0.01em]">
+                      {mainAward.competition}
+                    </p>
                   </div>
 
                   <button
                     onClick={(e) => handleTriggerCelebration(e, mainAward)}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-white text-black border border-zinc-300 hover:bg-black hover:text-white hover:border-black transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-6 py-2.5 text-[12px] font-sans font-medium tracking-[0.02em] bg-[#f6f4ef] text-[#141210] hover:bg-[#c8ad7c] hover:text-[#11100e] transition-colors duration-300 cursor-pointer shrink-0 self-start lg:self-auto whitespace-nowrap"
                   >
-                    <span>{t('awards.celebrate', '축하하기')}</span>
+                    {t('awards.celebrate', '축하하기')}
                   </button>
                 </div>
 
-                <div className="pt-4 space-y-3">
-                  <div className="inline-flex items-center gap-2 text-sm font-sans font-bold text-black">
-                    <Trophy className="w-4 h-4 text-black" />
-                    <span>{mainAward.title}</span>
-                  </div>
-
-                  <p className="text-sm font-sans text-zinc-700 leading-relaxed max-w-3xl whitespace-pre-line">
+                {mainAward.description && (
+                  <p className="pt-8 text-[14px] sm:text-[15px] font-sans text-[#d4cec3] leading-[1.8] max-w-[65ch] whitespace-pre-line">
                     {mainAward.description}
                   </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-sans text-zinc-700 font-medium">
-                    {mainAward.rank && (
-                      <span>
-                        {t('awards.rankLabel', '순위')}: <strong className="text-black font-bold">{mainAward.rank}</strong>
-                      </span>
-                    )}
-                    {mainAward.score && (
-                      <>
-                        <span>·</span>
-                        <span>
-                          {t('awards.scoreLabel', '점수')}: <strong className="text-black font-bold">{mainAward.score}</strong>
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
+                )}
               </div>
             )}
 
-            {/* Other Awards (Stokt Editorial Gallery Grid) */}
+            {/* Other Awards — Hairline-Ruled Editorial Ledger */}
             {otherAwards.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
                 {otherAwards.map((award, idx) => {
                   const rawAward = awards.filter((a) => a.id !== rawMainAward?.id)[idx] || award;
                   return (
                     <div
                       key={award.id}
                       onClick={(e) => handleTriggerCelebration(e, award)}
-                      className="relative p-6 rounded-2xl border border-[#e2e0da] dark:border-white/10 bg-white dark:bg-[#121318] hover:border-[#0a0a0a]/30 dark:hover:border-white/30 transition-all duration-200 cursor-pointer flex flex-col justify-between group shadow-2xs hover:shadow-lg"
+                      className="relative pt-6 border-t border-[#141210]/15 hover:border-[#9b7d4c] transition-colors duration-300 cursor-pointer flex flex-col justify-between group"
                     >
-                      {/* Admin Quick Action */}
                       {isAdmin && (
-                        <div className="absolute top-3 right-3 flex items-center gap-1 z-10">
+                        <div className="absolute top-5 right-0 flex items-center gap-1 z-10">
                           {onEditAward && (
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onEditAward(rawAward);
                               }}
-                              className="p-1 rounded text-xs bg-[#f7f6f3] hover:bg-[#efefed] text-zinc-700 border border-[#e3e2de] cursor-pointer"
+                              className="p-1 text-[#766f64] hover:text-[#141210] cursor-pointer"
                               title="Edit"
                             >
-                              <Edit3 className="w-3 h-3" />
+                              <Edit3 className="w-3.5 h-3.5" />
                             </button>
                           )}
                           {onDeleteAward && (
@@ -215,40 +195,35 @@ export const AwardsSection: React.FC<AwardsSectionProps> = ({
                                 e.stopPropagation();
                                 setAwardToDelete(rawAward);
                               }}
-                              className="p-1 rounded text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer"
+                              className="p-1 text-[#766f64] hover:text-[#141210] cursor-pointer"
                               title="Delete"
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>
                       )}
 
-                      <div>
-                        <div className="flex items-center justify-between text-xs font-mono text-zinc-800 dark:text-zinc-200 font-bold mb-2 pr-12">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
-                            <span>{award.date}</span>
-                          </span>
-                          {award.rank && (
-                            <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-100 text-[11px] font-bold border border-zinc-300 dark:border-zinc-700">
-                              {award.rank}
-                            </span>
-                          )}
+                      <div className="space-y-2.5">
+                        <div className="text-[12px] font-mono text-[#9b7d4c] tabular-nums pr-12 tracking-wide">
+                          {award.date}
+                          {award.rank ? ` · ${award.rank}` : ''}
                         </div>
 
-                        <h4 className="text-base font-sans font-bold text-black mb-1">
+                        <h4 className="text-xl font-display font-semibold tracking-[-0.025em] text-[#141210] group-hover:text-[#7a6035] transition-colors leading-snug">
                           {award.title}
                         </h4>
 
-                        <div className="text-xs font-sans text-zinc-800 dark:text-zinc-200 font-semibold mb-3">
+                        <p className="text-[13px] font-sans text-[#4a453e]">
                           {award.competition}
-                        </div>
+                        </p>
                       </div>
 
-                      <p className="text-xs font-sans text-zinc-800 dark:text-zinc-200 font-medium leading-relaxed line-clamp-3 whitespace-pre-line">
-                        {award.description}
-                      </p>
+                      {award.description && (
+                        <p className="mt-4 text-[13px] font-sans text-[#766f64] leading-[1.68] line-clamp-3 whitespace-pre-line">
+                          {award.description}
+                        </p>
+                      )}
                     </div>
                   );
                 })}

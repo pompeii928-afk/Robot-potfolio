@@ -743,7 +743,7 @@ function PortfolioApp() {
 
   return (
     <div
-      className={`flex flex-col relative bg-white text-zinc-900 selection:bg-black selection:text-white antialiased font-sans ${
+      className={`paper-grain flex flex-col relative bg-[#f7f5f0] text-[#141210] selection:bg-[#141210] selection:text-[#f7f5f0] antialiased font-sans ${
         activeSection === 'all' && scrollMode === '3d-scene'
           ? 'h-screen max-h-screen overflow-hidden'
           : 'min-h-screen'
@@ -758,8 +758,8 @@ function PortfolioApp() {
         />
       </div>
 
-      {/* Subtle clean ambient gradient */}
-      <div className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(0,0,0,0.02),transparent)]" />
+      {/* Subtle warm brass ambient gallery light */}
+      <div className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(155,125,76,0.065),transparent)]" />
 
       {/* Sticky Header with Integrated Category Bar (Transparent Background) */}
       <div className="sticky top-0 z-50 w-full shrink-0 bg-transparent">
@@ -846,7 +846,7 @@ function PortfolioApp() {
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: -16, filter: 'blur(4px)' }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full space-y-6 flex-1 flex flex-col"
+              className="w-full flex-1 flex flex-col"
             >
               {(activeSection === 'all' || activeSection === 'about') && (
                 <HeroSection
@@ -858,6 +858,30 @@ function PortfolioApp() {
                   onExploreProjects={() => handleNavigate('experience')}
                   onNavigate={handleNavigate}
                 />
+              )}
+
+              {activeSection === 'all' && (
+                <div
+                  aria-hidden="true"
+                  className="w-full overflow-hidden border-y border-[#141210]/10 bg-[#faf9f6] py-3.5 select-none"
+                >
+                  <div className="animate-editorial-marquee items-center gap-10 whitespace-nowrap font-serif-editorial italic text-[17px] sm:text-[19px] text-[#4a453e]">
+                    {[0, 1].map((dup) => (
+                      <div key={dup} className="flex items-center gap-10 pr-10">
+                        <span>Autonomous Robotics</span>
+                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span>Precision CAD &amp; Studio 2.0</span>
+                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span>World Robot Olympiad</span>
+                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span>Embedded Control Systems</span>
+                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                        <span>K.F.C. Code Chaser</span>
+                        <span className="h-1 w-1 rounded-full bg-[#9b7d4c]" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
 
               {(activeSection === 'all' || activeSection === 'experience') && (
@@ -929,9 +953,9 @@ function PortfolioApp() {
         )}
       </main>
 
-      {/* Minimal Floating Scene Controller */}
+      {/* Whisper-Quiet Museum Gallery Scene Controller */}
       {activeSection === 'all' && (
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 sm:gap-3 bg-white/95 backdrop-blur-xl border border-zinc-200 shadow-[0_8px_30px_rgba(0,0,0,0.1)] px-3 sm:px-5 py-1.5 sm:py-2 rounded-full font-mono text-xs select-none">
+        <div className="fixed bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 sm:gap-3 bg-[#faf9f6]/92 backdrop-blur-xl border border-[#141210]/12 shadow-[0_14px_38px_-14px_rgba(20,18,16,0.2)] px-3 sm:px-4 py-1.5 text-xs select-none">
           <button
             onClick={() => {
               if (activeSceneIndex > 0) {
@@ -941,22 +965,22 @@ function PortfolioApp() {
               }
             }}
             disabled={activeSceneIndex === 0}
-            className="p-1.5 rounded-full text-zinc-800 hover:text-black hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+            className="p-1 text-[#4a453e] hover:text-[#141210] disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-colors"
             aria-label="Previous"
           >
             <ChevronUp className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-1.5 px-1 min-w-0">
-            <span className="font-bold text-zinc-950">{SCENES[activeSceneIndex].key}</span>
-            <span className="text-zinc-500">/</span>
-            <span className="text-zinc-700 font-semibold">{`0${SCENES.length}`}</span>
-            <span className="hidden md:inline font-sans font-semibold text-zinc-900 ml-1 truncate max-w-[160px]">
+          <div className="flex items-center gap-2 px-1 min-w-0 font-mono tabular-nums text-[11px]">
+            <span className="font-semibold text-[#9b7d4c]">{SCENES[activeSceneIndex].key}</span>
+            <span className="text-[#141210]/25">/</span>
+            <span className="text-[#766f64]">{`0${SCENES.length}`}</span>
+            <span className="hidden md:inline font-sans font-medium text-[#141210] ml-1.5 truncate max-w-[160px] text-[12px]">
               {SCENES[activeSceneIndex].title}
             </span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1.5 px-2 border-l border-zinc-200">
+          <div className="hidden sm:flex items-center gap-1.5 pl-3 border-l border-[#141210]/10">
             {SCENES.map((scene, idx) => (
               <button
                 key={scene.id}
@@ -965,10 +989,10 @@ function PortfolioApp() {
                   setActiveSceneIndex(idx);
                   setSceneRotation((r) => r + 1.2);
                 }}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
+                className={`h-[3px] transition-all duration-300 cursor-pointer ${
                   activeSceneIndex === idx
-                    ? 'w-5 bg-zinc-950'
-                    : 'w-2 bg-zinc-400 hover:bg-zinc-600'
+                    ? 'w-6 bg-[#9b7d4c]'
+                    : 'w-2 bg-[#141210]/18 hover:bg-[#9b7d4c]/60'
                 }`}
                 title={scene.title}
                 aria-label={scene.title}
@@ -985,7 +1009,7 @@ function PortfolioApp() {
               }
             }}
             disabled={activeSceneIndex === SCENES.length - 1}
-            className="p-1.5 rounded-full text-zinc-800 hover:text-black hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+            className="p-1 text-[#4a453e] hover:text-[#141210] disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-colors"
             aria-label="Next"
           >
             <ChevronDown className="w-4 h-4" />

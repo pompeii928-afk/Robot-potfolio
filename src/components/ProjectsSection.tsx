@@ -4,10 +4,8 @@ import {
   ArrowUpRight,
   Edit3,
   Trash2,
-  FileCode,
   LayoutGrid,
   List,
-  FlaskConical,
   Box,
 } from 'lucide-react';
 import { ProjectItem, ProjectStudioFile } from '../types';
@@ -113,17 +111,23 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   return (
     <section
       id="experience"
-      className="relative py-12 sm:py-20 border-t border-zinc-200 bg-white scroll-mt-20"
+      className="relative py-20 sm:py-32 border-t border-[#141210]/10 bg-[#fdfcfa] scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mb-8 sm:mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Editorial Section Header */}
+        <div className="mb-12 sm:mb-16">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div>
-              <h2 className="text-3xl sm:text-5xl font-sans font-black tracking-[-0.035em] text-black leading-[1.08]">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#9b7d4c]" aria-hidden="true" />
+                <p className="font-serif-editorial italic text-base sm:text-lg text-[#9b7d4c]">
+                  Selected Works
+                </p>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-display font-semibold tracking-[-0.04em] text-[#141210] leading-[1.03]">
                 {t('projects.sectionTitle', '프로젝트')}
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-zinc-600 font-normal max-w-2xl font-sans leading-relaxed">
+              <p className="text-[14px] sm:text-[15px] text-[#4a453e] max-w-[56ch] font-sans leading-relaxed">
                 {t(
                   'projects.subtitle',
                   '직접 설계하고 제작한 프로젝트 아카이브입니다. 각 프로젝트에서 코드와 Studio 2.0 파일을 확인할 수 있습니다.'
@@ -135,7 +139,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <button
                 onClick={onAddProject}
                 id="add-project-btn"
-                className="px-4 py-2 rounded-lg text-xs font-sans font-semibold flex items-center gap-1.5 bg-black text-white hover:bg-zinc-800 transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
+                className="px-4 py-2 text-xs font-sans font-medium flex items-center gap-1.5 bg-[#141210] text-[#faf9f6] hover:bg-[#9b7d4c] transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('projects.addBtn', '프로젝트 추가')}</span>
@@ -143,31 +147,34 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             )}
           </div>
 
-          {/* Filter & View Switcher Bar */}
-          <div className="mt-8 pt-4 pb-3 border-y border-zinc-200 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1">
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveFilter(cat.id)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-sans transition-colors cursor-pointer whitespace-nowrap border ${
-                    activeFilter === cat.id
-                      ? 'bg-black text-white border-black font-semibold'
-                      : 'text-zinc-700 hover:text-black bg-white hover:bg-zinc-100 border-zinc-300 font-medium'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
+          {/* Clean Underline Filter & View Switcher Bar */}
+          <div className="mt-10 border-b border-[#141210]/10 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar">
+              {categories.map((cat) => {
+                const active = activeFilter === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => setActiveFilter(cat.id)}
+                    className={`relative pb-3 text-[13px] font-sans transition-colors cursor-pointer whitespace-nowrap border-b-[1.5px] -mb-px ${
+                      active
+                        ? 'text-[#141210] border-[#9b7d4c] font-semibold'
+                        : 'text-[#766f64] hover:text-[#141210] border-transparent font-normal'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex items-center gap-1 border border-zinc-300 rounded-md p-0.5 bg-zinc-50">
+            <div className="flex items-center gap-4 pb-3 text-[12px] font-sans">
               <button
                 onClick={() => setViewMode('grid')}
-                className={`px-3 py-1 rounded text-xs font-sans flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-black text-white font-semibold'
-                    : 'text-zinc-700 font-medium hover:text-black'
+                    ? 'text-[#141210] font-semibold'
+                    : 'text-[#766f64] hover:text-[#141210]'
                 }`}
                 title={t('projects.viewGrid', '카드')}
               >
@@ -176,10 +183,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </button>
               <button
                 onClick={() => setViewMode('list')}
-                className={`px-3 py-1 rounded text-xs font-sans flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
                   viewMode === 'list'
-                    ? 'bg-black text-white font-semibold'
-                    : 'text-zinc-700 font-medium hover:text-black'
+                    ? 'text-[#141210] font-semibold'
+                    : 'text-[#766f64] hover:text-[#141210]'
                 }`}
                 title={t('projects.viewList', '목록')}
               >
@@ -190,10 +197,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </div>
         </div>
 
-        {/* Grid View */}
+        {/* Grid View — Featured Asymmetric Lead + 2-Column Gallery */}
         {viewMode === 'grid' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {filteredProjects.map((project) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-9 gap-y-14 lg:gap-x-12 lg:gap-y-20">
+            {filteredProjects.map((project, idx) => {
               const rawProject = projects.find((p) => p.id === project.id) || project;
               const defaultProj = PROJECTS_DATA.find((p) => p.id === project.id);
               const codeFiles =
@@ -205,6 +212,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   ? project.researchLogs
                   : defaultProj?.researchLogs || [];
               const studioFiles = rawProject.studioFiles || project.studioFiles || [];
+              const isResearch =
+                project.projectType === 'research-log' ||
+                project.title?.toUpperCase().includes('ODOM') ||
+                researchLogs.length > 0;
 
               if (project.status === 'AWAITING') {
                 if (!isAdmin) return null;
@@ -212,39 +223,190 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <div
                     key={project.id}
                     onClick={() => onAddProject && onAddProject()}
-                    className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-10 flex flex-col items-center justify-center text-center space-y-3 transition-colors hover:bg-zinc-100 cursor-pointer min-h-[340px]"
+                    className="border border-dashed border-[#141210]/20 bg-[#f7f5f0] p-10 flex flex-col items-center justify-center text-center space-y-3 transition-colors hover:bg-[#efece5] cursor-pointer min-h-[340px]"
                   >
-                    <div className="w-10 h-10 rounded-full border border-zinc-400 flex items-center justify-center text-zinc-700">
+                    <div className="w-10 h-10 rounded-full border border-[#9b7d4c]/60 flex items-center justify-center text-[#141210]">
                       <Plus className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-sans font-bold text-black mb-1">
+                      <h3 className="text-base font-display font-semibold text-[#141210] mb-1">
                         {project.title}
                       </h3>
-                      <p className="text-xs text-zinc-600">{project.summary}</p>
+                      <p className="text-xs text-[#4a453e]">{project.summary}</p>
                     </div>
-                    <span className="text-xs font-mono text-black underline underline-offset-4">
+                    <span className="text-xs font-mono text-[#7a6035] underline underline-offset-4">
                       {t('projects.addPlaceholder', '새 프로젝트 등록하기')}
                     </span>
                   </div>
                 );
               }
 
+              const metaParts: string[] = [];
+              if (isResearch) {
+                metaParts.push(
+                  researchLogs.length > 0
+                    ? `${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}`
+                    : t('projects.researchLogs', '연구 일지')
+                );
+              }
+              if (studioFiles.length > 0) {
+                metaParts.push(lang === 'ko' ? '3D 모델 포함' : '3D Model');
+              }
+              if (codeFiles.length > 0) {
+                metaParts.push(`${codeFiles.length} ${t('projects.filesCount', 'files')}`);
+              }
+
+              const isFeatured = idx === 0;
+              const numLabel = String(idx + 1).padStart(2, '0');
+
+              if (isFeatured) {
+                return (
+                  <article
+                    key={project.id}
+                    className="md:col-span-2 group relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pb-14 lg:pb-20 border-b border-[#141210]/10 cursor-pointer"
+                    onClick={() => setSelectedProject(rawProject)}
+                  >
+                    {isAdmin && (
+                      <div className="absolute top-3 right-3 flex items-center gap-1.5 z-20">
+                        {onEditProject && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditProject(rawProject);
+                            }}
+                            className="px-2.5 py-1 text-xs font-sans bg-white/95 hover:bg-white border border-[#141210]/15 text-[#141210] flex items-center gap-1 cursor-pointer"
+                            title={t('journey.edit', '수정')}
+                          >
+                            <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
+                          </button>
+                        )}
+                        {onDeleteProject && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setProjectToDelete(rawProject);
+                            }}
+                            className="p-1.5 text-xs bg-white/95 hover:bg-[#141210] hover:text-white border border-[#141210]/15 text-[#4a453e] cursor-pointer transition-colors"
+                            title={t('projects.delete', '삭제')}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Left 7 Cols: Fine-Art Museum-Mat Plate */}
+                    <div className="lg:col-span-7 museum-mat">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#191714]">
+                        {project.image ? (
+                          <img
+                            src={resolveAssetUrl(project.image)}
+                            alt={project.title}
+                            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-xs font-mono text-[#b0a99c]">
+                            {project.title}
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-[#11100e]/0 group-hover:bg-[#11100e]/10 transition-colors duration-300 pointer-events-none" />
+
+                        {studioFiles.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDirectStudioFile(studioFiles[0]);
+                            }}
+                            className="absolute bottom-4 right-4 z-20 px-4 py-2.5 bg-[#141210]/92 hover:bg-[#9b7d4c] text-[#faf9f6] border border-[#c8ad7c]/30 backdrop-blur-sm flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.01em] transition-colors duration-300 cursor-pointer group/btn3d"
+                            aria-label={lang === 'ko' ? '3D 모델 바로 열기' : 'Open 3D Viewer'}
+                          >
+                            <Box className="w-3.5 h-3.5 text-[#c8ad7c] group-hover/btn3d:text-white transition-colors" />
+                            <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover/btn3d:translate-x-0.5 group-hover/btn3d:-translate-y-0.5 transition-transform" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right 5 Cols: Editorial Monograph Panel */}
+                    <div className="lg:col-span-5 flex flex-col justify-between space-y-6 lg:pl-2">
+                      <div className="space-y-4">
+                        <div className="flex items-baseline justify-between gap-4">
+                          <span className="font-serif-editorial italic text-5xl sm:text-6xl leading-none text-[#9b7d4c]/85 tabular-nums">
+                            {numLabel}
+                          </span>
+                          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#766f64]">
+                            {project.status}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 text-[12px] text-[#766f64] font-sans tabular-nums">
+                          <span className="font-serif-editorial italic text-[#9b7d4c] text-[14px]">
+                            Featured Monograph
+                          </span>
+                          {metaParts.length > 0 && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{metaParts.join(' · ')}</span>
+                            </>
+                          )}
+                        </div>
+
+                        <h3 className="text-3xl sm:text-[38px] font-display font-semibold tracking-[-0.035em] text-[#141210] leading-[1.08] group-hover:text-[#7a6035] transition-colors">
+                          {project.title}
+                        </h3>
+
+                        <p className="text-[14px] sm:text-[15px] font-sans text-[#4a453e] leading-[1.75] line-clamp-3">
+                          {project.summary}
+                        </p>
+                      </div>
+
+                      <div className="pt-5 border-t border-[#141210]/10 space-y-4">
+                        <div className="text-[12px] font-sans text-[#766f64]">
+                          {project.tags.slice(0, 4).join(' · ')}
+                        </div>
+                        <div className="flex items-center gap-5">
+                          <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#141210] text-[#faf9f6] group-hover:bg-[#9b7d4c] transition-colors duration-300 text-[12px] font-sans font-medium tracking-[0.01em]">
+                            <span>{t('projects.details', '상세 보기')}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          </span>
+                          {studioFiles.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDirectStudioFile(studioFiles[0]);
+                              }}
+                              className="inline-flex items-center gap-1.5 text-[12px] font-sans font-medium text-[#141210] hover:text-[#9b7d4c] editorial-link pb-0.5 cursor-pointer transition-colors"
+                            >
+                              <Box className="w-3.5 h-3.5 text-[#9b7d4c]" />
+                              <span>{lang === 'ko' ? '3D 열기' : 'Open 3D'}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              }
+
               return (
-                <div
+                <article
                   key={project.id}
-                  className="group relative rounded-xl border border-zinc-200 bg-white hover:border-black transition-colors duration-200 overflow-hidden flex flex-col justify-between cursor-pointer"
+                  className="group relative flex flex-col cursor-pointer"
                   onClick={() => setSelectedProject(rawProject)}
                 >
                   {isAdmin && (
-                    <div className="absolute top-3 right-3 flex items-center gap-1.5 z-20">
+                    <div className="absolute top-5 right-5 flex items-center gap-1.5 z-20">
                       {onEditProject && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             onEditProject(rawProject);
                           }}
-                          className="px-2.5 py-1 rounded text-xs font-sans bg-white hover:bg-zinc-100 border border-zinc-300 text-black flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 text-xs font-sans bg-white/95 hover:bg-white border border-[#141210]/15 text-[#141210] flex items-center gap-1 cursor-pointer"
                           title={t('journey.edit', '수정')}
                         >
                           <Edit3 className="w-3 h-3" /> {t('journey.edit', '수정')}
@@ -256,7 +418,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             e.stopPropagation();
                             setProjectToDelete(rawProject);
                           }}
-                          className="p-1.5 rounded text-xs bg-white hover:bg-zinc-900 hover:text-white border border-zinc-300 text-zinc-700 cursor-pointer transition-colors"
+                          className="p-1.5 text-xs bg-white/95 hover:bg-[#141210] hover:text-white border border-[#141210]/15 text-[#4a453e] cursor-pointer transition-colors"
                           title={t('projects.delete', '삭제')}
                         >
                           <Trash2 className="w-3 h-3" />
@@ -265,95 +427,75 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     </div>
                   )}
 
-                  {/* Media Container */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 border-b border-zinc-200">
-                    {project.image ? (
-                      <img
-                        src={resolveAssetUrl(project.image)}
-                        alt={project.title}
-                        className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500 ease-out"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs font-mono text-zinc-500 bg-zinc-100">
-                        NO MEDIA
-                      </div>
-                    )}
+                  {/* Fine-Art Museum-Mat Plate */}
+                  <div className="museum-mat">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#191714]">
+                      {project.image ? (
+                        <img
+                          src={resolveAssetUrl(project.image)}
+                          alt={project.title}
+                          className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs font-mono text-[#b0a99c]">
+                          {project.title}
+                        </div>
+                      )}
 
-                    {/* Corner Tags */}
-                    <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                      {(project.projectType === 'research-log' ||
-                        project.title?.toUpperCase().includes('ODOM') ||
-                        researchLogs.length > 0) && (
-                        <div className="font-sans text-[11px] font-semibold text-black bg-white/95 px-2 py-0.5 rounded border border-zinc-300 flex items-center gap-1">
-                          <FlaskConical className="w-3 h-3 text-black" />
-                          <span>
-                            {researchLogs.length > 0
-                              ? `${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}`
-                              : t('projects.researchLogs', '연구 일지')}
-                          </span>
-                        </div>
-                      )}
+                      <div className="absolute inset-0 bg-[#11100e]/0 group-hover:bg-[#11100e]/12 transition-colors duration-300 pointer-events-none" />
+
+                      {/* Matte Obsidian-to-Brass One-Click 3D Launch Button */}
                       {studioFiles.length > 0 && (
-                        <div className="font-mono text-[11px] text-white font-bold bg-zinc-950/95 px-2.5 py-1 rounded border border-sky-400/80 shadow-[0_0_14px_rgba(56,189,248,0.3)] flex items-center gap-1.5">
-                          <Box className="w-3.5 h-3.5 text-sky-400" />
-                          <span>
-                            {lang === 'ko' ? '3D 모델 포함' : '3D Model'}
-                          </span>
-                        </div>
-                      )}
-                      {codeFiles.length > 0 && (
-                        <div className="font-mono text-[11px] text-zinc-900 font-semibold bg-white/95 px-2 py-0.5 rounded border border-zinc-300 flex items-center gap-1">
-                          <FileCode className="w-3 h-3 text-zinc-700" />
-                          <span>
-                            {codeFiles.length} {t('projects.filesCount', 'files')}
-                          </span>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDirectStudioFile(studioFiles[0]);
+                          }}
+                          className="absolute bottom-3.5 right-3.5 z-20 px-3.5 py-2 bg-[#141210]/92 hover:bg-[#9b7d4c] text-[#faf9f6] border border-[#c8ad7c]/30 backdrop-blur-sm flex items-center gap-1.5 text-[12px] font-sans font-medium tracking-[0.01em] transition-colors duration-300 cursor-pointer group/btn3d"
+                          aria-label={lang === 'ko' ? '3D 모델 바로 열기' : 'Open 3D Viewer'}
+                        >
+                          <Box className="w-3.5 h-3.5 text-[#c8ad7c] group-hover/btn3d:text-white transition-colors" />
+                          <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover/btn3d:translate-x-0.5 group-hover/btn3d:-translate-y-0.5 transition-transform" />
+                        </button>
                       )}
                     </div>
-
-                    {/* Prominent One-Click 3D Launch Button directly on project card */}
-                    {studioFiles.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDirectStudioFile(studioFiles[0]);
-                        }}
-                        className="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-sky-500 text-white border border-sky-400/80 shadow-[0_6px_20px_rgba(0,0,0,0.32)] flex items-center gap-1.5 text-xs font-sans font-bold transition-all cursor-pointer group/btn3d"
-                        aria-label={lang === 'ko' ? '3D 모델 바로 열기' : 'Open 3D Viewer'}
-                      >
-                        <Box className="w-3.5 h-3.5 text-sky-300 group-hover/btn3d:text-white transition-colors" />
-                        <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 opacity-80" />
-                      </button>
-                    )}
                   </div>
 
-                  {/* Card Details */}
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div>
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <h3 className="text-xl sm:text-2xl font-sans font-bold tracking-tight text-black">
-                          {project.title}
-                        </h3>
-                        <ArrowUpRight className="w-5 h-5 text-zinc-500 group-hover:text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 shrink-0 mt-1" />
+                  {/* Clean Unboxed Monograph Details */}
+                  <div className="pt-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-3 text-[12px] text-[#766f64] font-sans tabular-nums">
+                        <span className="truncate flex items-center gap-2">
+                          <span className="font-serif-editorial italic text-[15px] text-[#9b7d4c]">
+                            {numLabel}
+                          </span>
+                          {metaParts.length > 0 && <span>· {metaParts.join(' · ')}</span>}
+                        </span>
+                        <span className="font-mono text-[11px] text-[#766f64] shrink-0 uppercase tracking-wider">
+                          {project.status}
+                        </span>
                       </div>
 
-                      <p className="text-xs font-mono text-zinc-600 mb-3">
-                        {project.tags.join(' / ')}
-                        {studioFiles.length > 0 ? ` / ${studioFiles.length} Studio 2.0` : ''}
-                        {codeFiles.length > 0 ? ` / ${codeFiles.length} Code` : ''}
-                      </p>
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="text-xl sm:text-[26px] font-display font-semibold tracking-[-0.03em] text-[#141210] leading-tight group-hover:text-[#7a6035] transition-colors">
+                          {project.title}
+                        </h3>
+                        <ArrowUpRight className="w-5 h-5 text-[#9b7d4c]/70 group-hover:text-[#9b7d4c] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0 mt-1" />
+                      </div>
 
-                      <p className="text-xs sm:text-sm font-sans text-zinc-700 leading-relaxed line-clamp-3">
+                      <p className="text-[14px] font-sans text-[#4a453e] leading-[1.68] line-clamp-2 max-w-[54ch]">
                         {project.summary}
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-zinc-200 flex items-center justify-between text-xs font-sans gap-2">
-                      <span className="text-zinc-600 font-mono truncate">{project.status}</span>
-                      <div className="flex items-center gap-3 shrink-0">
+                    <div className="pt-4 border-t border-[#141210]/10 flex items-center justify-between gap-3 text-[12px] font-sans">
+                      <span className="text-[#766f64] truncate">
+                        {project.tags.slice(0, 3).join(' · ')}
+                      </span>
+                      <div className="flex items-center gap-4 shrink-0">
                         {studioFiles.length > 0 && (
                           <button
                             type="button"
@@ -361,27 +503,27 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                               e.stopPropagation();
                               setDirectStudioFile(studioFiles[0]);
                             }}
-                            className="inline-flex items-center gap-1 text-sky-700 hover:text-sky-900 font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[#141210] hover:text-[#9b7d4c] font-medium cursor-pointer transition-colors"
                           >
-                            <Box className="w-3.5 h-3.5" />
+                            <Box className="w-3.5 h-3.5 text-[#9b7d4c]" />
                             <span>{lang === 'ko' ? '3D 열기' : 'Open 3D'}</span>
                           </button>
                         )}
-                        <span className="font-semibold text-black flex items-center gap-1 group-hover:underline underline-offset-4">
+                        <span className="font-medium text-[#141210] editorial-link pb-0.5">
                           {t('projects.details', '상세 보기')}
                         </span>
                       </div>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
         )}
 
-        {/* List View */}
+        {/* Hairline Ledger List View */}
         {viewMode === 'list' && (
-          <div className="border border-zinc-200 rounded-xl bg-white divide-y divide-zinc-200 overflow-hidden">
+          <div className="border-y border-[#141210]/12 divide-y divide-[#141210]/[0.08]">
             {filteredProjects.map((project, idx) => {
               const rawProject = projects.find((p) => p.id === project.id) || project;
               const defaultProj = PROJECTS_DATA.find((p) => p.id === project.id);
@@ -399,24 +541,31 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 <div
                   key={project.id}
                   onClick={() => setSelectedProject(rawProject)}
-                  className="group p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-zinc-50 transition-colors cursor-pointer"
+                  className="group py-6 sm:py-7 px-2 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#f7f5f0]/80 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
-                    <span className="font-mono text-xs text-zinc-500 font-semibold shrink-0">
+                  <div className="flex items-baseline gap-5 sm:gap-7 min-w-0">
+                    <span className="font-serif-editorial italic text-xl text-[#9b7d4c] tabular-nums shrink-0 w-7">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <div className="min-w-0">
-                      <h4 className="text-lg sm:text-xl font-sans font-bold text-black truncate">
+                    <div className="min-w-0 space-y-1">
+                      <h4 className="text-xl sm:text-2xl font-display font-semibold tracking-[-0.025em] text-[#141210] truncate group-hover:text-[#7a6035] transition-colors">
                         {project.title}
                       </h4>
-                      <p className="text-xs font-mono text-zinc-600 mt-1">
-                        {project.tags.join(' / ')}
+                      <p className="text-[12px] font-sans text-[#766f64]">
+                        {project.tags.join(' · ')}
+                        {studioFiles.length > 0 ? ` · ${studioFiles.length} 3D` : ''}
+                        {codeFiles.length > 0 ? ` · ${codeFiles.length} ${t('projects.filesCount', 'files')}` : ''}
+                        {(project.projectType === 'research-log' ||
+                          project.title?.toUpperCase().includes('ODOM')) &&
+                          researchLogs.length > 0
+                          ? ` · ${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}`
+                          : ''}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 self-end md:self-auto shrink-0 font-sans text-xs">
-                    <span className="text-zinc-600 font-mono">{project.status}</span>
+                  <div className="flex flex-wrap items-center gap-5 self-end md:self-auto shrink-0 font-sans text-[12px]">
+                    <span className="text-[#766f64] font-mono tabular-nums uppercase text-[11px]">{project.status}</span>
                     {studioFiles.length > 0 && (
                       <button
                         type="button"
@@ -424,35 +573,16 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                           e.stopPropagation();
                           setDirectStudioFile(studioFiles[0]);
                         }}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-950 hover:bg-sky-500 text-white border border-sky-400/70 font-bold font-sans transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141210] hover:bg-[#9b7d4c] text-[#faf9f6] font-medium transition-colors cursor-pointer"
                       >
-                        <Box className="w-3.5 h-3.5 text-sky-300" />
+                        <Box className="w-3.5 h-3.5 text-[#c8ad7c]" />
                         <span>{lang === 'ko' ? '3D 보기' : 'View 3D'}</span>
                       </button>
                     )}
-                    {(project.projectType === 'research-log' ||
-                      project.title?.toUpperCase().includes('ODOM')) && (
-                      <span className="flex items-center gap-1 text-zinc-800 font-semibold">
-                        <FlaskConical className="w-3.5 h-3.5" />
-                        <span>
-                          {researchLogs.length > 0
-                            ? `${researchLogs.length} ${t('projects.researchLogs', '연구 일지')}`
-                            : t('projects.researchLogs', '연구 일지')}
-                        </span>
-                      </span>
-                    )}
-                    {codeFiles.length > 0 && (
-                      <span className="flex items-center gap-1 text-zinc-800 font-medium">
-                        <FileCode className="w-3.5 h-3.5" />
-                        <span>
-                          {codeFiles.length} {t('projects.filesCount', 'files')}
-                        </span>
-                      </span>
-                    )}
-                    <div className="flex items-center gap-1 text-black font-semibold group-hover:translate-x-0.5 transition-transform">
+                    <span className="flex items-center gap-1 text-[#141210] font-medium">
                       <span>{t('projects.details', '상세 보기')}</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </div>
+                      <ArrowUpRight className="w-4 h-4 text-[#9b7d4c] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </span>
                   </div>
                 </div>
               );

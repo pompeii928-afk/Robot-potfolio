@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-interface SmokePuff {
+export interface SmokePuff {
   x: number;
   y: number;
   z: number;
@@ -14,7 +14,7 @@ interface SmokePuff {
   baseScale: number;
 }
 
-interface BurstSpark {
+export interface BurstSpark {
   x: number;
   y: number;
   z: number;
@@ -53,7 +53,7 @@ function createSoftShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createWrappedGift(
+export function createWrappedGift(
   w: number,
   h: number,
   d: number,
@@ -124,7 +124,7 @@ function buildMiniPine(scale = 1): THREE.Group {
   return pine;
 }
 
-function buildCozyHouse(): {
+export function buildCozyHouse(): {
   root: THREE.Group;
   houseBody: THREE.Group;
   windowMats: THREE.MeshStandardMaterial[];
@@ -489,7 +489,7 @@ function buildFlyingRudolph(): ReindeerRig {
   return { group, legs, headPivot };
 }
 
-function buildFlyingSantaSleigh(): {
+export function buildFlyingSantaSleigh(): {
   root: THREE.Group;
   rudolph: ReindeerRig;
   throwArm: THREE.Group;

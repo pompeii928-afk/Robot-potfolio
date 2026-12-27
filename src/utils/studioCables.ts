@@ -26,6 +26,8 @@ export interface BuiltCableRig {
   group: THREE.Group;
   cableCount: number;
   hubCount: number;
+  usedVirtualHub: boolean;
+  fallbackHubOrigin: THREE.Vector3 | null;
   peripheralCount: number;
   geometries: THREE.BufferGeometry[];
   materials: THREE.Material[];
@@ -33,22 +35,28 @@ export interface BuiltCableRig {
 
 // Known official LEGO LDraw / BrickLink IDs (prefixes matched case-insensitively)
 const HUB_ID_PREFIXES = [
+  '53444', // BrickLink Studio SPIKE Prime Large Hub
   '67718', // SPIKE Prime / Robot Inventor Large Hub
   '45601', // SPIKE Prime Large Hub set/alias
   '45609', // SPIKE Essential Small Hub
   '67351', // SPIKE Essential Small Hub part
-  '22127', // Powered Up Hub
+  '22127', // Powered Up / Control+ Hub
   '88012', // Technic Hub
   '88009', // City Hub
+  '45500', // EV3 Intelligent Brick set/alias
   '95646', // EV3 Intelligent Brick
   '53788', // NXT Intelligent Brick
-  '99010', // NXT 2.0 Intelligent Brick
+  '19071', // WeDo 2.0 Smart Hub
   'bb0891', // Technic Large Hub alt
-  'bb0961', // Robot Inventor Hub alt
+  'bb0961', // Powered Up / Technic Hub alt
   'bb1287', // Small Hub alt
+  'bb0595', // EV3 Brick alt
   '28738', // Powered Up Hub body
   '28739', // Move Hub
   '45610', // Large Hub with battery
+  '67704', // Large Hub rechargeable battery
+  'u9393', // Official LDraw draft ID for 6-port hub top
+  'u9402', // Official LDraw draft ID for 6-port hub bottom
 ];
 
 const COLOR_SENSOR_ID_PREFIXES = [
@@ -80,7 +88,6 @@ const FORCE_SENSOR_ID_PREFIXES = [
   '95648', // EV3 Touch Sensor
   '45507', // EV3 Touch Sensor set/alias
   '99380', // EV3 Gyro Sensor
-  '45505', // EV3 Gyro Sensor set/alias
   '53793', // NXT Touch Sensor
   '26912', // WeDo Tilt Sensor
 ];
@@ -270,6 +277,8 @@ export function buildRobotCables(
       group,
       cableCount: 0,
       hubCount: hubs.length,
+      usedVirtualHub: false,
+      fallbackHubOrigin: null,
       peripheralCount: 0,
       geometries,
       materials,
@@ -277,6 +286,8 @@ export function buildRobotCables(
   }
 
   // Fallback virtual hub anchor when motors/sensors exist without an explicitly recognized hub ID
+  const usedVirtualHub = hubs.length === 0;
+  let fallbackHubOrigin: THREE.Vector3 | null = null;
   const effectiveHubs: ElectronicNode[] =
     hubs.length > 0
       ? hubs
@@ -284,7 +295,8 @@ export function buildRobotCables(
           const centroid = new THREE.Vector3();
           for (const pe of peripherals) centroid.add(pe.origin);
           centroid.divideScalar(peripherals.length);
-          centroid.y += Math.max(2.0, modelMaxDim * 0.08);
+          centroid.y += Math.max(4.0, modelMaxDim * 0.14);
+          fallbackHubOrigin = centroid.clone();
           return [
             {
               role: 'hub' as const,
@@ -293,8 +305,8 @@ export function buildRobotCables(
               up: new THREE.Vector3(0, 1, 0),
               forward: new THREE.Vector3(0, 0, 1),
               step: 1,
-              label: 'Hub Junction',
-              partId: 'virtual-hub',
+              label: 'SPIKE Prime Large Hub',
+              partId: '45601c01',
             },
           ];
         })();
@@ -349,17 +361,27 @@ export function buildRobotCables(
   const tieGeo = new THREE.TorusGeometry(cableRadius * 2.35, cableRadius * 0.42, 8, 18);
   geometries.push(plugGeo, collarGeo, tieGeo);
 
-  // Port offsets along left/right flanks of a SPIKE/EV3 hub (3 per side = 6 ports A-F)
-  const sideSpread = hubs.length > 0 ? 4.8 : 1.4;
-  const fwdSpread = 2.6;
-  const upOffset = -0.3;
+  // Exact exterior side-flank dimensions measured from official ldrawjs-db .glb hubs (1 stud = 2.0 scene units)
+  const getHubFlankSpec = (partId: string) => {
+    const id = partId.toLowerCase();
+    if (id.startsWith('95646') || id.startsWith('45500')) {
+      return { sideSpread: 9.0, fwdSpread: 5.5, upOffset: -3.2 }; // EV3 Brick: 18 x 12.7 x 27.8, center y=-4.45
+    }
+    if (id.startsWith('22127') || id.startsWith('88012') || id.startsWith('bb0961') || id.startsWith('bb0891')) {
+      return { sideSpread: 9.0, fwdSpread: 4.0, upOffset: 0.0 }; // Control+ Hub: 18 x 10 x 17.8, center y=0
+    }
+    if (id.startsWith('67351') || id.startsWith('45609')) {
+      return { sideSpread: 7.0, fwdSpread: 0.0, upOffset: 4.0 }; // Small Hub: 14 x 8 x 10, center y=4
+    }
+    return { sideSpread: 7.0, fwdSpread: 4.0, upOffset: 4.0 }; // SPIKE Prime / Robot Inventor 6-port Hub: 14 x 8 x 22, center y=4
+  };
   const portSpecs = [
-    { side: -1, z: -fwdSpread }, // A
-    { side: 1, z: -fwdSpread },  // B
-    { side: -1, z: 0 },          // C
-    { side: 1, z: 0 },           // D
-    { side: -1, z: fwdSpread },  // E
-    { side: 1, z: fwdSpread },   // F
+    { side: -1, zFactor: -1 }, // A
+    { side: 1, zFactor: -1 },  // B
+    { side: -1, zFactor: 0 },  // C
+    { side: 1, zFactor: 0 },   // D
+    { side: -1, zFactor: 1 },  // E
+    { side: 1, zFactor: 1 },   // F
   ];
 
   // Track which hub ports are already used and count connections per flank for zip-tie bundle sleeves
@@ -385,6 +407,7 @@ export function buildRobotCables(
       }
     });
     const hub = effectiveHubs[bestHubIdx];
+    const flank = getHubFlankSpec(hub.partId);
 
     // Pick best port on that hub (favoring the flank facing the peripheral)
     const usedIdx = hubPortUsage.get(bestHubIdx) || 0;
@@ -402,9 +425,9 @@ export function buildRobotCables(
     const sideDir = hub.right.clone().multiplyScalar(candidateSpec.side);
     const portAnchor = hub.origin
       .clone()
-      .addScaledVector(hub.right, candidateSpec.side * sideSpread)
-      .addScaledVector(hub.forward, candidateSpec.z)
-      .addScaledVector(hub.up, upOffset);
+      .addScaledVector(hub.right, candidateSpec.side * flank.sideSpread)
+      .addScaledVector(hub.forward, candidateSpec.zFactor * flank.fwdSpread)
+      .addScaledVector(hub.up, flank.upOffset);
 
     // Subtle exit vector leaving the hub port perpendicular to the flank
     const portExit = portAnchor
@@ -509,6 +532,8 @@ export function buildRobotCables(
     group,
     cableCount,
     hubCount: effectiveHubs.length,
+    usedVirtualHub,
+    fallbackHubOrigin,
     peripheralCount: peripherals.length,
     geometries,
     materials,

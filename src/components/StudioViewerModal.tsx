@@ -31,6 +31,7 @@ import {
   BomEntry,
   LdrawColorDef,
   createLdrawMaterial,
+  fetchSinglePart,
   getPartThumbnailUrl,
   ldrawMatrixToSceneMatrix,
   loadLdrawCatalog,
@@ -40,7 +41,7 @@ import {
   resolveColorDef,
   resolvePartId,
 } from '../utils/ldrawDb';
-import { BuiltCableRig, buildRobotCables } from '../utils/studioCables';
+import { BuiltCableRig, buildRobotCables, classifyElectronicPart } from '../utils/studioCables';
 
 interface StudioViewerModalProps {
   file: ProjectStudioFile | null;
@@ -806,13 +807,29 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         const unique = new Set<string>();
 
         for (const p of parsed.placements) {
-          const resolvedId = resolvePartId(p.rawPartName, catalog);
+          let resolvedId = resolvePartId(p.rawPartName, catalog);
           if (!resolvedId) {
-            missing.add(p.partId);
-            if (sampleUnmatched.length < 5 && !sampleUnmatched.includes(p.rawPartName)) {
-              sampleUnmatched.push(p.rawPartName);
+            // Rescue any hub part whose custom/unofficial filename missed the catalog index
+            const inferredRole = classifyElectronicPart(p.partId, p.rawPartName);
+            if (inferredRole === 'hub') {
+              const lower = `${p.partId} ${p.rawPartName}`.toLowerCase();
+              resolvedId =
+                lower.includes('67718') || lower.includes('inventor')
+                  ? '67718c01'
+                  : lower.includes('67351') || lower.includes('45609') || lower.includes('small') || lower.includes('essential')
+                  ? '67351c01'
+                  : lower.includes('95646') || lower.includes('45500') || lower.includes('ev3')
+                  ? '95646c01'
+                  : lower.includes('22127') || lower.includes('88012') || lower.includes('bb0961') || lower.includes('bb0891')
+                  ? '22127'
+                  : '45601c01';
+            } else {
+              missing.add(p.partId);
+              if (sampleUnmatched.length < 5 && !sampleUnmatched.includes(p.rawPartName)) {
+                sampleUnmatched.push(p.rawPartName);
+              }
+              continue;
             }
-            continue;
           }
           const sceneMatrix = ldrawMatrixToSceneMatrix(p.matrix);
           const origin = new THREE.Vector3(
@@ -897,6 +914,68 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         () => disposed
       );
       if (disposed) return;
+
+      // Guarantee that a real 3D hub mesh ALWAYS renders even if the source file omitted or masked the hub ID
+      const hasLoadedHub = resolvedPlacements.some(
+        (rp) =>
+          assetsMap.has(rp.resolvedId) &&
+          classifyElectronicPart(rp.resolvedId, rp.rawPartName, partDescriptions.get(rp.resolvedId) || '') === 'hub'
+      );
+
+      if (!hasLoadedHub) {
+        // Compute centroid from detected peripherals if present, otherwise from all resolved parts
+        const anchorBox = new THREE.Box3();
+        const periphOrigins: THREE.Vector3[] = [];
+        for (const rp of resolvedPlacements) {
+          if (!assetsMap.has(rp.resolvedId)) continue;
+          anchorBox.expandByPoint(rp.origin);
+          const role = classifyElectronicPart(rp.resolvedId, rp.rawPartName, partDescriptions.get(rp.resolvedId) || '');
+          if (role && role !== 'hub') periphOrigins.push(rp.origin);
+        }
+        const hubPos = new THREE.Vector3();
+        if (periphOrigins.length > 0) {
+          periphOrigins.forEach((pt) => hubPos.add(pt));
+          hubPos.divideScalar(periphOrigins.length);
+        } else if (!anchorBox.isEmpty()) {
+          anchorBox.getCenter(hubPos);
+        }
+        const approxSize = anchorBox.isEmpty() ? new THREE.Vector3(24, 16, 24) : anchorBox.getSize(new THREE.Vector3());
+        // Seat the hub cleanly near the top-center of the robot so its 6 side ports face the chassis cables
+        hubPos.y = anchorBox.isEmpty() ? 4 : Math.max(anchorBox.max.y - 2, hubPos.y + Math.max(2, approxSize.y * 0.2));
+
+        const fallbackCandidates = ['45601c01', '67718c01', '67351c01', '95646c01'];
+        let fallbackHubId: string | null = null;
+        for (const cand of fallbackCandidates) {
+          if (assetsMap.has(cand)) {
+            fallbackHubId = cand;
+            break;
+          }
+          const fetched = await fetchSinglePart(cand);
+          if (disposed) return;
+          if (fetched) {
+            assetsMap.set(cand, fetched);
+            fallbackHubId = cand;
+            break;
+          }
+        }
+
+        if (fallbackHubId) {
+          const hubMatrix = new THREE.Matrix4().makeTranslation(hubPos.x, hubPos.y, hubPos.z);
+          // glTF .glb vertices are stored in metres; cancel GLB_METRES_TO_SCENE scaling just like ldrawMatrixToSceneMatrix
+          hubMatrix.multiply(new THREE.Matrix4().makeScale(250, 250, 250));
+          resolvedPlacements.push({
+            resolvedId: fallbackHubId,
+            rawPartName: `${fallbackHubId}.dat`,
+            colorCode: 15, // Authentic white SPIKE Prime hub housing (yellow bottom is baked inside the .glb)
+            step: 1,
+            sceneMatrix: hubMatrix,
+            origin: hubPos.clone(),
+          });
+          if (!partDescriptions.has(fallbackHubId)) {
+            partDescriptions.set(fallbackHubId, 'Electric Powered Up 6 Port Hub (SPIKE Prime)');
+          }
+        }
+      }
 
       setLoadingProgress(92);
       setLoadingStatus(t('studio.assembling', '3D 모델 최적화 조립 중...'));

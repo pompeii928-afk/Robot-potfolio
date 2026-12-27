@@ -293,14 +293,158 @@ function checkCatalogWithAliases(id: string, catalog: LdrawCatalog): string | nu
   return null;
 }
 
+// Official BrickLink Studio 2.0 / LEGO Set / Education ID mappings to verified ldrawjs-db .glb parts
+const STUDIO_ELECTRONIC_ALIASES: Record<string, string> = {
+  // SPIKE Prime Large Hub (6-port, yellow bottom) — Studio 2.0 exports 53444 / 53444c01
+  '53444': '45601c01',
+  '53444c01': '45601c01',
+  '53444c02': '45601c01',
+  '53444p01': '45601p01',
+  '53444pb01': '45601p01',
+  '53444pb02': '45601p02',
+  '45601c02': '45601c01',
+  '45601pb01': '45601p01',
+  '45601pb02': '45601p02',
+  'u9393c01': '45601',
+  'u9393c02': '45601c01',
+  'u9393p01c01': '45601p01',
+  'u9393p02c01': '45601p02',
+  // Mindstorms Robot Inventor Large Hub (dark turquoise bottom)
+  '67718c02': '67718c01',
+  '67718pb01': '67718p01',
+  '51515hub': '67718c01',
+  // SPIKE Essential Small Hub (2-port, yellow bottom)
+  '45609': '67351c01',
+  '45609c01': '67351c01',
+  '67351c02': '67351c01',
+  'bb1287': '67351c01',
+  'bb1287c01': '67351c01',
+  // Technic Control+ / Powered Up Hubs
+  '88012': '22127',
+  '88012c01': '22127',
+  '22127c01': '22127',
+  'bb0961': '22127',
+  'bb0961c01': '22127',
+  'bb0961c02': '22127',
+  'bb0891': '22127',
+  'bb0891c01': '22127',
+  '88009': '28738',
+  '88009c01': '28738',
+  '28738c01': '28738',
+  '19071c01': '19071',
+  // EV3 / NXT Intelligent Bricks
+  '45500': '95646c01',
+  '45500c01': '95646c01',
+  'bb0595': '95646c01',
+  'bb0595c01': '95646c01',
+  '95646c02': '95646c01',
+  // SPIKE Prime / Essential / Technic Motors
+  '45602': '54675c01',
+  '45602c01': '54675c01',
+  '54675c02': '54675c01',
+  '88017': '54675c01',
+  '88017c01': '54675c01',
+  '45603': '54696p01c01',
+  '45603c01': '54696p01c01',
+  '54696c01': '54696p01c01',
+  '54696c02': '54696p02c01',
+  '88018': '54696p02c01',
+  '88018c01': '54696p02c01',
+  '45607': '68488c01',
+  '45607c01': '68488c01',
+  '88013': '22169',
+  '88013c01': '22169',
+  '88014': '22172',
+  '88014c01': '22172',
+  '45303': '21980',
+  '45303c01': '21980',
+  // SPIKE Prime Sensors
+  '45604': '37316c01',
+  '45604c01': '37316c01',
+  '45605': '37308c01',
+  '45605c01': '37308c01',
+  '45606': '37312c01',
+  '45606c01': '37312c01',
+  // EV3 Motors & Sensors
+  '45502': '95658',
+  '45502c01': '95658',
+  '45503': '99455',
+  '45503c01': '99455',
+  '45504': '95652',
+  '45504c01': '95652',
+  '45506': '95650',
+  '45506c01': '95650',
+  '45507': '95648',
+  '45507c01': '95648',
+  '45509': '95654',
+  '45509c01': '95654',
+};
+
+function resolveElectronicFallback(rawName: string, baseOnly: string, catalog: LdrawCatalog): string | null {
+  // 1. Direct Studio / BrickLink electronic part mapping
+  const direct = STUDIO_ELECTRONIC_ALIASES[baseOnly];
+  if (direct) {
+    const hit = checkCatalogWithAliases(direct, catalog);
+    if (hit) return hit;
+    return direct;
+  }
+
+  // 2. Strip common trailing suffixes (_0, a, b, pb01, c01) and check alias table again
+  const strippedVariants = [
+    baseOnly.replace(/^bl_?/i, ''),
+    baseOnly.replace(/[_-]\d+$/i, ''),
+    baseOnly.replace(/pb\d+$/i, ''),
+    baseOnly.replace(/p\d+[a-z0-9]*$/i, ''),
+    baseOnly.replace(/c\d+$/i, ''),
+    baseOnly.replace(/([a-z])$/i, ''),
+  ];
+  const digits = baseOnly.match(/^(\d{4,6})/);
+  if (digits) strippedVariants.push(digits[1]);
+
+  for (const v of strippedVariants) {
+    if (!v) continue;
+    const mapped = STUDIO_ELECTRONIC_ALIASES[v];
+    if (mapped) {
+      const hit = checkCatalogWithAliases(mapped, catalog);
+      if (hit) return hit;
+      return mapped;
+    }
+  }
+
+  // 3. Name-based safety net for custom/unofficial Studio hub filenames
+  const full = `${rawName} ${baseOnly}`.toLowerCase();
+  if (/\b(wheel|rim|tyre|tire|hubcap|steering|portal|axle|pin|connector|gear|turntable)\b/.test(full)) {
+    return null;
+  }
+  if (/(spike.*hub|large.*hub|hub.*large|6.*port.*hub|53444|67718|45601|spikehub|robot.*inventor.*hub)/.test(full)) {
+    return checkCatalogWithAliases(full.includes('67718') || full.includes('inventor') ? '67718c01' : '45601c01', catalog) || '45601c01';
+  }
+  if (/(small.*hub|essential.*hub|2.*port.*hub|45609|67351)/.test(full)) {
+    return checkCatalogWithAliases('67351c01', catalog) || '67351c01';
+  }
+  if (/(technic.*hub|control\+.*hub|bb0961|bb0891|88012|22127)/.test(full)) {
+    return checkCatalogWithAliases('22127', catalog) || '22127';
+  }
+  if (/(ev3.*brick|intelligent.*brick|programmable.*brick|95646|45500)/.test(full)) {
+    return checkCatalogWithAliases('95646c01', catalog) || '95646c01';
+  }
+  if (/(powered.*up.*hub|city.*hub|88009|28738)/.test(full)) {
+    return checkCatalogWithAliases('28738', catalog) || '28738';
+  }
+  return null;
+}
+
 export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | null {
   const normalized = normalizePartId(rawName);
   if (!normalized) return null;
 
-  // If catalog failed to load transiently, pass through normalized id so .glb fetch can still succeed
+  const baseOnly = normalized.split('/').pop() || normalized;
+
+  // If catalog failed to load transiently, map known Studio IDs first, otherwise pass through
   if (catalog.partSet.size === 0) {
     if (/\.(ldr|mpd)$/i.test(rawName.trim())) return null;
-    return normalized.split('/').pop() || normalized;
+    if (STUDIO_ELECTRONIC_ALIASES[baseOnly]) return STUDIO_ELECTRONIC_ALIASES[baseOnly];
+    return baseOnly;
   }
 
   // 1. Exact & alias chain lookup
@@ -308,11 +452,14 @@ export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | 
   if (exact) return exact;
 
   // 2. Basename without folder prefix
-  const baseOnly = normalized.split('/').pop() || normalized;
   const baseHit = checkCatalogWithAliases(baseOnly, catalog);
   if (baseHit) return baseHit;
 
-  // 3. Common Studio 2.0 / BrickLink suffix fallbacks (e.g. 3001_0 -> 3001, 54696pb01 -> 54696p01, 32278a -> 32278)
+  // 3. Direct Studio / BrickLink electronic part lookup (before generic suffix stripping turns 53444c01 into nothing)
+  const electronicHit = resolveElectronicFallback(rawName, baseOnly, catalog);
+  if (electronicHit) return electronicHit;
+
+  // 4. Common Studio 2.0 / BrickLink suffix fallbacks (e.g. 3001_0 -> 3001, 54696pb01 -> 54696p01, 32278a -> 32278)
   const candidates: string[] = [];
   const push = (v: string) => {
     if (v && v !== baseOnly && !candidates.includes(v)) candidates.push(v);
@@ -384,8 +531,11 @@ function parseGlbBuffer(partId: string, buffer: ArrayBuffer): Promise<LoadedPart
   });
 }
 
-async function fetchSinglePart(partId: string): Promise<LoadedPartAsset | null> {
-  if (partAssetCache.has(partId)) return partAssetCache.get(partId) ?? null;
+export async function fetchSinglePart(partId: string): Promise<LoadedPartAsset | null> {
+  if (partAssetCache.has(partId)) {
+    const cached = partAssetCache.get(partId);
+    if (cached) return cached;
+  }
 
   let buffer = await idbGet<ArrayBuffer>(STORE_PARTS, partId);
   if (!buffer) {
@@ -395,19 +545,21 @@ async function fetchSinglePart(partId: string): Promise<LoadedPartAsset | null> 
         res = await fetch(`${LDRAW_DB_MIRROR}parts/${encodeURIComponent(partId)}.glb`);
       }
       if (!res.ok) {
-        partAssetCache.set(partId, null);
+        // Only cache definite 404s; don't lock out transient network failures
+        if (res.status === 404) {
+          partAssetCache.set(partId, null);
+        }
         return null;
       }
       buffer = await res.arrayBuffer();
       void idbPut(STORE_PARTS, partId, buffer);
     } catch {
-      partAssetCache.set(partId, null);
       return null;
     }
   }
 
   const asset = await parseGlbBuffer(partId, buffer);
-  partAssetCache.set(partId, asset);
+  if (asset) partAssetCache.set(partId, asset);
   return asset;
 }
 

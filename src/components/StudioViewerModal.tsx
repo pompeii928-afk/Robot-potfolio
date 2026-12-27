@@ -847,22 +847,31 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
             origin,
           });
         }
-        return { parsed, missing, sampleUnmatched, resolved, unique };
+        const hasRealHub = resolved.some(
+          (rp) =>
+            classifyElectronicPart(rp.resolvedId, rp.rawPartName, catalog.descriptions.get(rp.resolvedId) || '') ===
+            'hub'
+        );
+        return { parsed, missing, sampleUnmatched, resolved, unique, hasRealHub };
       };
 
       let match = resolveAssemblyFromText(ldrText);
 
-      // If cached LDR (e.g. legacy model2.ldr/modelv2.ldr from an earlier upload) yielded 0 parts,
-      // automatically extract and try standard model.ldr directly from the original .io archive.
-      if (match.unique.size === 0 && file.name.toLowerCase().endsWith('.io')) {
+      // Scan standard model.ldr & all other .ldr/.mpd entries inside the original .io archive
+      // whenever cached LDR yielded 0 parts OR missed the real hub placement (e.g. from legacy model2.ldr/modelv2.ldr).
+      if ((!match.hasRealHub || match.unique.size === 0) && file.name.toLowerCase().endsWith('.io')) {
         setLoadingStatus(t('studio.checkingModelLdr', '원본 .io에서 표준 model.ldr 확인 중...'));
         const candidates = await fetchStudioCandidateLdrTexts(file);
         if (disposed) return;
         for (const cand of candidates) {
           const candMatch = resolveAssemblyFromText(cand.text);
-          if (candMatch.unique.size > match.unique.size) {
+          const betterHub = candMatch.hasRealHub && !match.hasRealHub;
+          const betterParts = candMatch.hasRealHub === match.hasRealHub && candMatch.unique.size > match.unique.size;
+          if (betterHub || betterParts || (match.unique.size === 0 && candMatch.unique.size > 0)) {
             match = candMatch;
-            if (candMatch.unique.size > 0) break;
+            if (candMatch.hasRealHub && candMatch.unique.size > 0 && cand.entryName.toLowerCase() === 'model.ldr') {
+              break;
+            }
           }
         }
       }
@@ -915,65 +924,44 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       );
       if (disposed) return;
 
-      // Guarantee that a real 3D hub mesh ALWAYS renders even if the source file omitted or masked the hub ID
-      const hasLoadedHub = resolvedPlacements.some(
-        (rp) =>
-          assetsMap.has(rp.resolvedId) &&
-          classifyElectronicPart(rp.resolvedId, rp.rawPartName, partDescriptions.get(rp.resolvedId) || '') === 'hub'
-      );
+      // Upgrade partial hub entries (e.g. battery 45610/67704 or shell u9393/u9402) to the complete hub mesh
+      // at that EXACT Studio 2.0 placement matrix so ports A-F sit at the true CAD position and orientation.
+      const isFullHubId = (id: string) =>
+        /^(45601|67718|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+      const hasFullHubLoaded = resolvedPlacements.some((rp) => assetsMap.has(rp.resolvedId) && isFullHubId(rp.resolvedId));
 
-      if (!hasLoadedHub) {
-        // Compute centroid from detected peripherals if present, otherwise from all resolved parts
-        const anchorBox = new THREE.Box3();
-        const periphOrigins: THREE.Vector3[] = [];
-        for (const rp of resolvedPlacements) {
-          if (!assetsMap.has(rp.resolvedId)) continue;
-          anchorBox.expandByPoint(rp.origin);
-          const role = classifyElectronicPart(rp.resolvedId, rp.rawPartName, partDescriptions.get(rp.resolvedId) || '');
-          if (role && role !== 'hub') periphOrigins.push(rp.origin);
-        }
-        const hubPos = new THREE.Vector3();
-        if (periphOrigins.length > 0) {
-          periphOrigins.forEach((pt) => hubPos.add(pt));
-          hubPos.divideScalar(periphOrigins.length);
-        } else if (!anchorBox.isEmpty()) {
-          anchorBox.getCenter(hubPos);
-        }
-        const approxSize = anchorBox.isEmpty() ? new THREE.Vector3(24, 16, 24) : anchorBox.getSize(new THREE.Vector3());
-        // Seat the hub cleanly near the top-center of the robot so its 6 side ports face the chassis cables
-        hubPos.y = anchorBox.isEmpty() ? 4 : Math.max(anchorBox.max.y - 2, hubPos.y + Math.max(2, approxSize.y * 0.2));
+      if (!hasFullHubLoaded) {
+        const subHubEntry = resolvedPlacements.find(
+          (rp) =>
+            classifyElectronicPart(rp.resolvedId, rp.rawPartName, partDescriptions.get(rp.resolvedId) || '') === 'hub'
+        );
+        const targetHubId =
+          subHubEntry && /67704/.test(subHubEntry.resolvedId.toLowerCase()) ? '67718c01' : '45601c01';
 
-        const fallbackCandidates = ['45601c01', '67718c01', '67351c01', '95646c01'];
-        let fallbackHubId: string | null = null;
-        for (const cand of fallbackCandidates) {
-          if (assetsMap.has(cand)) {
-            fallbackHubId = cand;
-            break;
-          }
-          const fetched = await fetchSinglePart(cand);
+        if (subHubEntry) {
+          // Place full hub mesh at the EXACT Studio 2.0 position & rotation of the detected hub sub-part
+          const fetched = assetsMap.get(targetHubId) || (await fetchSinglePart(targetHubId));
           if (disposed) return;
           if (fetched) {
-            assetsMap.set(cand, fetched);
-            fallbackHubId = cand;
-            break;
+            assetsMap.set(targetHubId, fetched);
+            resolvedPlacements.push({
+              resolvedId: targetHubId,
+              rawPartName: `${targetHubId}.dat`,
+              colorCode: 15,
+              step: subHubEntry.step,
+              sceneMatrix: subHubEntry.sceneMatrix.clone(),
+              origin: subHubEntry.origin.clone(),
+            });
+            if (!partDescriptions.has(targetHubId)) {
+              partDescriptions.set(targetHubId, 'Electric Powered Up 6 Port Hub (SPIKE Prime)');
+            }
           }
-        }
-
-        if (fallbackHubId) {
-          const hubMatrix = new THREE.Matrix4().makeTranslation(hubPos.x, hubPos.y, hubPos.z);
-          // glTF .glb vertices are stored in metres; cancel GLB_METRES_TO_SCENE scaling just like ldrawMatrixToSceneMatrix
-          hubMatrix.multiply(new THREE.Matrix4().makeScale(250, 250, 250));
-          resolvedPlacements.push({
-            resolvedId: fallbackHubId,
-            rawPartName: `${fallbackHubId}.dat`,
-            colorCode: 15, // Authentic white SPIKE Prime hub housing (yellow bottom is baked inside the .glb)
-            step: 1,
-            sceneMatrix: hubMatrix,
-            origin: hubPos.clone(),
+        } else {
+          // No hub ID or sub-part appeared anywhere in the Studio archive — log unmatched IDs for diagnostics
+          console.warn('[StudioViewer] Hub part ID not found in Studio 2.0 file; unmatched sample:', {
+            file: file.name,
+            unmatched: Array.from(missingSet).slice(0, 20),
           });
-          if (!partDescriptions.has(fallbackHubId)) {
-            partDescriptions.set(fallbackHubId, 'Electric Powered Up 6 Port Hub (SPIKE Prime)');
-          }
         }
       }
 

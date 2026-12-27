@@ -338,20 +338,20 @@ const STUDIO_ELECTRONIC_ALIASES: Record<string, string> = {
   'bb0595': '95646c01',
   'bb0595c01': '95646c01',
   '95646c02': '95646c01',
-  // SPIKE Prime / Essential / Technic Motors
-  '45602': '54675c01',
-  '45602c01': '54675c01',
-  '54675c02': '54675c01',
-  '88017': '54675c01',
-  '88017c01': '54675c01',
-  '45603': '54696p01c01',
-  '45603c01': '54696p01c01',
-  '54696c01': '54696p01c01',
-  '54696c02': '54696p02c01',
-  '88018': '54696p02c01',
-  '88018c01': '54696p02c01',
-  '45607': '68488c01',
-  '45607c01': '68488c01',
+  // SPIKE Prime / Essential / Technic Motors (clean socket variants so cables attach flush to ldraw:511 boots)
+  '45602': '54675',
+  '45602c01': '54675',
+  '54675c02': '54675',
+  '88017': '54675',
+  '88017c01': '54675',
+  '45603': '54696p01',
+  '45603c01': '54696p01',
+  '54696c01': '54696p01',
+  '54696c02': '54696p02',
+  '88018': '54696p02',
+  '88018c01': '54696p02',
+  '45607': '68488',
+  '45607c01': '68488',
   '88013': '22169',
   '88013c01': '22169',
   '88014': '22172',
@@ -359,12 +359,12 @@ const STUDIO_ELECTRONIC_ALIASES: Record<string, string> = {
   '45303': '21980',
   '45303c01': '21980',
   // SPIKE Prime Sensors
-  '45604': '37316c01',
-  '45604c01': '37316c01',
-  '45605': '37308c01',
-  '45605c01': '37308c01',
-  '45606': '37312c01',
-  '45606c01': '37312c01',
+  '45604': '37316',
+  '45604c01': '37316',
+  '45605': '37308',
+  '45605c01': '37308',
+  '45606': '37312',
+  '45606c01': '37312',
   // EV3 Motors & Sensors
   '45502': '95658',
   '45502c01': '95658',
@@ -434,11 +434,28 @@ function resolveElectronicFallback(rawName: string, baseOnly: string, catalog: L
   return null;
 }
 
+const CLEAN_PERIPHERAL_SWAP: Record<string, string> = {
+  '37308c01': '37308',
+  '37316c01': '37316',
+  '37312c01': '37312',
+  '54675c01': '54675',
+  '54696p01c01': '54696p01',
+  '54696p02c01': '54696p02',
+  '68488c01': '68488',
+};
+
 export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | null {
   const normalized = normalizePartId(rawName);
   if (!normalized) return null;
 
   const baseOnly = normalized.split('/').pop() || normalized;
+
+  // Swap SPIKE motor/sensor coiled-stub variants (c01) for clean single-boot parts
+  // so only the authentic flat ribbon cable runs from the sensor boot to the hub port.
+  if (CLEAN_PERIPHERAL_SWAP[baseOnly]) {
+    const clean = CLEAN_PERIPHERAL_SWAP[baseOnly];
+    return checkCatalogWithAliases(clean, catalog) || clean;
+  }
 
   // If catalog failed to load transiently, map known Studio IDs first, otherwise pass through
   if (catalog.partSet.size === 0) {

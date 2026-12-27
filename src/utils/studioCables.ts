@@ -193,8 +193,16 @@ export function classifyElectronicPart(
 }
 
 function deduplicateNodes(nodes: ElectronicNode[], radius: number): ElectronicNode[] {
+  const isBatteryOnly = (id: string) => /^(45610|67704|66757|u9402|u9399)/.test(id.toLowerCase());
+  const isFullHub = (id: string) => /^(45601|67718|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+  // Sort so full hub assemblies always win over battery/lid sub-parts during deduplication
+  const sorted = [...nodes].sort((a, b) => {
+    const sa = a.role === 'hub' ? (isFullHub(a.partId) ? 0 : isBatteryOnly(a.partId) ? 2 : 1) : 0;
+    const sb = b.role === 'hub' ? (isFullHub(b.partId) ? 0 : isBatteryOnly(b.partId) ? 2 : 1) : 0;
+    return sa - sb;
+  });
   const result: ElectronicNode[] = [];
-  for (const n of nodes) {
+  for (const n of sorted) {
     const dup = result.find((r) => r.role === n.role && r.origin.distanceTo(n.origin) < radius);
     if (!dup) {
       result.push(n);
@@ -217,23 +225,209 @@ function extractAxes(mat: THREE.Matrix4): { right: THREE.Vector3; up: THREE.Vect
   return { right, up, forward };
 }
 
-const ROLE_RING_COLORS: Record<Exclude<ElectronicRole, 'hub'>, number> = {
-  color: 0x0d9488,    // muted teal accent collar
-  distance: 0x2563eb, // slate-blue accent collar
-  force: 0x8b7a61,    // warm taupe accent collar
-  motor: 0x71717a,    // brushed slate collar
-};
+function localToWorldPoint(node: ElectronicNode, local: readonly [number, number, number]): THREE.Vector3 {
+  return node.origin
+    .clone()
+    .addScaledVector(node.right, local[0])
+    .addScaledVector(node.up, local[1])
+    .addScaledVector(node.forward, local[2]);
+}
 
-const ROLE_CABLE_COLORS: Record<Exclude<ElectronicRole, 'hub'>, number> = {
-  color: 0x3b3d42,
-  distance: 0x363a42,
-  force: 0x413e3b,
-  motor: 0x4a4d52,
-};
+function localToWorldDir(node: ElectronicNode, local: readonly [number, number, number]): THREE.Vector3 {
+  const v = new THREE.Vector3()
+    .addScaledVector(node.right, local[0])
+    .addScaledVector(node.up, local[1])
+    .addScaledVector(node.forward, local[2]);
+  if (v.lengthSq() < 1e-6) return node.right.clone();
+  return v.normalize();
+}
+
+interface PortSocketDef {
+  id: string;
+  kind: 'any' | 'motor' | 'sensor';
+  sideKey: string;
+  pos: readonly [number, number, number];
+  dir: readonly [number, number, number];
+}
+
+// Exact port socket centers extracted directly from ldrawjs-db .glb metallic contact pins (ldraw:334)
+const SPIKE_LARGE_HUB_PORTS: PortSocketDef[] = [
+  { id: 'A', kind: 'any', sideKey: 'L', pos: [-6.65, 6.48, -4.0], dir: [-1, 0, 0] },
+  { id: 'B', kind: 'any', sideKey: 'R', pos: [6.65, 6.48, -4.0], dir: [1, 0, 0] },
+  { id: 'C', kind: 'any', sideKey: 'L', pos: [-6.65, 6.48, 0.0], dir: [-1, 0, 0] },
+  { id: 'D', kind: 'any', sideKey: 'R', pos: [6.65, 6.48, 0.0], dir: [1, 0, 0] },
+  { id: 'E', kind: 'any', sideKey: 'L', pos: [-6.65, 6.48, 4.0], dir: [-1, 0, 0] },
+  { id: 'F', kind: 'any', sideKey: 'R', pos: [6.65, 6.48, 4.0], dir: [1, 0, 0] },
+];
+
+const SPIKE_SMALL_HUB_PORTS: PortSocketDef[] = [
+  { id: 'A', kind: 'any', sideKey: 'B', pos: [-4.0, 6.48, -4.6], dir: [0, 0, -1] },
+  { id: 'B', kind: 'any', sideKey: 'B', pos: [4.0, 6.48, -4.6], dir: [0, 0, -1] },
+];
+
+const CONTROL_PLUS_HUB_PORTS: PortSocketDef[] = [
+  { id: 'A', kind: 'any', sideKey: 'L', pos: [-4.75, 3.68, 2.0], dir: [-1, 0, 0] },
+  { id: 'B', kind: 'any', sideKey: 'R', pos: [4.75, 3.68, 2.0], dir: [1, 0, 0] },
+  { id: 'C', kind: 'any', sideKey: 'L', pos: [-4.75, 3.68, 6.0], dir: [-1, 0, 0] },
+  { id: 'D', kind: 'any', sideKey: 'R', pos: [4.75, 3.68, 6.0], dir: [1, 0, 0] },
+];
+
+const EV3_BRICK_PORTS: PortSocketDef[] = [
+  { id: 'A', kind: 'motor', sideKey: 'F', pos: [-5.7, -2.93, 12.9], dir: [0, 0, 1] },
+  { id: 'B', kind: 'motor', sideKey: 'F', pos: [-1.9, -2.93, 12.9], dir: [0, 0, 1] },
+  { id: 'C', kind: 'motor', sideKey: 'F', pos: [1.9, -2.93, 12.9], dir: [0, 0, 1] },
+  { id: 'D', kind: 'motor', sideKey: 'F', pos: [5.7, -2.93, 12.9], dir: [0, 0, 1] },
+  { id: '1', kind: 'sensor', sideKey: 'B', pos: [-5.7, -2.93, -12.9], dir: [0, 0, -1] },
+  { id: '2', kind: 'sensor', sideKey: 'B', pos: [-1.9, -2.93, -12.9], dir: [0, 0, -1] },
+  { id: '3', kind: 'sensor', sideKey: 'B', pos: [1.9, -2.93, -12.9], dir: [0, 0, -1] },
+  { id: '4', kind: 'sensor', sideKey: 'B', pos: [5.7, -2.93, -12.9], dir: [0, 0, -1] },
+];
+
+function getHubPortDefs(partId: string): PortSocketDef[] {
+  const id = partId.toLowerCase();
+  if (id.startsWith('95646') || id.startsWith('45500') || id.startsWith('bb0595')) {
+    return EV3_BRICK_PORTS;
+  }
+  if (id.startsWith('22127') || id.startsWith('88012') || id.startsWith('bb0961') || id.startsWith('bb0891')) {
+    return CONTROL_PLUS_HUB_PORTS;
+  }
+  if (id.startsWith('67351') || id.startsWith('45609') || id.startsWith('bb1287')) {
+    return SPIKE_SMALL_HUB_PORTS;
+  }
+  return SPIKE_LARGE_HUB_PORTS;
+}
+
+// Exact motor/sensor cable strain-relief socket positions extracted from ldrawjs-db .glb (ldraw:511)
+function getPeripheralSocket(node: ElectronicNode): { pos: readonly [number, number, number]; dir: readonly [number, number, number] } {
+  const id = node.partId.toLowerCase();
+  if (id.startsWith('54675') || id.startsWith('45602') || id.startsWith('88017')) {
+    return { pos: [0.0, -1.4, -14.16], dir: [0, 0, -1] }; // SPIKE Large Angular Motor
+  }
+  if (id.startsWith('54696') || id.startsWith('45603') || id.startsWith('88018')) {
+    return { pos: [0.0, 0.0, -14.26], dir: [0, 0, -1] }; // SPIKE Medium Angular Motor
+  }
+  if (id.startsWith('68488') || id.startsWith('45607')) {
+    return { pos: [0.0, 0.0, -6.36], dir: [0, 0, -1] }; // SPIKE Small Angular Motor
+  }
+  if (id.startsWith('37308') || id.startsWith('45605')) {
+    return { pos: [0.0, 0.0, -0.26], dir: [0, 0, -1] }; // SPIKE Color Sensor
+  }
+  if (id.startsWith('37316') || id.startsWith('45604')) {
+    return { pos: [0.0, -1.4, -0.26], dir: [0, 0, -1] }; // SPIKE Distance Sensor
+  }
+  if (id.startsWith('37312') || id.startsWith('45606')) {
+    return { pos: [0.0, 0.0, -4.26], dir: [0, 0, -1] }; // SPIKE Force Sensor
+  }
+  if (id.startsWith('95658') || id.startsWith('45502')) {
+    return { pos: [0.0, 4.0, -2.9], dir: [0, 0, -1] }; // EV3 Large Motor
+  }
+  if (id.startsWith('99455') || id.startsWith('45503')) {
+    return { pos: [0.0, -1.0, -18.1], dir: [0, 0, -1] }; // EV3 Medium Motor
+  }
+  if (id.startsWith('95650') || id.startsWith('95652') || id.startsWith('95648') || id.startsWith('99380') || id.startsWith('95654')) {
+    return { pos: [0.0, 3.0, -2.9], dir: [0, 0, -1] }; // EV3 Sensors
+  }
+  return { pos: [0.0, 0.0, -2.0], dir: [0, 0, -1] };
+}
+
+// Exact hub-end-only authentic LEGO SPIKE Prime LPF2 palette
+const SPIKE_CABLE_HEX = 0x52565c;   // Matte Medium-Dark Stone Gray 6-conductor flat ribbon
+const SPIKE_PLUG_HEX = 0xa0a5a9;    // Authentic Light Bluish Gray molded LPF2 connector body
+const SPIKE_LATCH_HEX = 0x5e6268;   // Dark Bluish Gray top release latch tab & strain relief
 
 /**
- * Procedurally constructs realistic bundled cables connecting every detected
- * SPIKE / EV3 / Powered Up hub port to all detected color sensors, distance/force/gyro sensors, and motors.
+ * Generates a twist-free rounded-flat 6-wire ribbon cable geometry (like a real LEGO SPIKE Prime cable)
+ * using parallel transport frames along a smooth Catmull-Rom curve.
+ */
+function buildFlatRibbonGeometry(
+  curve: THREE.CatmullRomCurve3,
+  segments: number,
+  width: number,
+  thickness: number
+): THREE.BufferGeometry {
+  const hw = width * 0.5;
+  const ht = thickness * 0.5;
+  // Rounded-flat cross-section profile (12 points) in local (x=width, y=thickness)
+  const profile: Array<[number, number]> = [
+    [-hw, 0],
+    [-hw * 0.88, ht * 0.78],
+    [-hw * 0.45, ht],
+    [0, ht * 0.96],
+    [hw * 0.45, ht],
+    [hw * 0.88, ht * 0.78],
+    [hw, 0],
+    [hw * 0.88, -ht * 0.78],
+    [hw * 0.45, -ht],
+    [0, -ht * 0.96],
+    [-hw * 0.45, -ht],
+    [-hw * 0.88, -ht * 0.78],
+  ];
+  const ringLen = profile.length;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const points = curve.getPoints(segments);
+  const tangents: THREE.Vector3[] = [];
+  for (let i = 0; i <= segments; i++) {
+    tangents.push(curve.getTangent(i / segments).normalize());
+  }
+
+  // Parallel transport frame to prevent ugly sudden flips along 3D curves
+  const up = new THREE.Vector3(0, 1, 0);
+  if (Math.abs(tangents[0].dot(up)) > 0.92) up.set(1, 0, 0);
+  let normal = new THREE.Vector3().crossVectors(tangents[0], up).normalize();
+  let binormal = new THREE.Vector3().crossVectors(tangents[0], normal).normalize();
+
+  const _q = new THREE.Quaternion();
+  const _p = new THREE.Vector3();
+
+  for (let i = 0; i <= segments; i++) {
+    if (i > 0) {
+      const prevT = tangents[i - 1];
+      const curT = tangents[i];
+      const dot = THREE.MathUtils.clamp(prevT.dot(curT), -1, 1);
+      if (dot < 0.99999) {
+        _q.setFromUnitVectors(prevT, curT);
+        normal.applyQuaternion(_q).normalize();
+      }
+      binormal.crossVectors(curT, normal).normalize();
+      normal.crossVectors(binormal, curT).normalize();
+    }
+
+    const pt = points[i];
+    const vCoord = i / segments;
+    for (let j = 0; j < ringLen; j++) {
+      const [px, py] = profile[j];
+      _p.copy(pt).addScaledVector(normal, px).addScaledVector(binormal, py);
+      positions.push(_p.x, _p.y, _p.z);
+      uvs.push(j / ringLen, vCoord);
+    }
+  }
+
+  for (let i = 0; i < segments; i++) {
+    const a0 = i * ringLen;
+    const b0 = (i + 1) * ringLen;
+    for (let j = 0; j < ringLen; j++) {
+      const jn = (j + 1) % ringLen;
+      indices.push(a0 + j, b0 + j, b0 + jn);
+      indices.push(a0 + j, b0 + jn, a0 + jn);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Procedurally constructs authentic LEGO SPIKE Prime / Mindstorms flat 6-wire ribbon cables.
+ * - Real hardware matches 1:1: ONE molded Light Bluish Gray LPF2 plug (with top release latch clip)
+ *   seated flush inside the exact hub port socket (A-F / 1-4).
+ * - The motor/sensor end emerges directly from its own molded ldraw:511 cable boot with ZERO extra plug/collar.
  */
 export function buildRobotCables(
   placements: CablePlacementInput[],
@@ -267,11 +461,10 @@ export function buildRobotCables(
     else peripheralsRaw.push(node);
   }
 
-  // Deduplicate multi-part sub-assemblies (e.g. motor housing + rotor + socket)
-  const hubs = deduplicateNodes(hubsRaw, 7.5);
-  const peripherals = deduplicateNodes(peripheralsRaw, 4.2);
+  // Strict deduplication: full hub body wins over battery/lid sub-parts; 1 cable per physical sensor/motor
+  const hubs = deduplicateNodes(hubsRaw, 8.0);
+  const peripherals = deduplicateNodes(peripheralsRaw, 5.0);
 
-  // If no peripherals found at all, nothing to wire
   if (peripherals.length === 0) {
     return {
       group,
@@ -285,7 +478,6 @@ export function buildRobotCables(
     };
   }
 
-  // Fallback virtual hub anchor when motors/sensors exist without an explicitly recognized hub ID
   const usedVirtualHub = hubs.length === 0;
   let fallbackHubOrigin: THREE.Vector3 | null = null;
   const effectiveHubs: ElectronicNode[] =
@@ -295,7 +487,6 @@ export function buildRobotCables(
           const centroid = new THREE.Vector3();
           for (const pe of peripherals) centroid.add(pe.origin);
           centroid.divideScalar(peripherals.length);
-          centroid.y += Math.max(4.0, modelMaxDim * 0.14);
           fallbackHubOrigin = centroid.clone();
           return [
             {
@@ -311,221 +502,187 @@ export function buildRobotCables(
           ];
         })();
 
-  // Shared plug & tie materials
+  // Authentic SPIKE Prime matte ABS / PVC materials (single realistic gray color, no fake colored rings)
+  const cableMat = new THREE.MeshStandardMaterial({
+    color: SPIKE_CABLE_HEX,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
   const plugBodyMat = new THREE.MeshStandardMaterial({
-    color: 0xe5e5e7,
-    roughness: 0.42,
-    metalness: 0.06,
+    color: SPIKE_PLUG_HEX,
+    roughness: 0.36,
+    metalness: 0.04,
   });
-  const bootMatCache = new Map<Exclude<ElectronicRole, 'hub'>, THREE.MeshStandardMaterial>();
-  const cableMatCache = new Map<Exclude<ElectronicRole, 'hub'>, THREE.MeshStandardMaterial>();
-  const tieMat = new THREE.MeshStandardMaterial({
-    color: 0x222225,
-    roughness: 0.68,
-    metalness: 0.12,
+  const latchMat = new THREE.MeshStandardMaterial({
+    color: SPIKE_LATCH_HEX,
+    roughness: 0.52,
+    metalness: 0.04,
   });
-  materials.push(plugBodyMat, tieMat);
+  materials.push(cableMat, plugBodyMat, latchMat);
 
-  const getBootMat = (role: Exclude<ElectronicRole, 'hub'>) => {
-    let m = bootMatCache.get(role);
-    if (!m) {
-      m = new THREE.MeshStandardMaterial({
-        color: ROLE_RING_COLORS[role],
-        roughness: 0.45,
-        metalness: 0.18,
-      });
-      bootMatCache.set(role, m);
-      materials.push(m);
-    }
-    return m;
-  };
+  // Authentic SPIKE Prime flat 6-wire ribbon dimensions (1 stud = 2.0 scene units)
+  const ribbonWidth = THREE.MathUtils.clamp(modelMaxDim * 0.0155, 0.44, 0.62);
+  const ribbonThickness = ribbonWidth * 0.44;
 
-  const getCableMat = (role: Exclude<ElectronicRole, 'hub'>) => {
-    let m = cableMatCache.get(role);
-    if (!m) {
-      m = new THREE.MeshStandardMaterial({
-        color: ROLE_CABLE_COLORS[role],
-        roughness: 0.72,
-        metalness: 0.06,
-      });
-      cableMatCache.set(role, m);
-      materials.push(m);
-    }
-    return m;
-  };
+  // Authentic LPF2 plug housing (ONLY placed on the Hub Port end — real SPIKE cables are hardwired on the sensor/motor end!)
+  // Local +X = outward cable direction, +Y = top latch side
+  const plugBodyGeo = new THREE.BoxGeometry(1.75, 1.12, 1.48);
+  const latchTabGeo = new THREE.BoxGeometry(1.05, 0.34, 0.62);
+  const strainReliefGeo = new THREE.BoxGeometry(0.68, ribbonThickness * 1.45, ribbonWidth * 1.28);
+  geometries.push(plugBodyGeo, latchTabGeo, strainReliefGeo);
 
-  // Scale cable thickness nicely relative to model size (1 stud = 2.0 scene units)
-  const cableRadius = THREE.MathUtils.clamp(modelMaxDim * 0.011, 0.24, 0.42);
-  const plugGeo = new THREE.BoxGeometry(cableRadius * 4.4, cableRadius * 2.8, cableRadius * 3.6);
-  const collarGeo = new THREE.CylinderGeometry(cableRadius * 1.48, cableRadius * 1.48, cableRadius * 2.2, 10);
-  const tieGeo = new THREE.TorusGeometry(cableRadius * 2.35, cableRadius * 0.42, 8, 18);
-  geometries.push(plugGeo, collarGeo, tieGeo);
-
-  // Exact exterior side-flank dimensions measured from official ldrawjs-db .glb hubs (1 stud = 2.0 scene units)
-  const getHubFlankSpec = (partId: string) => {
-    const id = partId.toLowerCase();
-    if (id.startsWith('95646') || id.startsWith('45500')) {
-      return { sideSpread: 9.0, fwdSpread: 5.5, upOffset: -3.2 }; // EV3 Brick: 18 x 12.7 x 27.8, center y=-4.45
-    }
-    if (id.startsWith('22127') || id.startsWith('88012') || id.startsWith('bb0961') || id.startsWith('bb0891')) {
-      return { sideSpread: 9.0, fwdSpread: 4.0, upOffset: 0.0 }; // Control+ Hub: 18 x 10 x 17.8, center y=0
-    }
-    if (id.startsWith('67351') || id.startsWith('45609')) {
-      return { sideSpread: 7.0, fwdSpread: 0.0, upOffset: 4.0 }; // Small Hub: 14 x 8 x 10, center y=4
-    }
-    return { sideSpread: 7.0, fwdSpread: 4.0, upOffset: 4.0 }; // SPIKE Prime / Robot Inventor 6-port Hub: 14 x 8 x 22, center y=4
-  };
-  const portSpecs = [
-    { side: -1, zFactor: -1 }, // A
-    { side: 1, zFactor: -1 },  // B
-    { side: -1, zFactor: 0 },  // C
-    { side: 1, zFactor: 0 },   // D
-    { side: -1, zFactor: 1 },  // E
-    { side: 1, zFactor: 1 },   // F
-  ];
-
-  // Track which hub ports are already used and count connections per flank for zip-tie bundle sleeves
-  const hubPortUsage = new Map<number, number>();
-  const bundlePointsByFlank = new Map<string, THREE.Vector3[]>();
+  const usedPortsByHub = new Map<number, Set<number>>();
 
   const _upY = new THREE.Vector3(0, 1, 0);
-  const _quat = new THREE.Quaternion();
+  const _basisMat = new THREE.Matrix4();
+  const _xDir = new THREE.Vector3();
+  const _yDir = new THREE.Vector3();
+  const _zDir = new THREE.Vector3();
 
   let cableCount = 0;
 
   peripherals.forEach((pe, peIdx) => {
     const pRole = pe.role as Exclude<ElectronicRole, 'hub'>;
+    const peSock = getPeripheralSocket(pe);
+    const targetAnchor = localToWorldPoint(pe, peSock.pos);
+    const targetDir = localToWorldDir(pe, peSock.dir);
 
     // Pick nearest hub
     let bestHubIdx = 0;
     let bestHubDist = Infinity;
     effectiveHubs.forEach((h, hIdx) => {
-      const d = h.origin.distanceTo(pe.origin);
+      const d = h.origin.distanceTo(targetAnchor);
       if (d < bestHubDist) {
         bestHubDist = d;
         bestHubIdx = hIdx;
       }
     });
     const hub = effectiveHubs[bestHubIdx];
-    const flank = getHubFlankSpec(hub.partId);
+    const portDefs = getHubPortDefs(hub.partId);
+    if (!usedPortsByHub.has(bestHubIdx)) usedPortsByHub.set(bestHubIdx, new Set());
+    const usedSet = usedPortsByHub.get(bestHubIdx)!;
 
-    // Pick best port on that hub (favoring the flank facing the peripheral)
-    const usedIdx = hubPortUsage.get(bestHubIdx) || 0;
-    hubPortUsage.set(bestHubIdx, usedIdx + 1);
-    const toPeripheral = pe.origin.clone().sub(hub.origin);
-    const prefersPositiveSide = toPeripheral.dot(hub.right) >= 0;
-    const candidateSpec =
-      usedIdx < portSpecs.length
-        ? (() => {
-            const preferred = portSpecs.filter((ps) => (ps.side > 0) === prefersPositiveSide);
-            return preferred[Math.floor(usedIdx / 2) % preferred.length] || portSpecs[usedIdx];
-          })()
-        : portSpecs[usedIdx % portSpecs.length];
+    // Pick closest free real port socket (EV3 keeps motors on A-D front, sensors on 1-4 back)
+    const desiredKind = pRole === 'motor' ? 'motor' : 'sensor';
+    const pickBestPort = (requireFree: boolean, requireKind: boolean) => {
+      let bestIdx = 0;
+      let bestScore = Infinity;
+      let bestPos = localToWorldPoint(hub, portDefs[0].pos);
+      let bestDir = localToWorldDir(hub, portDefs[0].dir);
 
-    const sideDir = hub.right.clone().multiplyScalar(candidateSpec.side);
-    const portAnchor = hub.origin
+      portDefs.forEach((pd, idx) => {
+        if (requireFree && usedSet.has(idx)) return;
+        if (requireKind && pd.kind !== 'any' && pd.kind !== desiredKind) return;
+        const wp = localToWorldPoint(hub, pd.pos);
+        const wd = localToWorldDir(hub, pd.dir);
+        const d = wp.distanceTo(targetAnchor);
+        const toTarget = targetAnchor.clone().sub(wp).normalize();
+        const facingBonus = toTarget.dot(wd) * 4.0;
+        const score = d - facingBonus;
+        if (score < bestScore) {
+          bestScore = score;
+          bestIdx = idx;
+          bestPos = wp;
+          bestDir = wd;
+        }
+      });
+
+      return { idx: bestIdx, def: portDefs[bestIdx], pos: bestPos, dir: bestDir };
+    };
+
+    const hasMatchingFree = portDefs.some((pd, i) => !usedSet.has(i) && (pd.kind === 'any' || pd.kind === desiredKind));
+    const hasAnyFree = usedSet.size < portDefs.length;
+    const chosen = hasMatchingFree
+      ? pickBestPort(true, true)
+      : hasAnyFree
+      ? pickBestPort(true, false)
+      : pickBestPort(false, false);
+
+    usedSet.add(chosen.idx);
+
+    const portAnchor = chosen.pos;
+    const portDir = chosen.dir;
+
+    // Seat the single authentic LPF2 plug body flush inside the hub port socket
+    const plugCenter = portAnchor.clone().addScaledVector(portDir, 0.35);
+    const reliefCenter = plugCenter.clone().addScaledVector(portDir, 1.05);
+    const cableStart = plugCenter.clone().addScaledVector(portDir, 1.25);
+
+    const portExit = cableStart
       .clone()
-      .addScaledVector(hub.right, candidateSpec.side * flank.sideSpread)
-      .addScaledVector(hub.forward, candidateSpec.zFactor * flank.fwdSpread)
-      .addScaledVector(hub.up, flank.upOffset);
+      .addScaledVector(portDir, 2.0 + (peIdx % 2) * 0.45)
+      .addScaledVector(hub.up, -0.25 - (peIdx % 3) * 0.22);
 
-    // Subtle exit vector leaving the hub port perpendicular to the flank
-    const portExit = portAnchor
+    // Sensor/motor end emerges straight out of the part's real molded ldraw:511 boot — NO extra plug or collar!
+    const targetExit = targetAnchor
       .clone()
-      .addScaledVector(sideDir, 2.0 + (peIdx % 2) * 0.55)
-      .addScaledVector(hub.up, -0.35 - (peIdx % 3) * 0.28);
+      .addScaledVector(targetDir, 1.8 + (peIdx % 2) * 0.35);
 
-    // Target socket point on the motor/sensor, pulled slightly toward the hub
-    const dirToHub = hub.origin.clone().sub(pe.origin);
-    const dist = dirToHub.length();
-    if (dist < 0.8) return;
-    dirToHub.normalize();
+    const dist = portExit.distanceTo(targetExit);
+    if (dist < 0.2) return;
 
-    const targetAnchor = pe.origin.clone().addScaledVector(dirToHub, Math.min(1.6, dist * 0.22));
-    const targetEntry = targetAnchor
-      .clone()
-      .addScaledVector(dirToHub, 1.8)
-      .add(new THREE.Vector3(0, 0.9, 0));
-
-    // Organic sagging / bundled mid control point arcing naturally along the chassis
-    const mid1 = portExit.clone().lerp(targetEntry, 0.34);
-    const mid2 = portExit.clone().lerp(targetEntry, 0.68);
-
-    const lateralAxis = new THREE.Vector3().crossVectors(dirToHub, _upY);
+    const dirBetween = targetExit.clone().sub(portExit);
+    const lateralAxis = new THREE.Vector3().crossVectors(dirBetween, _upY);
     if (lateralAxis.lengthSq() < 1e-4) lateralAxis.set(1, 0, 0);
     else lateralAxis.normalize();
 
-    const bundleSway = ((peIdx % 3) - 1) * 0.9;
-    const archHeight = THREE.MathUtils.clamp(dist * 0.14, 1.1, 4.2);
+    const bundleSway = ((peIdx % 3) - 1) * 0.55;
+    const archHeight = THREE.MathUtils.clamp(dist * 0.13, 0.8, 3.4);
 
-    mid1.addScaledVector(sideDir, 0.9);
-    mid1.addScaledVector(lateralAxis, bundleSway * 0.6);
-    mid1.y += archHeight * 0.62;
+    const mid1 = portExit.clone().lerp(targetExit, 0.33);
+    const mid2 = portExit.clone().lerp(targetExit, 0.67);
 
-    mid2.addScaledVector(lateralAxis, bundleSway * 0.35);
-    mid2.y -= Math.min(1.2, archHeight * 0.35);
+    mid1.addScaledVector(portDir, 0.55);
+    mid1.addScaledVector(lateralAxis, bundleSway * 0.5);
+    mid1.y += archHeight * 0.52;
+
+    mid2.addScaledVector(targetDir, 0.5);
+    mid2.addScaledVector(lateralAxis, bundleSway * 0.28);
+    mid2.y -= Math.min(0.85, archHeight * 0.25);
 
     const curve = new THREE.CatmullRomCurve3(
-      [portAnchor, portExit, mid1, mid2, targetEntry, targetAnchor],
+      [cableStart, portExit, mid1, mid2, targetExit, targetAnchor],
       false,
       'catmullrom',
-      0.55
+      0.52
     );
 
-    const tubeSegs = Math.max(24, Math.min(44, Math.round(dist * 1.4)));
-    const tubeGeo = new THREE.TubeGeometry(curve, tubeSegs, cableRadius, 8, false);
-    geometries.push(tubeGeo);
+    const segs = Math.max(26, Math.min(54, Math.round(dist * 1.7)));
+    const ribbonGeo = buildFlatRibbonGeometry(curve, segs, ribbonWidth, ribbonThickness);
+    geometries.push(ribbonGeo);
 
-    const cableMesh = new THREE.Mesh(tubeGeo, getCableMat(pRole));
+    const cableMesh = new THREE.Mesh(ribbonGeo, cableMat);
     cableMesh.castShadow = false;
     cableMesh.receiveShadow = true;
     group.add(cableMesh);
 
-    // Molded hub port connector plug
-    const hubPlug = new THREE.Mesh(plugGeo, plugBodyMat);
-    hubPlug.position.copy(portAnchor);
-    _quat.setFromUnitVectors(new THREE.Vector3(1, 0, 0), sideDir);
-    hubPlug.quaternion.copy(_quat);
+    // Build orthonormal frame for the Hub LPF2 plug: +X outward from port, +Y along hub's top surface
+    _xDir.copy(portDir).normalize();
+    _yDir.copy(hub.up);
+    if (Math.abs(_xDir.dot(_yDir)) > 0.9) _yDir.copy(hub.forward);
+    _zDir.crossVectors(_xDir, _yDir).normalize();
+    _yDir.crossVectors(_zDir, _xDir).normalize();
+    _basisMat.makeBasis(_xDir, _yDir, _zDir);
+
+    // 1. Light Bluish Gray LPF2 connector plug body
+    const hubPlug = new THREE.Mesh(plugBodyGeo, plugBodyMat);
+    hubPlug.position.copy(plugCenter);
+    hubPlug.quaternion.setFromRotationMatrix(_basisMat);
     group.add(hubPlug);
 
-    // Color-coded collar ring right at hub port exit
-    const hubCollar = new THREE.Mesh(collarGeo, getBootMat(pRole));
-    hubCollar.position.copy(portAnchor).addScaledVector(sideDir, cableRadius * 2.1);
-    _quat.setFromUnitVectors(_upY, sideDir);
-    hubCollar.quaternion.copy(_quat);
-    group.add(hubCollar);
+    // 2. Dark Bluish Gray release latch tab on the top face of the hub plug
+    const latch = new THREE.Mesh(latchTabGeo, latchMat);
+    latch.position.copy(plugCenter).addScaledVector(_xDir, 0.15).addScaledVector(_yDir, 0.62);
+    latch.quaternion.setFromRotationMatrix(_basisMat);
+    group.add(latch);
 
-    // Molded peripheral plug + color ring
-    const pePlug = new THREE.Mesh(plugGeo, plugBodyMat);
-    pePlug.position.copy(targetAnchor);
-    _quat.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dirToHub);
-    pePlug.quaternion.copy(_quat);
-    group.add(pePlug);
-
-    const peCollar = new THREE.Mesh(collarGeo, getBootMat(pRole));
-    peCollar.position.copy(targetAnchor).addScaledVector(dirToHub, cableRadius * 2.0);
-    _quat.setFromUnitVectors(_upY, dirToHub);
-    peCollar.quaternion.copy(_quat);
-    group.add(peCollar);
-
-    // Track flank bundling points for subtle cable tie rings
-    const flankKey = `${bestHubIdx}:${candidateSpec.side > 0 ? 'R' : 'L'}`;
-    if (!bundlePointsByFlank.has(flankKey)) bundlePointsByFlank.set(flankKey, []);
-    bundlePointsByFlank.get(flankKey)!.push(portExit.clone());
+    // 3. Tapered flat strain-relief collar right where the ribbon cable enters the hub plug
+    const relief = new THREE.Mesh(strainReliefGeo, latchMat);
+    relief.position.copy(reliefCenter);
+    relief.quaternion.setFromRotationMatrix(_basisMat);
+    group.add(relief);
 
     cableCount += 1;
-  });
-
-  // Add subtle matte zip-tie bundle sleeve rings where 2+ cables exit the same hub flank
-  bundlePointsByFlank.forEach((pts) => {
-    if (pts.length < 2) return;
-    const avg = new THREE.Vector3();
-    pts.forEach((p) => avg.add(p));
-    avg.divideScalar(pts.length);
-    const tie = new THREE.Mesh(tieGeo, tieMat);
-    tie.position.copy(avg);
-    tie.rotation.y = Math.PI / 2;
-    group.add(tie);
   });
 
   return {

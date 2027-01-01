@@ -13,6 +13,7 @@ import {
   List,
   Maximize2,
   Minimize2,
+  Play,
 } from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -48,10 +49,40 @@ import {
   classifyElectronicPart,
   computeFallbackHubPose,
 } from '../utils/studioCables';
+import {
+  AnalyzedRobot,
+  MM_TO_SCENE,
+  analyzeRobotStructure,
+} from '../utils/robotKinematics';
+import {
+  BatchStats,
+  DriveInputs,
+  SimConfig,
+  SimState,
+  computeBodyLocalTransforms,
+  createDefaultSimConfig,
+  createInitialSimState,
+  isSimStateActive,
+  runHeadlessBatch,
+  stepSimulation,
+} from '../utils/robotPhysics';
+import {
+  PYTHON_PRESETS,
+  PythonCompileResult,
+  buildBatchControllerFromCommands,
+  compilePythonProgram,
+  createPythonRunnerState,
+  tickPythonRunner,
+} from '../utils/robotPythonRunner';
+import {
+  DEFAULT_DEBUG_FLAGS,
+  DebugOverlayFlags,
+  StudioSimPanel,
+} from './StudioSimPanel';
 
 interface StudioViewerModalProps {
   file: ProjectStudioFile | null;
-  initialMode?: 'preview' | '3d';
+  initialMode?: 'preview' | '3d' | 'sim';
   onClose: () => void;
 }
 
@@ -82,6 +113,7 @@ interface InstancedMeta {
   explodeOffsets: THREE.Vector3[];
   partIds: string[];
   colorCodes: number[];
+  bodyIds: string[];
 }
 
 interface EdgeLineRecord {
@@ -192,7 +224,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
   onClose,
 }) => {
   const { t } = useLanguage();
-  const [viewMode, setViewMode] = useState<'preview' | '3d'>(initialMode || 'preview');
+  const [viewMode, setViewMode] = useState<'preview' | '3d' | 'sim'>(initialMode || 'preview');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [ldrText, setLdrText] = useState<string | null>(null);
@@ -216,6 +248,24 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
   const [downloading, setDownloading] = useState(false);
   const [parsedCount, setParsedCount] = useState<number>(0);
 
+  // Simulation state (shares the EXACT same loaded InstancedMeshes — zero reload!)
+  const [simPanelOpen, setSimPanelOpen] = useState(true);
+  const [analyzedRobot, setAnalyzedRobot] = useState<AnalyzedRobot | null>(null);
+  const [simConfig, setSimConfig] = useState<SimConfig | null>(null);
+  const [simSnapshot, setSimSnapshot] = useState<SimState | null>(null);
+  const [simRunning, setSimRunning] = useState(false);
+  const [armFTargetDeg, setArmFTargetDeg] = useState(0);
+  const [armETargetDeg, setArmETargetDeg] = useState(0);
+  const [linkArms, setLinkArms] = useState(true);
+  const [pythonCode, setPythonCode] = useState(PYTHON_PRESETS.wro2026_mission.code);
+  const [pythonCompile, setPythonCompile] = useState<PythonCompileResult | null>(null);
+  const [pythonRunning, setPythonRunning] = useState(false);
+  const [pythonActiveLine, setPythonActiveLine] = useState(0);
+  const [pythonLogs, setPythonLogs] = useState<string[]>([]);
+  const [batchStats, setBatchStats] = useState<BatchStats | null>(null);
+  const [debugFlags, setDebugFlags] = useState<DebugOverlayFlags>(DEFAULT_DEBUG_FLAGS);
+  const [simFps, setSimFps] = useState(0);
+
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const modalBoxRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -234,6 +284,61 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
   const explodeTargetRef = useRef(explode);
   const explodeCurrentRef = useRef(explode);
   const currentStepRef = useRef(currentStep);
+
+  // Live simulation mutable refs (zero React re-renders per 480 Hz physics substep!)
+  const viewModeRef = useRef<'preview' | '3d' | 'sim'>(viewMode);
+  const analyzedRobotRef = useRef<AnalyzedRobot | null>(null);
+  const simConfigRef = useRef<SimConfig | null>(null);
+  const simStateRef = useRef<SimState | null>(null);
+  const simRunningRef = useRef(false);
+  const debugFlagsRef = useRef<DebugOverlayFlags>(DEFAULT_DEBUG_FLAGS);
+  const holdDriveRef = useRef({ throttle: 0, steer: 0 });
+  const keyDriveRef = useRef<Set<string>>(new Set());
+  const armTargetRef = useRef({ f: 0, e: 0 });
+  const pythonRunnerRef = useRef(createPythonRunnerState());
+  const pythonCommandsRef = useRef<ReturnType<typeof compilePythonProgram>['commands']>([]);
+  const rebuildArenaRef = useRef<(() => void) | null>(null);
+  const syncSimVisualsRef = useRef<(() => void) | null>(null);
+  const resetSimRef = useRef<(() => void) | null>(null);
+  const applyModeViewRef = useRef<((mode: 'preview' | '3d' | 'sim', instant?: boolean) => void) | null>(null);
+  const is3dActive = viewMode === '3d' || viewMode === 'sim';
+
+  useEffect(() => {
+    viewModeRef.current = viewMode;
+    if (viewMode === 'sim') {
+      explodeTargetRef.current = 0;
+      explodeCurrentRef.current = 0;
+      setExplode(0);
+      setBomOpen(false);
+      setSelectedPart(null);
+      selectedTargetRef.current = null;
+      rebuildHighlightRef.current?.();
+      applyModeViewRef.current?.('sim', false);
+      syncSimVisualsRef.current?.();
+    } else if (viewMode === '3d') {
+      simRunningRef.current = false;
+      setSimRunning(false);
+      applyModeViewRef.current?.('3d', false);
+      syncSimVisualsRef.current?.();
+      applySceneStateRef.current?.();
+    }
+    requestRenderRef.current?.();
+  }, [viewMode]);
+
+  useEffect(() => {
+    simRunningRef.current = simRunning;
+    if (simRunning) requestRenderRef.current?.();
+  }, [simRunning]);
+
+  useEffect(() => {
+    debugFlagsRef.current = debugFlags;
+    syncSimVisualsRef.current?.();
+    requestRenderRef.current?.();
+  }, [debugFlags]);
+
+  useEffect(() => {
+    armTargetRef.current = { f: armFTargetDeg, e: armETargetDeg };
+  }, [armFTargetDeg, armETargetDeg]);
 
   useEffect(() => {
     monochromeRef.current = monochrome;
@@ -275,8 +380,8 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
   // Reset state when opening a new file
   useEffect(() => {
     if (!file) return;
-    if (initialMode === '3d' && (file.ldrUrl || file.fileUrl)) {
-      setViewMode('3d');
+    if ((initialMode === '3d' || initialMode === 'sim') && (file.ldrUrl || file.fileUrl)) {
+      setViewMode(initialMode);
       setPreviewUrl(file.thumbnailUrl || null);
     } else if (file.thumbnailUrl) {
       setViewMode('preview');
@@ -320,9 +425,9 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     };
   }, [file]);
 
-  // Fetch LDR text lazily when switching to 3D tab
+  // Fetch LDR text lazily when switching to 3D or Simulation tab
   useEffect(() => {
-    if (!file || viewMode !== '3d' || !file.ldrUrl || ldrText !== null) return;
+    if (!file || !is3dActive || !file.ldrUrl || ldrText !== null) return;
     let active = true;
     setLoading3d(true);
     setLoadingProgress(8);
@@ -346,11 +451,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     return () => {
       active = false;
     };
-  }, [file, viewMode, ldrText]);
+  }, [file, is3dActive, ldrText]);
 
   // Main Three.js + pre-compiled glTF InstancedMesh engine
+  // Stays mounted identically when toggling between '3d' and 'sim' (zero reload!)
   useEffect(() => {
-    if (!file || viewMode !== '3d' || !ldrText || !canvasHostRef.current) return;
+    if (!file || !is3dActive || !ldrText || !canvasHostRef.current) return;
 
     const container = canvasHostRef.current;
     const width = container.clientWidth || 640;
@@ -367,10 +473,12 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4f4f5);
 
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.2, 2000);
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.2, 3200);
     const defaultTarget = new THREE.Vector3(0, 6, 0);
     let modelSize = new THREE.Vector3(24, 16, 24);
     let modelMaxDim = 24;
+    let savedViewFog: THREE.Fog | null = null;
+    let savedViewMaxDist = 200;
     camera.position.set(28, 22, 32);
 
     const renderer = new THREE.WebGLRenderer({
@@ -415,13 +523,446 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     controls.target.copy(defaultTarget);
     controls.update();
 
+    const robotPoseGroup = new THREE.Group();
+    scene.add(robotPoseGroup);
     const modelGroup = new THREE.Group();
-    scene.add(modelGroup);
+    robotPoseGroup.add(modelGroup);
     const edgesGroup = new THREE.Group();
     modelGroup.add(edgesGroup);
     const highlightGroup = new THREE.Group();
     highlightGroup.renderOrder = 20;
     modelGroup.add(highlightGroup);
+
+    // Simulation scene groups (visible only in 'sim' mode; zero impact on '3d' mode)
+    const arenaGroup = new THREE.Group();
+    arenaGroup.visible = false;
+    scene.add(arenaGroup);
+    const simBandGroup = new THREE.Group();
+    simBandGroup.visible = false;
+    modelGroup.add(simBandGroup);
+    const simDebugGroup = new THREE.Group();
+    simDebugGroup.visible = false;
+    robotPoseGroup.add(simDebugGroup);
+    const simTrailGroup = new THREE.Group();
+    simTrailGroup.visible = false;
+    scene.add(simTrailGroup);
+
+    const simDisposableGeos: THREE.BufferGeometry[] = [];
+    const simDisposableMats: THREE.Material[] = [];
+    const arenaDisposableGeos: THREE.BufferGeometry[] = [];
+    const arenaDisposableMats: THREE.Material[] = [];
+    const debugDisposableGeos: THREE.BufferGeometry[] = [];
+    const debugDisposableMats: THREE.Material[] = [];
+    const arenaBlockMeshes = new Map<string, THREE.Mesh>();
+    const bandTubeMeshes: THREE.Mesh[] = [];
+    const bandPinMeshes: THREE.Mesh[] = [];
+    let viewGridRef: THREE.GridHelper | null = null;
+    let simTrailLine: THREE.Line | null = null;
+    let simTrailGeo: THREE.BufferGeometry | null = null;
+    let lastUiSyncTime = 0;
+    let physAccum = 0;
+    let smoothedFps = 0;
+    let lastFpsSyncTime = 0;
+
+    const unitCylGeo = new THREE.CylinderGeometry(1, 1, 1, 12);
+    const unitSphereGeo = new THREE.SphereGeometry(0.45, 12, 10);
+    const unitConeGeo = new THREE.ConeGeometry(0.35, 0.9, 10);
+    const bandMatTaut = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.55, metalness: 0.05 });
+    const bandMatSlack = new THREE.MeshStandardMaterial({ color: 0x71717a, roughness: 0.75, metalness: 0.0 });
+    const bandPinMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4, metalness: 0.3 });
+    simDisposableGeos.push(unitCylGeo, unitSphereGeo, unitConeGeo);
+    simDisposableMats.push(bandMatTaut, bandMatSlack, bandPinMat);
+
+    const _bandUp = new THREE.Vector3(0, 1, 0);
+    const _bandA = new THREE.Vector3();
+    const _bandB = new THREE.Vector3();
+    const _bandDir = new THREE.Vector3();
+    const _bandDirNorm = new THREE.Vector3();
+    const _bandMid = new THREE.Vector3();
+    const _bandQuat = new THREE.Quaternion();
+    const _bodyMatTmp = new THREE.Matrix4();
+    const _simTintColor = new THREE.Color();
+    const _tintWhite = new THREE.Color(1, 1, 1);
+    const BODY_TINT_HEX: Record<string, number> = {
+      chassis: 0x3f3f46,
+      wheel_l: 0x2563eb,
+      wheel_r: 0x0284c7,
+      arm_f: 0xd97706,
+      arm_e: 0xea580c,
+      lift_crank_f: 0xb45309,
+      lift_crank_e: 0xc2410c,
+      lift_link_f: 0xf59e0b,
+      lift_link_e: 0xfb923c,
+      cap_f: 0x16a34a,
+      cap_e: 0x059669,
+      cap_shaft_f: 0x15803d,
+      cap_shaft_e: 0x047857,
+      cap_vshaft_f: 0x22c55e,
+      cap_vshaft_e: 0x10b981,
+      cap_rocker_f: 0x86efac,
+      cap_rocker_e: 0x6ee7b7,
+    };
+
+    const disposeGroupChildren = (grp: THREE.Group) => {
+      while (grp.children.length > 0) {
+        const ch = grp.children[0];
+        grp.remove(ch);
+      }
+    };
+
+    const disposeTracked = (geos: THREE.BufferGeometry[], mats: THREE.Material[]) => {
+      for (const g of geos) g.dispose();
+      geos.length = 0;
+      for (const m of mats) m.dispose();
+      mats.length = 0;
+    };
+
+    const rebuildArenaMeshes = () => {
+      disposeGroupChildren(arenaGroup);
+      disposeTracked(arenaDisposableGeos, arenaDisposableMats);
+      arenaBlockMeshes.clear();
+      const st = simStateRef.current;
+      if (!st) return;
+
+      const matW = st.arenaWidthMm * MM_TO_SCENE;
+      const matD = st.arenaDepthMm * MM_TO_SCENE;
+      const matGeo = new THREE.PlaneGeometry(matW, matD);
+      const matMtl = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.85, metalness: 0.0 });
+      const matMesh = new THREE.Mesh(matGeo, matMtl);
+      matMesh.rotation.x = -Math.PI / 2;
+      matMesh.position.y = -0.08;
+      matMesh.receiveShadow = !isSoftwareGl;
+      arenaGroup.add(matMesh);
+      arenaDisposableGeos.push(matGeo);
+      arenaDisposableMats.push(matMtl);
+
+      // Zones
+      for (const z of st.zones) {
+        const zg = new THREE.PlaneGeometry(z.widthMm * MM_TO_SCENE, z.depthMm * MM_TO_SCENE);
+        const zm = new THREE.MeshStandardMaterial({ color: new THREE.Color(z.colorHex), roughness: 0.8, transparent: true, opacity: 0.55 });
+        const mesh = new THREE.Mesh(zg, zm);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(z.xMm * MM_TO_SCENE, -0.05, z.zMm * MM_TO_SCENE);
+        arenaGroup.add(mesh);
+        arenaDisposableGeos.push(zg);
+        arenaDisposableMats.push(zm);
+      }
+
+      // Lines
+      for (const line of st.lines) {
+        for (let i = 0; i < line.points.length - 1; i++) {
+          const [x1, z1] = line.points[i];
+          const [x2, z2] = line.points[i + 1];
+          const dx = (x2 - x1) * MM_TO_SCENE;
+          const dz = (z2 - z1) * MM_TO_SCENE;
+          const len = Math.max(0.1, Math.hypot(dx, dz));
+          const lg = new THREE.PlaneGeometry(line.widthMm * MM_TO_SCENE, len);
+          const lm = new THREE.MeshBasicMaterial({ color: new THREE.Color(line.colorHex) });
+          const lmsh = new THREE.Mesh(lg, lm);
+          lmsh.rotation.x = -Math.PI / 2;
+          lmsh.rotation.z = -Math.atan2(dx, dz);
+          lmsh.position.set(((x1 + x2) * 0.5) * MM_TO_SCENE, -0.04, ((z1 + z2) * 0.5) * MM_TO_SCENE);
+          arenaGroup.add(lmsh);
+          arenaDisposableGeos.push(lg);
+          arenaDisposableMats.push(lm);
+        }
+      }
+
+      // Walls
+      const wallMtl = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.7 });
+      arenaDisposableMats.push(wallMtl);
+      for (const w of st.walls) {
+        const wg = new THREE.BoxGeometry(w.widthMm * MM_TO_SCENE, w.heightMm * MM_TO_SCENE, w.depthMm * MM_TO_SCENE);
+        const wm = new THREE.Mesh(wg, wallMtl);
+        wm.position.set(w.xMm * MM_TO_SCENE, (w.heightMm * 0.5) * MM_TO_SCENE, w.zMm * MM_TO_SCENE);
+        wm.receiveShadow = !isSoftwareGl;
+        arenaGroup.add(wm);
+        arenaDisposableGeos.push(wg);
+      }
+
+      // Dynamic Blocks / Red Towers
+      for (const blk of st.blocks) {
+        const bg = new THREE.BoxGeometry(blk.widthMm * MM_TO_SCENE, blk.heightMm * MM_TO_SCENE, blk.depthMm * MM_TO_SCENE);
+        const bm = new THREE.MeshStandardMaterial({ color: new THREE.Color(blk.colorHex), roughness: 0.35, metalness: 0.05 });
+        const bmsh = new THREE.Mesh(bg, bm);
+        bmsh.castShadow = !isSoftwareGl;
+        bmsh.receiveShadow = !isSoftwareGl;
+        bmsh.position.set(
+          blk.xMm * MM_TO_SCENE,
+          (blk.yMm + blk.heightMm * 0.5) * MM_TO_SCENE,
+          blk.zMm * MM_TO_SCENE
+        );
+        arenaGroup.add(bmsh);
+        arenaBlockMeshes.set(blk.id, bmsh);
+        arenaDisposableGeos.push(bg);
+        arenaDisposableMats.push(bm);
+      }
+    };
+    rebuildArenaRef.current = rebuildArenaMeshes;
+
+    const rebuildDebugHelpers = () => {
+      disposeGroupChildren(simDebugGroup);
+      disposeTracked(debugDisposableGeos, debugDisposableMats);
+      const robot = analyzedRobotRef.current;
+      const st = simStateRef.current;
+      const flags = debugFlagsRef.current;
+      if (!robot || viewModeRef.current !== 'sim') {
+        simDebugGroup.visible = false;
+        return;
+      }
+      simDebugGroup.visible =
+        flags.colliders || flags.pivotAxes || flags.comMarker || flags.bandVectors || flags.sensorRays;
+      if (!simDebugGroup.visible) return;
+      const ox = modelGroup.position.x;
+      const oy = modelGroup.position.y;
+      const oz = modelGroup.position.z;
+
+      if (flags.colliders) {
+        const colW = (robot.boundsMax[0] - robot.boundsMin[0]);
+        const colH = (robot.boundsMax[1] - robot.boundsMin[1]);
+        const colD = (robot.boundsMax[2] - robot.boundsMin[2]);
+        const bg = new THREE.BoxGeometry(Math.max(1, colW), Math.max(1, colH), Math.max(1, colD));
+        const eg = new THREE.EdgesGeometry(bg);
+        bg.dispose();
+        const em = new THREE.LineBasicMaterial({ color: st?.wallColliding ? 0xdc2626 : 0x0284c7 });
+        const boxLine = new THREE.LineSegments(eg, em);
+        boxLine.position.set(
+          (robot.boundsMin[0] + robot.boundsMax[0]) * 0.5 + ox,
+          (robot.boundsMin[1] + robot.boundsMax[1]) * 0.5 + oy,
+          (robot.boundsMin[2] + robot.boundsMax[2]) * 0.5 + oz
+        );
+        simDebugGroup.add(boxLine);
+        debugDisposableGeos.push(eg);
+        debugDisposableMats.push(em);
+
+        if (st) {
+          const blkLineMat = new THREE.LineBasicMaterial({ color: 0xea580c });
+          debugDisposableMats.push(blkLineMat);
+          for (const blk of st.blocks) {
+            const bw = new THREE.BoxGeometry(
+              blk.widthMm * MM_TO_SCENE,
+              blk.heightMm * MM_TO_SCENE,
+              blk.depthMm * MM_TO_SCENE
+            );
+            const beg = new THREE.EdgesGeometry(bw);
+            bw.dispose();
+            const bm = arenaBlockMeshes.get(blk.id);
+            const bLine = new THREE.LineSegments(beg, blkLineMat);
+            if (bm) {
+              // Convert arena-space block pose into robotPoseGroup local space
+              const relX = bm.position.x - robotPoseGroup.position.x;
+              const relZ = bm.position.z - robotPoseGroup.position.z;
+              const cosY = Math.cos(-robotPoseGroup.rotation.y);
+              const sinY = Math.sin(-robotPoseGroup.rotation.y);
+              bLine.position.set(relX * cosY - relZ * sinY, bm.position.y, relX * sinY + relZ * cosY);
+              bLine.rotation.y = bm.rotation.y - robotPoseGroup.rotation.y;
+            }
+            simDebugGroup.add(bLine);
+            debugDisposableGeos.push(beg);
+          }
+        }
+      }
+
+      if (flags.pivotAxes) {
+        for (const body of robot.bodies) {
+          if (body.role === 'chassis') continue;
+          const piv = new THREE.Vector3(
+            body.pivotLocal[0] + ox,
+            body.pivotLocal[1] + oy,
+            body.pivotLocal[2] + oz
+          );
+          const ax = new THREE.Vector3(body.axisLocal[0], body.axisLocal[1], body.axisLocal[2]).normalize();
+          const pts = [piv.clone().addScaledVector(ax, -5), piv.clone().addScaledVector(ax, 5)];
+          const geo = new THREE.BufferGeometry().setFromPoints(pts);
+          const colHex = BODY_TINT_HEX[body.id] || 0xdc2626;
+          const mat = new THREE.LineBasicMaterial({ color: colHex });
+          const dotMat = new THREE.MeshBasicMaterial({ color: colHex });
+          simDebugGroup.add(new THREE.Line(geo, mat));
+          const dot = new THREE.Mesh(unitSphereGeo, dotMat);
+          dot.position.copy(piv);
+          simDebugGroup.add(dot);
+          debugDisposableGeos.push(geo);
+          debugDisposableMats.push(mat, dotMat);
+        }
+      }
+      if (flags.comMarker) {
+        const ch = robot.bodyMap.get('chassis');
+        if (ch) {
+          const comMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, depthTest: false, transparent: true, opacity: 0.9 });
+          const comGeo = new THREE.SphereGeometry(1.1, 14, 12);
+          const comDot = new THREE.Mesh(comGeo, comMat);
+          comDot.position.set(ch.comLocal[0] + ox, ch.comLocal[1] + oy, ch.comLocal[2] + oz);
+          comDot.renderOrder = 30;
+          simDebugGroup.add(comDot);
+          debugDisposableGeos.push(comGeo);
+          debugDisposableMats.push(comMat);
+        }
+      }
+      if (flags.bandVectors && st) {
+        const upAxis = new THREE.Vector3(0, 1, 0);
+        for (const bs of st.bands) {
+          if (!bs.enabled || bs.slack || bs.tensionN <= 0.001) continue;
+          const pA = new THREE.Vector3(bs.pinAModel[0] + ox, bs.pinAModel[1] + oy, bs.pinAModel[2] + oz);
+          const pB = new THREE.Vector3(bs.pinBModel[0] + ox, bs.pinBModel[1] + oy, bs.pinBModel[2] + oz);
+          const span = pA.distanceTo(pB);
+          if (span < 0.05) continue;
+          const dirAB = new THREE.Vector3().subVectors(pB, pA).divideScalar(span);
+          const dirBA = dirAB.clone().negate();
+          const arrowLen = Math.min(8, Math.max(1.8, bs.tensionN * 4.5));
+          const col = bs.overStretched ? 0xdc2626 : 0xea580c;
+          const lineMat = new THREE.LineBasicMaterial({ color: col });
+          const coneMat = new THREE.MeshBasicMaterial({ color: col });
+          debugDisposableMats.push(lineMat, coneMat);
+
+          for (const [origin, dir] of [
+            [pA, dirAB],
+            [pB, dirBA],
+          ] as Array<[THREE.Vector3, THREE.Vector3]>) {
+            const tip = origin.clone().addScaledVector(dir, arrowLen);
+            const shaftGeo = new THREE.BufferGeometry().setFromPoints([origin, tip]);
+            simDebugGroup.add(new THREE.Line(shaftGeo, lineMat));
+            debugDisposableGeos.push(shaftGeo);
+
+            const cone = new THREE.Mesh(unitConeGeo, coneMat);
+            cone.position.copy(tip);
+            cone.quaternion.setFromUnitVectors(upAxis, dir);
+            simDebugGroup.add(cone);
+          }
+        }
+      }
+      if (flags.sensorRays) {
+        for (const s of robot.sensors) {
+          const start = new THREE.Vector3(s.originLocal[0] + ox, s.originLocal[1] + oy, s.originLocal[2] + oz);
+          const dir = new THREE.Vector3(s.dirLocal[0], s.dirLocal[1], s.dirLocal[2]).normalize();
+          const end = start.clone().addScaledVector(dir, s.role === 'color' ? 6 : 28);
+          const rg = new THREE.BufferGeometry().setFromPoints([start, end]);
+          const rm = new THREE.LineBasicMaterial({ color: s.role === 'color' ? 0x16a34a : 0x2563eb });
+          simDebugGroup.add(new THREE.Line(rg, rm));
+          debugDisposableGeos.push(rg);
+          debugDisposableMats.push(rm);
+        }
+      }
+    };
+
+    const syncSimVisuals = () => {
+      const inSim = viewModeRef.current === 'sim';
+      const st = simStateRef.current;
+      const robot = analyzedRobotRef.current;
+      const flags = debugFlagsRef.current;
+
+      arenaGroup.visible = inSim;
+      simBandGroup.visible = inSim && !!st && st.bands.length > 0;
+      if (viewGridRef) viewGridRef.visible = !inSim;
+      simTrailGroup.visible = inSim && flags.trail;
+
+      if (!inSim || !st || !robot) {
+        robotPoseGroup.position.set(0, 0, 0);
+        robotPoseGroup.rotation.set(0, 0, 0);
+        simDebugGroup.visible = false;
+        // Restore original instance colors if tint was previously on
+        for (const rec of instancedRecords) {
+          if (rec.mesh.instanceColor) {
+            for (let i = 0; i < rec.mesh.count; i++) rec.mesh.setColorAt(i, _tintWhite);
+            rec.mesh.instanceColor.needsUpdate = true;
+          }
+        }
+        return;
+      }
+
+      // 1. Move & rotate whole robot pose from real physics state
+      robotPoseGroup.position.set(st.xMm * MM_TO_SCENE, 0, st.zMm * MM_TO_SCENE);
+      robotPoseGroup.rotation.set(0, (st.yawDeg * Math.PI) / 180, 0);
+
+      // 2. Apply rigid-body transforms in-place onto existing InstancedMeshes (ZERO rebuild!)
+      const bodyMats = computeBodyLocalTransforms(robot, st);
+      for (const rec of instancedRecords) {
+        const count = rec.baseMatrices.length;
+        rec.mesh.count = count;
+        for (let i = 0; i < count; i++) {
+          const bid = rec.bodyIds[i] || 'chassis';
+          const bm = bodyMats.get(bid);
+          if (bm && bid !== 'chassis') {
+            _bodyMatTmp.multiplyMatrices(bm, rec.baseMatrices[i]);
+            rec.mesh.setMatrixAt(i, _bodyMatTmp);
+          } else {
+            rec.mesh.setMatrixAt(i, rec.baseMatrices[i]);
+          }
+          if (flags.bodyTint) {
+            _simTintColor.setHex(BODY_TINT_HEX[bid] ?? 0x71717a);
+            rec.mesh.setColorAt(i, _simTintColor);
+          } else if (rec.mesh.instanceColor) {
+            rec.mesh.setColorAt(i, _tintWhite);
+          }
+        }
+        rec.mesh.instanceMatrix.needsUpdate = true;
+        if (rec.mesh.instanceColor) rec.mesh.instanceColor.needsUpdate = true;
+      }
+      edgesGroup.visible = showEdgesRef.current && !flags.bodyTint;
+      if (cablesGroupRef.current) cablesGroupRef.current.visible = showCablesRef.current;
+
+      // 3. Deform live 3D rubber band tubes between moving pinA & pinB
+      while (bandTubeMeshes.length < st.bands.length) {
+        const tm = new THREE.Mesh(unitCylGeo, bandMatTaut);
+        simBandGroup.add(tm);
+        bandTubeMeshes.push(tm);
+        const pa = new THREE.Mesh(unitSphereGeo, bandPinMat);
+        const pb = new THREE.Mesh(unitSphereGeo, bandPinMat);
+        simBandGroup.add(pa, pb);
+        bandPinMeshes.push(pa, pb);
+      }
+      for (let i = 0; i < st.bands.length; i++) {
+        const bs = st.bands[i];
+        const tm = bandTubeMeshes[i];
+        const pa = bandPinMeshes[i * 2];
+        const pb = bandPinMeshes[i * 2 + 1];
+        tm.visible = bs.enabled;
+        pa.visible = flags.bandVectors || bs.enabled;
+        pb.visible = flags.bandVectors || bs.enabled;
+        _bandA.set(bs.pinAModel[0], bs.pinAModel[1], bs.pinAModel[2]);
+        _bandB.set(bs.pinBModel[0], bs.pinBModel[1], bs.pinBModel[2]);
+        pa.position.copy(_bandA);
+        pb.position.copy(_bandB);
+        _bandDir.subVectors(_bandB, _bandA);
+        const len = Math.max(0.01, _bandDir.length());
+        _bandMid.addVectors(_bandA, _bandB).multiplyScalar(0.5);
+        tm.position.copy(_bandMid);
+        _bandDirNorm.copy(_bandDir).divideScalar(len);
+        _bandQuat.setFromUnitVectors(_bandUp, _bandDirNorm);
+        tm.quaternion.copy(_bandQuat);
+        const radius = bs.slack ? 0.24 : Math.max(0.11, 0.22 - bs.stretchMm * 0.003);
+        tm.scale.set(radius, len, radius);
+        tm.material = bs.slack ? bandMatSlack : bandMatTaut;
+      }
+
+      // 4. Sync arena dynamic blocks (red towers / mission blocks)
+      for (const blk of st.blocks) {
+        const bmsh = arenaBlockMeshes.get(blk.id);
+        if (!bmsh) continue;
+        bmsh.position.set(
+          blk.xMm * MM_TO_SCENE,
+          (blk.yMm + blk.heightMm * 0.5) * MM_TO_SCENE,
+          blk.zMm * MM_TO_SCENE
+        );
+        bmsh.rotation.y = (blk.yawDeg * Math.PI) / 180;
+      }
+
+      // 5. Update optional trail line
+      if (flags.trail && st.trail.length > 1) {
+        const pts = st.trail.map(([x, z]) => new THREE.Vector3(x * MM_TO_SCENE, 0.25, z * MM_TO_SCENE));
+        if (!simTrailGeo) {
+          simTrailGeo = new THREE.BufferGeometry().setFromPoints(pts);
+          const tlMat = new THREE.LineBasicMaterial({ color: 0x18181b });
+          simTrailLine = new THREE.Line(simTrailGeo, tlMat);
+          simTrailGroup.add(simTrailLine);
+          simDisposableMats.push(tlMat);
+        } else {
+          simTrailGeo.setFromPoints(pts);
+        }
+      }
+
+      rebuildDebugHelpers();
+    };
+    syncSimVisualsRef.current = syncSimVisuals;
 
     // Shared luminous highlight materials for selected 3D parts
     const highlightShellMat = new THREE.MeshStandardMaterial({
@@ -553,20 +1094,37 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
     const stepCountRef = { current: 1 };
 
     const setCameraPreset = (preset: CameraPreset, instant = false) => {
-      const dist = modelMaxDim * 1.55;
-      _camGoalTarget.set(0, modelSize.y * 0.42, 0);
-      if (preset === 'front') {
-        _camGoalPos.set(_camGoalTarget.x, _camGoalTarget.y + dist * 0.12, _camGoalTarget.z + dist);
-      } else if (preset === 'top') {
-        _camGoalPos.set(_camGoalTarget.x, _camGoalTarget.y + dist * 1.15, _camGoalTarget.z + 0.01);
-      } else if (preset === 'side') {
-        _camGoalPos.set(_camGoalTarget.x + dist, _camGoalTarget.y + dist * 0.12, _camGoalTarget.z);
+      if (viewModeRef.current === 'sim') {
+        const st = simStateRef.current;
+        const rx = st ? st.xMm * MM_TO_SCENE : 0;
+        const rz = st ? st.zMm * MM_TO_SCENE : 0;
+        const dist = Math.max(150, modelMaxDim * 2.5);
+        _camGoalTarget.set(rx, Math.max(10, modelSize.y * 0.35), rz + 28);
+        if (preset === 'front') {
+          _camGoalPos.set(rx, 52, rz + dist * 1.18);
+        } else if (preset === 'top') {
+          _camGoalPos.set(rx, dist * 1.9, rz + 28.01);
+        } else if (preset === 'side') {
+          _camGoalPos.set(rx + dist * 1.15, 58, rz + 28);
+        } else {
+          _camGoalPos.set(rx + dist * 0.85, dist * 0.72, rz + dist * 0.96);
+        }
       } else {
-        _camGoalPos.set(
-          _camGoalTarget.x + dist * 0.78,
-          _camGoalTarget.y + dist * 0.54,
-          _camGoalTarget.z + dist * 0.88
-        );
+        const dist = modelMaxDim * 1.55;
+        _camGoalTarget.set(0, modelSize.y * 0.42, 0);
+        if (preset === 'front') {
+          _camGoalPos.set(_camGoalTarget.x, _camGoalTarget.y + dist * 0.12, _camGoalTarget.z + dist);
+        } else if (preset === 'top') {
+          _camGoalPos.set(_camGoalTarget.x, _camGoalTarget.y + dist * 1.15, _camGoalTarget.z + 0.01);
+        } else if (preset === 'side') {
+          _camGoalPos.set(_camGoalTarget.x + dist, _camGoalTarget.y + dist * 0.12, _camGoalTarget.z);
+        } else {
+          _camGoalPos.set(
+            _camGoalTarget.x + dist * 0.78,
+            _camGoalTarget.y + dist * 0.54,
+            _camGoalTarget.z + dist * 0.88
+          );
+        }
       }
       if (instant) {
         camera.position.copy(_camGoalPos);
@@ -578,6 +1136,34 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       }
       requestRender();
     };
+
+    const applyModeView = (mode: 'preview' | '3d' | 'sim', instant = false) => {
+      if (mode === 'sim') {
+        // Clear View-mode fog & raise zoom limit so the full 2362x1143 mm arena stays crisp and visible
+        scene.fog = null;
+        controls.maxDistance = 1200;
+        const st = simStateRef.current;
+        const rx = st ? st.xMm * MM_TO_SCENE : 0;
+        const rz = st ? st.zMm * MM_TO_SCENE : 0;
+        const dist = Math.max(185, modelMaxDim * 2.8);
+        // Frame robot + forward towers clearly (offset slightly left so side panel doesn't hide action)
+        _camGoalTarget.set(rx, Math.max(8, modelSize.y * 0.3), rz + 32);
+        _camGoalPos.set(rx + dist * 0.78, dist * 0.64, rz + dist * 0.88);
+        if (instant) {
+          camera.position.copy(_camGoalPos);
+          controls.target.copy(_camGoalTarget);
+          controls.update();
+          camTransitioning = false;
+        } else {
+          camTransitioning = true;
+        }
+      } else {
+        scene.fog = savedViewFog;
+        controls.maxDistance = savedViewMaxDist;
+        setCameraPreset('iso', instant);
+      }
+    };
+    applyModeViewRef.current = applyModeView;
 
     const applySceneState = (explodeVal = explodeCurrentRef.current) => {
       const stepLimit = currentStepRef.current;
@@ -648,66 +1234,155 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       }
       renderBusy = true;
       frameId = requestAnimationFrame(() => {
-        if (disposed) return;
+        if (disposed) {
+          renderBusy = false;
+          return;
+        }
         renderDirty = false;
-        const now = performance.now();
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-
-        // Exponentially damped explode animation
-        const expTarget = explodeTargetRef.current;
-        if (Math.abs(explodeCurrentRef.current - expTarget) > 0.0015) {
-          explodeCurrentRef.current = THREE.MathUtils.damp(
-            explodeCurrentRef.current,
-            expTarget,
-            10,
-            dt
-          );
-          applySceneState(explodeCurrentRef.current);
-          renderDirty = true;
-        } else if (explodeCurrentRef.current !== expTarget) {
-          explodeCurrentRef.current = expTarget;
-          applySceneState(expTarget);
-        }
-
-        // Exponentially damped camera preset glide
-        if (camTransitioning) {
-          camera.position.x = THREE.MathUtils.damp(camera.position.x, _camGoalPos.x, 9, dt);
-          camera.position.y = THREE.MathUtils.damp(camera.position.y, _camGoalPos.y, 9, dt);
-          camera.position.z = THREE.MathUtils.damp(camera.position.z, _camGoalPos.z, 9, dt);
-          controls.target.x = THREE.MathUtils.damp(controls.target.x, _camGoalTarget.x, 9, dt);
-          controls.target.y = THREE.MathUtils.damp(controls.target.y, _camGoalTarget.y, 9, dt);
-          controls.target.z = THREE.MathUtils.damp(controls.target.z, _camGoalTarget.z, 9, dt);
-          if (
-            camera.position.distanceTo(_camGoalPos) < 0.08 &&
-            controls.target.distanceTo(_camGoalTarget) < 0.08
-          ) {
-            camera.position.copy(_camGoalPos);
-            controls.target.copy(_camGoalTarget);
-            camTransitioning = false;
-          } else {
-            renderDirty = true;
-          }
-        }
-
-        // Gentle breathing glow pulse on selected 3D part (hardware GPU only)
-        if (selectedTargetRef.current && highlightGroup.children.length > 0) {
-          const pulse = 0.5 + 0.5 * Math.sin(now * 0.0052);
-          highlightShellMat.emissiveIntensity = 1.55 + pulse * 0.85;
-          highlightShellMat.opacity = 0.42 + pulse * 0.22;
-          highlightHaloMat.opacity = 0.22 + pulse * 0.22;
-          if (!isSoftwareGl) {
-            renderDirty = true;
-          }
-        }
-
-        controls.update();
-        renderer.render(scene, camera);
-
         const done = () => {
           renderBusy = false;
-          if (renderDirty) requestRender();
+          if (renderDirty && !disposed) requestRender();
         };
+        try {
+          const now = performance.now();
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+          lastTime = now;
+
+          const instFps = 1 / dt;
+          smoothedFps = smoothedFps === 0 ? instFps : smoothedFps * 0.85 + instFps * 0.15;
+
+          // Decoupled fixed-timestep physics accumulator (prevents 0.5x slow-mo and frame-rate drift)
+          if (viewModeRef.current === 'sim' && simStateRef.current && analyzedRobotRef.current && simConfigRef.current) {
+            const st = simStateRef.current;
+            const robot = analyzedRobotRef.current;
+            const cfg = simConfigRef.current;
+            const keys = keyDriveRef.current;
+            let throttle = holdDriveRef.current.throttle;
+            let steer = holdDriveRef.current.steer;
+            if (keys.has('w') || keys.has('arrowup')) throttle += 0.85;
+            if (keys.has('s') || keys.has('arrowdown')) throttle -= 0.75;
+            if (keys.has('a') || keys.has('arrowleft')) steer -= 0.65;
+            if (keys.has('d') || keys.has('arrowright')) steer += 0.65;
+            const manualActive = Math.abs(throttle) > 0.01 || Math.abs(steer) > 0.01;
+            const pyRunner = pythonRunnerRef.current;
+            const shouldStep = simRunningRef.current || manualActive || pyRunner.running || isSimStateActive(st);
+
+            if (shouldStep) {
+              physAccum = Math.min(physAccum + dt, cfg.dt * 6);
+              let stepped = 0;
+              while (physAccum >= cfg.dt && stepped < 6) {
+                const subTick: DriveInputs = pyRunner.running
+                  ? tickPythonRunner(pyRunner, pythonCommandsRef.current, st, cfg.dt)
+                  : {
+                      throttle: Math.max(-1, Math.min(1, throttle)),
+                      steer: Math.max(-1, Math.min(1, steer)),
+                      leftMotorPct: null,
+                      rightMotorPct: null,
+                      armFTargetDeg: armTargetRef.current.f,
+                      armETargetDeg: armTargetRef.current.e,
+                      armFSpeedPct: 0,
+                      armESpeedPct: 0,
+                    };
+                stepSimulation(st, robot, cfg, subTick);
+                physAccum -= cfg.dt;
+                stepped++;
+              }
+              if (pyRunner.finished && pyRunner.logs.length > 0) {
+                setPythonRunning(false);
+                setPythonActiveLine(0);
+                setPythonLogs([...pyRunner.logs]);
+                pyRunner.finished = false;
+              }
+              if (stepped > 0) {
+                syncSimVisuals();
+              }
+              if (now - lastUiSyncTime > 90) {
+                lastUiSyncTime = now;
+                setSimSnapshot({
+                  ...st,
+                  motors: {
+                    leftDrive: { ...st.motors.leftDrive },
+                    rightDrive: { ...st.motors.rightDrive },
+                    armF: { ...st.motors.armF },
+                    armE: { ...st.motors.armE },
+                  },
+                  bands: st.bands.map((b) => ({ ...b })),
+                  blocks: st.blocks.map((b) => ({ ...b })),
+                  sensors: st.sensors.map((s) => ({ ...s })),
+                  errorLog: st.errorLog.slice(-8),
+                });
+                if (pyRunner.running) setPythonActiveLine(pyRunner.activeLine);
+              }
+              renderDirty = true;
+            } else {
+              physAccum = 0;
+            }
+            if (now - lastFpsSyncTime > 250) {
+              lastFpsSyncTime = now;
+              setSimFps(Math.round(smoothedFps));
+            }
+          }
+
+          // Exponentially damped explode animation (View mode only)
+          if (viewModeRef.current === '3d') {
+            const expTarget = explodeTargetRef.current;
+            if (Math.abs(explodeCurrentRef.current - expTarget) > 0.0015) {
+              explodeCurrentRef.current = THREE.MathUtils.damp(
+                explodeCurrentRef.current,
+                expTarget,
+                10,
+                dt
+              );
+              applySceneState(explodeCurrentRef.current);
+              renderDirty = true;
+            } else if (explodeCurrentRef.current !== expTarget) {
+              explodeCurrentRef.current = expTarget;
+              applySceneState(expTarget);
+            }
+          }
+
+          // Exponentially damped camera preset glide
+          if (camTransitioning) {
+            camera.position.x = THREE.MathUtils.damp(camera.position.x, _camGoalPos.x, 9, dt);
+            camera.position.y = THREE.MathUtils.damp(camera.position.y, _camGoalPos.y, 9, dt);
+            camera.position.z = THREE.MathUtils.damp(camera.position.z, _camGoalPos.z, 9, dt);
+            controls.target.x = THREE.MathUtils.damp(controls.target.x, _camGoalTarget.x, 9, dt);
+            controls.target.y = THREE.MathUtils.damp(controls.target.y, _camGoalTarget.y, 9, dt);
+            controls.target.z = THREE.MathUtils.damp(controls.target.z, _camGoalTarget.z, 9, dt);
+            if (
+              camera.position.distanceTo(_camGoalPos) < 0.08 &&
+              controls.target.distanceTo(_camGoalTarget) < 0.08
+            ) {
+              camera.position.copy(_camGoalPos);
+              controls.target.copy(_camGoalTarget);
+              camTransitioning = false;
+            } else {
+              renderDirty = true;
+            }
+          }
+
+          // Gentle breathing glow pulse on selected 3D part (hardware GPU only)
+          if (selectedTargetRef.current && highlightGroup.children.length > 0 && viewModeRef.current === '3d') {
+            const pulse = 0.5 + 0.5 * Math.sin(now * 0.0052);
+            highlightShellMat.emissiveIntensity = 1.55 + pulse * 0.85;
+            highlightShellMat.opacity = 0.42 + pulse * 0.22;
+            highlightHaloMat.opacity = 0.22 + pulse * 0.22;
+            if (!isSoftwareGl) {
+              renderDirty = true;
+            }
+          }
+
+          controls.update();
+          renderer.render(scene, camera);
+        } catch (err) {
+          console.error('[StudioViewer] Render/Sim frame error:', err);
+          if (simStateRef.current && simStateRef.current.errorLog.length < 20) {
+            const msg = err instanceof Error ? err.message : String(err);
+            simStateRef.current.errorLog.push(`[프레임 오류] ${msg}`);
+          }
+          renderDirty = false;
+        }
+
         if (isSoftwareGl) afterDraw(done);
         else done();
       });
@@ -854,7 +1529,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
           });
         }
         const isFullHubPlacement = (id: string) =>
-          /^(45601|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+          /^(45601|bb1142|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
         const hasRealHub = resolved.some((rp) => isFullHubPlacement(rp.resolvedId));
         const hasSubHub = resolved.some(
           (rp) =>
@@ -936,7 +1611,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       // Ensure a FULL, visible hub mesh is ALWAYS loaded whenever the file contains either a hub sub-part
       // OR any sensor/motor peripherals (never leave floating plugs plugged into thin air).
       const isFullHubId = (id: string) =>
-        /^(45601|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+        /^(45601|bb1142|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
       let hubMode: 'exact' | 'upgraded-subpart' | 'auto-fitted' | 'none' = 'none';
       let activeHubId: string | null = null;
 
@@ -955,7 +1630,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         );
         const subHubRank = (id: string) => {
           const l = id.toLowerCase();
-          if (/^(45601|67718|67703|53444|67351|45609)/.test(l)) return 0;
+          if (/^(45601|bb1142|67718|67703|53444|67351|45609)/.test(l)) return 0;
           if (/^(u9393|u9402|u9538|u9539)/.test(l)) return 1;
           if (/^(45610|55422|67704|u9472|u9474|u9399)/.test(l)) return 2;
           return 3;
@@ -1113,6 +1788,21 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         return mat;
       };
 
+      // Analyze mechanical structure (roles, gears, rigid bodies, rubber bands) ONCE on load
+      const robotAnalysis = analyzeRobotStructure(
+        file.name,
+        resolvedPlacements,
+        partDescriptions
+      );
+      analyzedRobotRef.current = robotAnalysis;
+      const defaultCfg = createDefaultSimConfig(robotAnalysis);
+      simConfigRef.current = defaultCfg;
+      const initialSim = createInitialSimState(robotAnalysis, defaultCfg);
+      simStateRef.current = initialSim;
+      setAnalyzedRobot(robotAnalysis);
+      setSimConfig(defaultCfg);
+      setSimSnapshot(initialSim);
+
       // Group triangles into InstancedMesh buckets: (partId, primitiveIdx, resolvedColorCode)
       interface MeshBucket {
         geometry: THREE.BufferGeometry;
@@ -1123,6 +1813,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
           explodeOffset: THREE.Vector3;
           partId: string;
           colorCode: number;
+          bodyId: string;
         }>;
       }
       const meshBuckets = new Map<string, MeshBucket>();
@@ -1132,7 +1823,9 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
 
       const bomMap = new Map<string, BomEntry>();
 
-      for (const rp of resolvedPlacements) {
+      for (let rpIdx = 0; rpIdx < resolvedPlacements.length; rpIdx++) {
+        const rp = resolvedPlacements[rpIdx];
+        const bodyId = robotAnalysis.placementBodyIds[rpIdx] || 'chassis';
         const asset = assetsMap.get(rp.resolvedId);
         if (!asset) continue;
 
@@ -1182,6 +1875,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
               explodeOffset: explodeDir,
               partId: rp.resolvedId,
               colorCode: effectiveColorCode,
+              bodyId,
             });
           } else {
             // Merge line segments by (step, edgeColorHex)
@@ -1227,6 +1921,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         const explodeOffsets: THREE.Vector3[] = [];
         const partIds: string[] = [];
         const colorCodes: number[] = [];
+        const bodyIds: string[] = [];
 
         for (let i = 0; i < count; i++) {
           const item = bucket.items[i];
@@ -1235,6 +1930,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
           explodeOffsets.push(item.explodeOffset);
           partIds.push(item.partId);
           colorCodes.push(item.colorCode);
+          bodyIds.push(item.bodyId);
           instMesh.setMatrixAt(i, item.matrix);
         }
         instMesh.instanceMatrix.needsUpdate = true;
@@ -1246,6 +1942,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
           explodeOffsets,
           partIds,
           colorCodes,
+          bodyIds,
         };
         instMesh.userData.__instancedMeta = meta;
         instancedRecords.push(meta);
@@ -1302,6 +1999,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         const gridSize = Math.ceil(modelMaxDim * 2.8);
         const grid = new THREE.GridHelper(gridSize, 24, 0xd4d4d8, 0xe4e4e7);
         grid.position.y = -0.04;
+        viewGridRef = grid;
         scene.add(grid);
 
         const floorMesh = new THREE.Mesh(
@@ -1313,15 +2011,47 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         floorMesh.receiveShadow = !isSoftwareGl;
         scene.add(floorMesh);
 
-        scene.fog = new THREE.Fog(0xf4f4f5, modelMaxDim * 2.8, modelMaxDim * 8);
+        savedViewFog = new THREE.Fog(0xf4f4f5, modelMaxDim * 2.8, modelMaxDim * 8);
+        savedViewMaxDist = modelMaxDim * 6;
         controls.minDistance = Math.max(3, modelMaxDim * 0.25);
-        controls.maxDistance = modelMaxDim * 6;
-        setCameraPreset('iso', true);
+        if (viewModeRef.current === 'sim') {
+          scene.fog = null;
+          controls.maxDistance = 1200;
+          applyModeView('sim', true);
+        } else {
+          scene.fog = savedViewFog;
+          controls.maxDistance = savedViewMaxDist;
+          setCameraPreset('iso', true);
+        }
       }
 
       if (!isSoftwareGl) {
         renderer.compile(scene, camera);
       }
+
+      rebuildArenaMeshes();
+      resetSimRef.current = () => {
+        if (!analyzedRobotRef.current || !simConfigRef.current) return;
+        const fresh = createInitialSimState(analyzedRobotRef.current, simConfigRef.current);
+        simStateRef.current = fresh;
+        pythonRunnerRef.current = createPythonRunnerState();
+        holdDriveRef.current = { throttle: 0, steer: 0 };
+        keyDriveRef.current.clear();
+        physAccum = 0;
+        if (simTrailGeo) {
+          simTrailGeo.setFromPoints([]);
+        }
+        setPythonRunning(false);
+        setPythonActiveLine(0);
+        setPythonLogs([]);
+        setArmFTargetDeg(0);
+        setArmETargetDeg(0);
+        armTargetRef.current = { f: 0, e: 0 };
+        rebuildArenaMeshes();
+        syncSimVisuals();
+        setSimSnapshot(fresh);
+        requestRender();
+      };
 
       setParsedCount(resolvedPlacements.length);
       stepCountRef.current = assembly.stepCount;
@@ -1334,6 +2064,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       setLoading3d(false);
       setLoadingStatus('');
       applySceneState(0);
+      syncSimVisuals();
       requestRender();
     };
 
@@ -1363,12 +2094,20 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       applyPresetRef.current = null;
       applySceneStateRef.current = null;
       rebuildHighlightRef.current = null;
+      rebuildArenaRef.current = null;
+      syncSimVisualsRef.current = null;
+      resetSimRef.current = null;
+      applyModeViewRef.current = null;
       cablesGroupRef.current = null;
       clearHighlight();
       if (builtCableRig) {
         builtCableRig.geometries.forEach((g) => g.dispose());
         builtCableRig.materials.forEach((m) => m.dispose());
       }
+      if (simTrailGeo) simTrailGeo.dispose();
+      disposeTracked(arenaDisposableGeos, arenaDisposableMats);
+      disposeTracked(debugDisposableGeos, debugDisposableMats);
+      disposeTracked(simDisposableGeos, simDisposableMats);
       highlightTempGeos.forEach((g) => g.dispose());
       highlightShellMat.dispose();
       highlightHaloMat.dispose();
@@ -1379,7 +2118,7 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
       allocatedMaterials.forEach((m) => m.dispose());
       renderer.dispose();
     };
-  }, [file, viewMode, ldrText]);
+  }, [file, is3dActive, ldrText]);
 
   // Focus management + Keyboard shortcuts (trap Tab inside modal, restore focus on close)
   useEffect(() => {
@@ -1392,8 +2131,16 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
 
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const isFormField =
-        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+      const inputType = target instanceof HTMLInputElement ? target.type.toLowerCase() : '';
+      // Never block WASD/Arrow driving after touching a range slider, checkbox, or button!
+      const isTextField =
+        !!target &&
+        (target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          (target.tagName === 'INPUT' &&
+            !['range', 'checkbox', 'radio', 'button', 'submit', 'reset'].includes(inputType)));
+      const isFormField = isTextField;
 
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -1413,6 +2160,13 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
           e.preventDefault();
           first.focus();
         }
+      } else if (!isFormField && viewMode === 'sim') {
+        const k = e.key.toLowerCase();
+        if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+          e.preventDefault();
+          keyDriveRef.current.add(k);
+          requestRenderRef.current?.();
+        }
       } else if (!isFormField && e.key.toLowerCase() === 'h' && viewMode === '3d') {
         setDockOpen((v) => !v);
       } else if (!isFormField && e.key === 'ArrowLeft' && viewMode === '3d' && stepCount > 1) {
@@ -1421,10 +2175,25 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
         setCurrentStep((s) => Math.min(stepCount, s + 1));
       }
     };
+    const onKeyUp = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (keyDriveRef.current.has(k)) {
+        keyDriveRef.current.delete(k);
+      }
+    };
+    const clearKeys = () => {
+      keyDriveRef.current.clear();
+      holdDriveRef.current = { throttle: 0, steer: 0 };
+    };
     window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearKeys);
     return () => {
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', clearKeys);
+      clearKeys();
       document.body.classList.remove('modal-open');
       previousFocusRef.current?.focus();
     };
@@ -1540,18 +2309,32 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
               </button>
             )}
             {file.ldrUrl && (
-              <button
-                type="button"
-                onClick={() => setViewMode('3d')}
-                className={`py-2.5 text-xs font-medium flex items-center gap-1.5 cursor-pointer border-b-2 transition-colors ${
-                  viewMode === '3d'
-                    ? 'border-black text-black font-semibold'
-                    : 'border-transparent text-zinc-500 hover:text-black'
-                }`}
-              >
-                <Box className="w-3.5 h-3.5" />
-                <span>{t('studio.view3d', '3D 구조 보기')}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('3d')}
+                  className={`py-2.5 text-xs font-medium flex items-center gap-1.5 cursor-pointer border-b-2 transition-colors ${
+                    viewMode === '3d'
+                      ? 'border-black text-black font-semibold'
+                      : 'border-transparent text-zinc-500 hover:text-black'
+                  }`}
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  <span>{t('studio.view3d', '3D 구조 보기')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('sim')}
+                  className={`py-2.5 text-xs font-medium flex items-center gap-1.5 cursor-pointer border-b-2 transition-colors ${
+                    viewMode === 'sim'
+                      ? 'border-black text-black font-semibold'
+                      : 'border-transparent text-zinc-500 hover:text-black'
+                  }`}
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>{t('studio.viewSim', '시뮬레이션')}</span>
+                </button>
+              </>
             )}
           </div>
 
@@ -1562,6 +2345,13 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
               <span>{t('studio.hintWheel', 'Scroll: Zoom')}</span>
               <span>·</span>
               <span>{t('studio.hintClick', 'Click: Part Info')}</span>
+            </div>
+          )}
+          {viewMode === 'sim' && file.ldrUrl && !loading3d && !renderError && (
+            <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono text-zinc-500">
+              <span>W/A/S/D · 방향키: 주행</span>
+              <span>·</span>
+              <span>드래그: 시점</span>
             </div>
           )}
         </div>
@@ -1585,9 +2375,9 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                 </div>
               )}
             </>
-          ) : viewMode === '3d' && file.ldrUrl ? (
+          ) : is3dActive && file.ldrUrl ? (
             <>
-              {/* Isolated WebGL mount container */}
+              {/* Isolated WebGL mount container (shared identically between 3D View and Simulation!) */}
               <div ref={canvasHostRef} className="w-full h-full" />
 
               {/* Progress Overlay */}
@@ -1752,8 +2542,8 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                 </div>
               )}
 
-              {/* Collapsible Bottom Control Dock (solid bg, zero backdrop-blur) */}
-              {!loading3d && !renderError && ldrText && (
+              {/* Collapsible Bottom Control Dock (3D View mode only) */}
+              {!loading3d && !renderError && ldrText && viewMode === '3d' && (
                 <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center max-w-[96%] z-10">
                   <button
                     type="button"
@@ -1893,6 +2683,115 @@ export const StudioViewerModal: React.FC<StudioViewerModalProps> = ({
                     </div>
                   )}
                 </div>
+              )}
+
+              {/* Simulation Side Panel (Simulation mode only — shares exact same WebGL scene) */}
+              {!loading3d && !renderError && ldrText && viewMode === 'sim' && (
+                <StudioSimPanel
+                  open={simPanelOpen}
+                  onToggleOpen={() => setSimPanelOpen((v) => !v)}
+                  robot={analyzedRobot}
+                  simConfig={simConfig}
+                  simState={simSnapshot}
+                  simRunning={simRunning}
+                  fps={simFps}
+                  onToggleRun={() => setSimRunning((v) => !v)}
+                  onReset={() => resetSimRef.current?.()}
+                  onUpdateConfig={(patch) => {
+                    if (!simConfigRef.current) return;
+                    const next: SimConfig = { ...simConfigRef.current, ...patch };
+                    simConfigRef.current = next;
+                    setSimConfig(next);
+                    if (
+                      patch.arenaPreset !== undefined ||
+                      patch.towerWidthMm !== undefined ||
+                      patch.towerOffsetMm !== undefined
+                    ) {
+                      resetSimRef.current?.();
+                    } else if (simStateRef.current && analyzedRobotRef.current) {
+                      stepSimulation(simStateRef.current, analyzedRobotRef.current, next, {
+                        throttle: 0,
+                        steer: 0,
+                        leftMotorPct: null,
+                        rightMotorPct: null,
+                        armFTargetDeg: armTargetRef.current.f,
+                        armETargetDeg: armTargetRef.current.e,
+                        armFSpeedPct: 0,
+                        armESpeedPct: 0,
+                      });
+                      syncSimVisualsRef.current?.();
+                      setSimSnapshot({ ...simStateRef.current, bands: simStateRef.current.bands.map((b) => ({ ...b })) });
+                      requestRenderRef.current?.();
+                    }
+                  }}
+                  onHoldDrive={(throttle, steer) => {
+                    holdDriveRef.current = { throttle, steer };
+                    if (Math.abs(throttle) > 0 || Math.abs(steer) > 0) {
+                      requestRenderRef.current?.();
+                    }
+                  }}
+                  armFTargetDeg={armFTargetDeg}
+                  armETargetDeg={armETargetDeg}
+                  linkArms={linkArms}
+                  onToggleLinkArms={() => setLinkArms((v) => !v)}
+                  onSetArmTarget={(side, deg) => {
+                    if (side === 'both' || side === 'left') setArmFTargetDeg(deg);
+                    if (side === 'both' || side === 'right') setArmETargetDeg(deg);
+                    setSimRunning(true);
+                    requestRenderRef.current?.();
+                  }}
+                  pythonCode={pythonCode}
+                  onChangePythonCode={(code) => {
+                    setPythonCode(code);
+                    setPythonCompile(compilePythonProgram(code));
+                  }}
+                  pythonCompile={pythonCompile}
+                  pythonRunning={pythonRunning}
+                  pythonActiveLine={pythonActiveLine}
+                  pythonLogs={pythonLogs}
+                  onRunPython={() => {
+                    const compiled = compilePythonProgram(pythonCode);
+                    setPythonCompile(compiled);
+                    if (!compiled.ok) return;
+                    resetSimRef.current?.();
+                    pythonCommandsRef.current = compiled.commands;
+                    const runner = createPythonRunnerState();
+                    runner.running = true;
+                    runner.logs = [`[0.00s] ${compiled.commands.length}개 명령 시작`];
+                    pythonRunnerRef.current = runner;
+                    setPythonLogs([...runner.logs]);
+                    setPythonRunning(true);
+                    setSimRunning(true);
+                    requestRenderRef.current?.();
+                  }}
+                  onStopPython={() => {
+                    pythonRunnerRef.current.running = false;
+                    setPythonRunning(false);
+                    setSimRunning(false);
+                    setPythonActiveLine(0);
+                  }}
+                  batchStats={batchStats}
+                  onRunBatch={(count, deterministic) => {
+                    if (!analyzedRobotRef.current || !simConfigRef.current) return;
+                    const compiled = compilePythonProgram(pythonCode);
+                    setPythonCompile(compiled);
+                    if (!compiled.ok) return;
+                    const spec = buildBatchControllerFromCommands(compiled.commands);
+                    const stats = runHeadlessBatch(
+                      analyzedRobotRef.current,
+                      simConfigRef.current,
+                      count,
+                      deterministic,
+                      {
+                        durationS: spec.durationS,
+                        createController: spec.createController,
+                      }
+                    );
+                    setBatchStats(stats);
+                  }}
+                  debugFlags={debugFlags}
+                  onUpdateDebug={(patch) => setDebugFlags((prev) => ({ ...prev, ...patch }))}
+                />
               )}
             </>
           ) : (

@@ -37,6 +37,7 @@ export interface BuiltCableRig {
 // Known official LEGO LDraw / BrickLink IDs (prefixes matched case-insensitively)
 const HUB_ID_PREFIXES = [
   '53444', // BrickLink Studio SPIKE Prime Large Hub
+  'bb1142', // BrickLink Studio SPIKE Prime Large Hub (WRO616_Contact.io)
   '67718', // SPIKE Prime / Robot Inventor Large Hub
   '45601', // SPIKE Prime Large Hub set/alias
   '45609', // SPIKE Essential Small Hub
@@ -214,7 +215,7 @@ function deduplicateNodes(nodes: ElectronicNode[], radius: number): ElectronicNo
   const isSecondarySubPart = (id: string) =>
     /^(45610|55422|67704|66757|u9394|u9395|u9396|u9397|u9398|u9399|u9401|u9472|u9474|u9556|u9557|u9558)/.test(id.toLowerCase());
   const isFullHub = (id: string) =>
-    /^(45601|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
+    /^(45601|bb1142|67718|67703|53444|67351|45609|22127|88012|95646|45500|53788|28738|19071)/.test(id.toLowerCase());
   // Sort so full hub assemblies always win over shell/battery/button sub-parts during deduplication
   const sorted = [...nodes].sort((a, b) => {
     const sa = a.role === 'hub' ? (isFullHub(a.partId) ? 0 : isSecondarySubPart(a.partId) ? 2 : 1) : 0;

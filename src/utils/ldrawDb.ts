@@ -302,8 +302,14 @@ function checkCatalogWithAliases(id: string, catalog: LdrawCatalog): string | nu
 
 // Official BrickLink Studio 2.0 / LEGO Set / Education ID mappings to verified ldrawjs-db .glb parts
 const STUDIO_ELECTRONIC_ALIASES: Record<string, string> = {
-  // SPIKE Prime Large Hub (6-port, yellow bottom) — Studio 2.0 exports 53444 / 53444c01 / 45601
+  // SPIKE Prime Large Hub (6-port, yellow bottom) — Studio 2.0 exports 53444 / 53444c01 / 45601 / bb1142c01
   '45601': '45601c01',
+  'bb1142': '45601c01',
+  'bb1142c01': '45601c01',
+  'bb1142c02': '45601c01',
+  'bb1142p01': '45601p01',
+  'bb1142pb01': '45601p01',
+  'bb1142pb02': '45601p02',
   '53444': '45601c01',
   '53444c01': '45601c01',
   '53444c02': '45601c01',
@@ -431,7 +437,7 @@ function resolveElectronicFallback(rawName: string, baseOnly: string, catalog: L
   if (/\b(wheel|rim|tyre|tire|hubcap|steering|portal|axle|pin|connector|gear|turntable)\b/.test(full)) {
     return null;
   }
-  if (/(spike.*hub|large.*hub|hub.*large|6.*port.*hub|53444|67718|67703|45601|spikehub|robot.*inventor.*hub)/.test(full)) {
+  if (/(spike.*hub|large.*hub|hub.*large|6.*port.*hub|53444|bb1142|67718|67703|45601|spikehub|robot.*inventor.*hub)/.test(full)) {
     return checkCatalogWithAliases(full.includes('67718') || full.includes('67703') || full.includes('inventor') ? '67718c01' : '45601c01', catalog) || '45601c01';
   }
   if (/(55422|45610|67704)/.test(full)) {
@@ -483,7 +489,7 @@ export function resolvePartId(rawName: string, catalog: LdrawCatalog): string | 
   }
 
   // Upgrade bare hub shells without battery (45601/67718/67351) to complete hub+battery assemblies
-  if (STUDIO_ELECTRONIC_ALIASES[baseOnly] && /^(45601|67718|67351|53444|55422|67703|45609)/.test(baseOnly)) {
+  if (STUDIO_ELECTRONIC_ALIASES[baseOnly] && /^(45601|bb1142|67718|67351|53444|55422|67703|45609)/.test(baseOnly)) {
     const mapped = STUDIO_ELECTRONIC_ALIASES[baseOnly];
     return checkCatalogWithAliases(mapped, catalog) || mapped;
   }
